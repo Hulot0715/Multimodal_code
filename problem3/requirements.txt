@@ -1,0 +1,7 @@
+# baseline 依赖（torch/torchaudio/torchvision/numpy 已在 multimodal 环境中安装）
+pandas
+scikit-learn
+matplotlib
+pyyaml
+openpyxl
+tqdm
