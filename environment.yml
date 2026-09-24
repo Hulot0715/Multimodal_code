@@ -1,0 +1,36 @@
+# 复杂场景下多模态情感识别 —— 全组统一运行环境（独立于具体赛题）
+#
+# 适用硬件：NVIDIA 40 系显卡（Ada Lovelace 架构，算力 sm_89）
+# 对应驱动要求：CUDA 12.1 运行时，显卡驱动 >= 525.60.13
+#
+# 创建环境：conda env create -f environment.yml
+# 激活环境：conda activate multimodal
+# 更新环境：conda env update -f environment.yml --prune
+#
+# 说明：PyTorch 系列为 CUDA 12.1 专用轮子，需从 PyTorch 官方源安装，
+#       因此不能用纯 conda 依赖描述，统一放在 pip 段落中固定版本。
+name: multimodal
+
+channels:
+  - conda-forge
+
+dependencies:
+  - python=3.10
+  - pip
+  - pip:
+      # 深度学习框架（CUDA 12.1 版本）
+      - --extra-index-url https://download.pytorch.org/whl/cu121
+      - torch==2.5.1+cu121
+      - torchvision==0.20.1+cu121
+      - torchaudio==2.5.1+cu121
+      # 科学计算与数据处理
+      - numpy==2.2.6
+      - scipy==1.15.3
+      - pandas==2.3.3
+      - scikit-learn==1.7.2
+      - matplotlib==3.10.9
+      - pillow==12.3.0
+      # 配置、表格读写与进度显示
+      - PyYAML==6.0.3
+      - openpyxl==3.1.5
+      - tqdm==4.70.1
