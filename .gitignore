@@ -220,6 +220,9 @@ problem2/data/train/
 problem2/data/test/
 problem3/data/
 
+# 实验运行产物
+problem3/experiments/*/outputs/
+
 # 参考文献
 problem1/reference/
 problem2/reference/

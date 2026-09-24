@@ -1,3 +1,4 @@
 # Multimodal_code
 多模态代码
-## 项目介绍
+
+建议当前Python版本统一设置为3.10。
