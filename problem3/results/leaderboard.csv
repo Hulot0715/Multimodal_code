@@ -1,0 +1,2 @@
+exp_name,config,seed,epoch,MAE,Corr,Acc3,F1_macro,MSE,F1_weighted,Acc2,F1_2
+default,d128_h4_L2_x1_mtav_cross1_gated_rev0,42,5,0.6348,0.6639,0.6836,0.6163,0.7594,0.6699,0.8489,0.8825
