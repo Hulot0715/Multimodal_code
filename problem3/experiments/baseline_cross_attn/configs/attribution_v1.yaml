@@ -1,0 +1,41 @@
+# Phase C 归因实验配置（2026-09-25 修订 2：独立于 default.yaml，冻结 E0 不动）。
+# data/model/train/explain/seed 与 default.yaml 完全一致（run_attribution.py 启动时
+# 逐字段断言，不一致即拒绝运行）；仅新增 attribution 三节。
+seed: 42
+data:
+  pkl_path: data/train/unaligned_50.pkl
+  label_path: label.xlsx
+  cache_dir: data/cache
+  test_dir: data/test/未对齐版本
+model:
+  d_model: 128
+  nhead: 4
+  enc_layers: 2
+  cross_layers: 1
+  dropout: 0.1
+  use_reverse_cross: false
+  modalities: [text, audio, vision]
+  use_cross: true
+  fusion_mode: gated
+train:
+  batch_size: 32
+  epochs: 50
+  lr: 1.0e-4
+  weight_decay: 1.0e-4
+  lambda_cls: 0.3
+  early_stop_patience: 8
+  grad_clip: 5.0
+  amp: true
+  num_workers: 0
+explain:
+  num_case_samples: 5
+  saliency_eps: 1.0e-10
+attribution:
+  eps: 1.0e-12               # 修订3：Σ|Δ|>eps 严格除以 Σ|Δ|；否则全0 + degenerate
+  use_text_train_mean: true  # 修订1：text 用 train per-position empirical mean (50,768)
+integrated_gradients:
+  steps: 32                  # C2 用（eval+FP32+autograd.grad；text 暂不接入）
+occlusion:
+  window_ratio: 0.05         # C3 用：r = max(1, floor(0.05·L))，固定 stride 滑窗
+  top_ratio: 0.1             # Top-k deletion 的 k（与 Random 匹配同数量同长度连续窗口）
+  random_runs: 20            # Random-k deletion 至少 20 次
