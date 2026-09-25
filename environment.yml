@@ -34,3 +34,5 @@ dependencies:
       - PyYAML==6.0.3
       - openpyxl==3.1.5
       - tqdm==4.70.1
+      # 文献阅读工具（非建模运行依赖，用于读取 problem3/reference/ 下的 PDF）
+      - pypdf==6.19.0
