@@ -48,6 +48,37 @@ class TrainConfig:
 @dataclass
 class ExplainConfig:
     num_case_samples: int = 5  # 导出 attention map 的案例数
+    # Phase A3：有效帧显著度总量 |s| 之和低于该值 → evidence_status=insufficient，
+    # 禁止对全零显著度强制 argsort 输出 Top-k（执行方案 §2 A3）
+    saliency_eps: float = 1.0e-10
+
+
+@dataclass
+class AttributionConfig:
+    """Phase C1：扰动式模态归因（执行方案 §4-§8 + 2026-09-25 修订）。
+
+    eps：Σ|Δ_m| ≤ eps 时 contribution 全 0 且 status=degenerate（修订 3：
+    大于 eps 时严格除以 Σ|Δ|，分母不加 eps）；
+    use_text_train_mean：text 的替换 reference 使用 train split 的 per-position
+    empirical mean (50,768)（修订 1：text 未做 z-score，零向量无均值语义）。
+    """
+    eps: float = 1.0e-12
+    use_text_train_mean: bool = True
+
+
+@dataclass
+class IntegratedGradientsConfig:
+    """Phase C2：IG（eval + FP32 + autograd.grad；text 暂不接入）。"""
+    steps: int = 32
+
+
+@dataclass
+class OcclusionConfig:
+    """Phase C3：temporal occlusion 与 Top-vs-Random deletion（修订 6：
+    Top 与 Random 匹配相同数量、相同长度的连续窗口；stride 固定）。"""
+    window_ratio: float = 0.05
+    top_ratio: float = 0.1
+    random_runs: int = 20
 
 
 @dataclass
@@ -57,6 +88,9 @@ class Config:
     model: ModelConfig = field(default_factory=ModelConfig)
     train: TrainConfig = field(default_factory=TrainConfig)
     explain: ExplainConfig = field(default_factory=ExplainConfig)
+    attribution: AttributionConfig = field(default_factory=AttributionConfig)
+    integrated_gradients: IntegratedGradientsConfig = field(default_factory=IntegratedGradientsConfig)
+    occlusion: OcclusionConfig = field(default_factory=OcclusionConfig)
 
 
 def load_config(path: str | Path) -> Config:
@@ -69,6 +103,9 @@ def load_config(path: str | Path) -> Config:
         "model": (cfg.model, ModelConfig),
         "train": (cfg.train, TrainConfig),
         "explain": (cfg.explain, ExplainConfig),
+        "attribution": (cfg.attribution, AttributionConfig),
+        "integrated_gradients": (cfg.integrated_gradients, IntegratedGradientsConfig),
+        "occlusion": (cfg.occlusion, OcclusionConfig),
     }
     for key, value in raw.items():
         if key == "seed":

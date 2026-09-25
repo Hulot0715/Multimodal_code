@@ -28,3 +28,4 @@ train:
                              # 数据侧已足够快，默认单进程读取
 explain:
   num_case_samples: 5        # 导出 attention map 的案例数
+  saliency_eps: 1.0e-10      # A3：显著度总量低于该值 → evidence_status=insufficient
