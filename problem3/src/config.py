@@ -27,6 +27,9 @@ class ModelConfig:
     cross_layers: int = 1
     dropout: float = 0.1
     use_reverse_cross: bool = False  # E5 消融开关：是否启用 t->a / t->v 反向交互
+    modalities: tuple = ("text", "audio", "vision")  # E1 消融：单模态时只保留一个
+    use_cross: bool = True           # E2 消融：False 时跳过 cross-attention 直接融合
+    fusion_mode: str = "gated"       # E3 消融："gated" 动态门控 / "mean" 固定平均
 
 
 @dataclass
@@ -39,7 +42,7 @@ class TrainConfig:
     early_stop_patience: int = 8
     grad_clip: float = 5.0
     amp: bool = True  # bf16 混合精度（40 系原生支持，无需 GradScaler）
-    num_workers: int = 4  # Windows 下勿过大，入口需 __main__ 保护
+    num_workers: int = 0  # 缓存为 .npy + 惰性 mmap（worker 间共享不复制）；数据侧已足够快，默认单进程
 
 
 @dataclass

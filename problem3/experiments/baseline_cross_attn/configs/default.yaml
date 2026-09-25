@@ -1,1 +1,30 @@
-# baseline_cross_attn 默认配置（占位，阶段 2 按方案设计.md 4.3 节填充）
+# baseline_cross_attn 默认配置（方案设计.md 4.3 节）
+seed: 42
+data:
+  pkl_path: data/train/unaligned_50.pkl
+  label_path: label.xlsx
+  cache_dir: data/cache
+  test_dir: data/test/未对齐版本
+model:
+  d_model: 128
+  nhead: 4
+  enc_layers: 2
+  cross_layers: 1
+  dropout: 0.1
+  use_reverse_cross: false   # E5：t->a / t->v 反向交互
+  modalities: [text, audio, vision]  # E1：单模态消融时只留一个
+  use_cross: true            # E2：false 时跳过 cross-attention
+  fusion_mode: gated         # E3：mean 为固定平均融合
+train:
+  batch_size: 32             # 4060 Laptop 8GB：bf16 下 32 起步，OOM 则降 16 + 梯度累积
+  epochs: 50
+  lr: 1.0e-4
+  weight_decay: 1.0e-4
+  lambda_cls: 0.3            # 分类损失权重；0 为纯回归
+  early_stop_patience: 8
+  grad_clip: 5.0
+  amp: true                  # bf16 混合精度（40 系原生支持，无需 GradScaler）
+  num_workers: 0             # 缓存为 .npy + 惰性 mmap（worker 间共享，不复制数据集）；
+                             # 数据侧已足够快，默认单进程读取
+explain:
+  num_case_samples: 5        # 导出 attention map 的案例数
