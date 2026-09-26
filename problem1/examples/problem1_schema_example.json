@@ -1,0 +1,26 @@
+{
+  "note": "仅展示结构和维度，不含真实样本、标签或特征值；正式交付格式为PKL。",
+  "metadata": {
+    "format_version": "2.0",
+    "sample_count": "N",
+    "feature_dims": {
+      "text": 768,
+      "audio": 74,
+      "vision": 49
+    },
+    "sequence_rule": "variable_length_no_global_truncation",
+    "missing_feature_rule": "zero_vector_with_explicit_mask"
+  },
+  "all": {
+    "id": ["<video_id>$_$<clip_id>"],
+    "text": ["float32 array shaped [T, 768]"],
+    "audio": ["float32 array shaped [T, 74]"],
+    "vision": ["float32 array shaped [T, 49]"],
+    "audio_mask": ["bool array shaped [T]"],
+    "vision_mask": ["bool array shaped [T]"],
+    "word_intervals": ["float64 array shaped [T, 2]"],
+    "source_quality_status": ["valid or invalid_source"],
+    "alignment_status": ["aligned, not_aligned, or not_applicable"],
+    "model_usable": ["bool"]
+  }
+}
