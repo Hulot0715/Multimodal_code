@@ -49,6 +49,7 @@ def run_epoch(model, loader, optimizer, cfg, device, train: bool):
             vision = batch["vision"].to(device)
             am = batch["audio_mask"].to(device)
             vm = batch["vision_mask"].to(device)
+            tm = batch["text_mask"].to(device)  # E_textmask 用；E0 下被 model 忽略
             y = batch["label"].to(device).float()
             y_cls = batch["cls_label"].to(device)
 
@@ -56,7 +57,7 @@ def run_epoch(model, loader, optimizer, cfg, device, train: bool):
             # evaluate.py 的评测口径一致（bf16 下指标会有 1e-4~1e-3 偏差）
             with torch.autocast("cuda", dtype=torch.bfloat16,
                                 enabled=(train and cfg.train.amp and device == "cuda")):
-                pred, logits, _ = model(text, audio, vision, am, vm)
+                pred, logits, _ = model(text, audio, vision, am, vm, text_mask=tm)
                 loss = mse(pred.float(), y)
                 if cfg.train.lambda_cls > 0:
                     loss = loss + cfg.train.lambda_cls * ce(logits.float(), y_cls)
@@ -113,6 +114,11 @@ def main() -> None:
 
     train_ds = MOSEIDataset(cfg.data.cache_dir, "train")
     valid_ds = MOSEIDataset(cfg.data.cache_dir, "valid")
+    # E_textmask 前置：开了 text mask 就必须真的拿到 mask，否则会静默退化成无 mask 训练
+    if cfg.model.use_text_mask and train_ds.text_masks is None:
+        raise FileNotFoundError(
+            "cfg.model.use_text_mask=True 但 data/cache/{split}/text_mask.npy 不存在；"
+            "请先运行 experiments/baseline_cross_attn/make_text_mask.py")
     train_ld = DataLoader(train_ds, batch_size=cfg.train.batch_size, shuffle=True,
                           num_workers=cfg.train.num_workers, pin_memory=True)
     valid_ld = DataLoader(valid_ds, batch_size=cfg.train.batch_size, shuffle=False,

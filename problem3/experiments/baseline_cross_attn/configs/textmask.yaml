@@ -1,0 +1,54 @@
+# Phase E 条件实验 E_textmask：唯一变量 = 文本 attention mask 是否接入模型。
+# 与 default.yaml（E0）除 model.use_text_mask 外逐项一致（同 seed / 同超参 / 同数据），
+# 以隔离「使用 text mask」这一单一因素。
+# 附件 4 口径：其无标签推理**不参与本实验的任何模型选择 / 阈值选择 / 方法修改**；
+#   E0 官方附件 4 产物保持冻结、不被覆盖（evaluate.py 会在 outputs/textmask/ 独立目录下
+#   自动生成一份附件 4 推理，仅作过程留档，与"用附件 4 调参"是两件事）。
+#
+# ── 运行前冻结的对比判据（不因结果调整）────────────────────────────────
+# 参照系（E0 冻结值，valid，取自 outputs/default/logs/history.csv epoch 5）：
+#   valid MAE 0.591254 | Corr 0.652050 | Acc3 0.612637 | F1_macro 0.570517
+# 主判据：valid MAE（E0 的 checkpoint selection 即 min valid MAE，口径一致）。
+#
+# 【G1/G2 的定位 = 重训触发后的「可比性闸门」（candidate / comparability gate）】
+#   G1 valid MAE(E_textmask) < 0.591254
+#   G2 valid F1_macro(E_textmask) >= 0.570517 − 0.005（分类不得实质性退化）
+# 它们只回答「带 text mask 的模型是否具备与 E0 可比的表现」，即：接口问题有没有造成
+# 实质性能损失。它们**不**是自动替换官方模型的闸门——E0 是 Phase E 开始前就已冻结的
+# 官方模型，模型去留由该事前冻结事实决定，不由本闸门决定。
+# 其余口径（valid Corr/Acc3、全量 test 指标）仅记录；test 只在重训完成后运行一次，
+# 作为 confirmatory evidence（不得用于模型选择，也不得据其回头调参或改选模口径）。
+# 若 G1/G2 不通过：记录「text mask 接口已造成实质性能损失」，并据此另议是否替换。
+#
+# 命名澄清（2026-09-26 事后）：本文件早期措辞曾把 G1/G2 称为「替换闸门」，现更正为
+#   「重训触发 / 可比性闸门」；**数值判据、执行顺序与实测结果均未改动**。
+seed: 42
+data:
+  pkl_path: data/train/unaligned_50.pkl
+  label_path: label.xlsx
+  cache_dir: data/cache
+  test_dir: data/test/未对齐版本
+model:
+  d_model: 128
+  nhead: 4
+  enc_layers: 2
+  cross_layers: 1
+  dropout: 0.1
+  use_reverse_cross: false
+  modalities: [text, audio, vision]
+  use_cross: true
+  fusion_mode: gated
+  use_text_mask: true   # ← 本实验唯一变量
+train:
+  batch_size: 32
+  epochs: 50
+  lr: 1.0e-4
+  weight_decay: 1.0e-4
+  lambda_cls: 0.3
+  early_stop_patience: 8
+  grad_clip: 5.0
+  amp: true
+  num_workers: 0
+explain:
+  num_case_samples: 5
+  saliency_eps: 1.0e-10

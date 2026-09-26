@@ -40,7 +40,8 @@ def summarize_config(cfg) -> str:
     m = cfg.model
     mods = "".join(x[0] for x in m.modalities)  # 如 "tav"
     return (f"d{m.d_model}_h{m.nhead}_L{m.enc_layers}_x{m.cross_layers}"
-            f"_m{mods}_cross{int(m.use_cross)}_{m.fusion_mode}_rev{int(m.use_reverse_cross)}")
+            f"_m{mods}_cross{int(m.use_cross)}_{m.fusion_mode}"
+            f"_rev{int(m.use_reverse_cross)}_tm{int(m.use_text_mask)}")
 
 
 @torch.no_grad()
@@ -51,7 +52,8 @@ def predict_split(model, loader, device):
     for batch in tqdm(loader, desc="test", leave=False):
         pred, logits, _ = model(
             batch["text"].to(device), batch["audio"].to(device), batch["vision"].to(device),
-            batch["audio_mask"].to(device), batch["vision_mask"].to(device))
+            batch["audio_mask"].to(device), batch["vision_mask"].to(device),
+            text_mask=batch["text_mask"].to(device))
         preds.append(pred.float().cpu())
         labels.append(batch["label"])
         cls_logits.append(logits.float().cpu())
@@ -72,7 +74,8 @@ def predict_unlabeled(model, cfg, device):
         pred, logits, _ = model(
             s["text"].unsqueeze(0).to(device), s["audio"].unsqueeze(0).to(device),
             s["vision"].unsqueeze(0).to(device), s["audio_mask"].unsqueeze(0).to(device),
-            s["vision_mask"].unsqueeze(0).to(device))
+            s["vision_mask"].unsqueeze(0).to(device),
+            text_mask=s["text_mask"].unsqueeze(0).to(device))
         pred = float(pred[0])
         cls_idx = int(logits.argmax(dim=1)[0])
         rows.append({"id": s["id"], "pred": round(pred, 4),
@@ -133,6 +136,10 @@ def main() -> None:
 
     # 1) test split（727 条，有标签）：全部指标，必须调用 src.metrics
     test_ds = MOSEIDataset(cfg.data.cache_dir, "test")
+    if cfg.model.use_text_mask and test_ds.text_masks is None:
+        raise FileNotFoundError(
+            "cfg.model.use_text_mask=True 但 data/cache/test/text_mask.npy 不存在；"
+            "请先运行 experiments/baseline_cross_attn/make_text_mask.py")
     test_ld = DataLoader(test_ds, batch_size=cfg.train.batch_size, shuffle=False,
                          num_workers=cfg.train.num_workers)
     pred, label, cls_logits, cls_label = predict_split(model, test_ld, device)

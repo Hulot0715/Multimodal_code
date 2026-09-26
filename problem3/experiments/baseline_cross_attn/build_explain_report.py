@@ -120,6 +120,8 @@ def main() -> None:
                "contrib_reg_text", "contrib_reg_audio", "contrib_reg_vision", "main_contributing_modality_reg",
                "contrib_cls_text", "contrib_cls_audio", "contrib_cls_vision", "main_contributing_modality_cls",
                "contrib_status_reg", "contrib_status_cls",
+               "delta_reg_text", "delta_reg_audio", "delta_reg_vision",
+               "delta_cls_text", "delta_cls_audio", "delta_cls_vision",
                "joint_contrib_text", "joint_contrib_audio", "joint_contrib_vision", "main_reference_modality"]
               + [f"{p}_{t}" for t in ET for p in
                  ("primary_evidence_modality", "primary_evidence_type", "primary_evidence_location",
@@ -127,8 +129,8 @@ def main() -> None:
                   "primary_frame_start", "primary_frame_end",
                   "primary_time_start_sec", "primary_time_end_sec", "primary_keyframe_sec",
                   "primary_effect", "primary_effect_abs", "primary_effect_signed",
-                  "primary_evidence_direction",
-                  "localization_role", "faithfulness_eval_status",
+                  "primary_evidence_direction", "primary_selection_mode",
+                  "evidence_role", "evidence_confidence", "faithfulness_eval_status",
                   "av_local_evidence_modality", "av_local_modality_is_primary",
                   "av_local_ig_top5_mass", "av_local_ig_top5_lift", "av_local_ig_numeric_status",
                   "av_local_occlusion_drop", "av_local_random_drop_mean", "av_local_faithfulness_gain",
@@ -187,7 +189,10 @@ def main() -> None:
                 f"primary_effect_{t}": fnum(eff_s), f"primary_effect_abs_{t}": fnum(eff_a),
                 f"primary_effect_signed_{t}": fnum(eff_s),
                 f"primary_evidence_direction_{t}": direction_of(t, eff_s),
-                f"localization_role_{t}": "primary_text_candidate",
+                f"primary_selection_mode_{t}": "text_phrase",
+                # 角色与置信解耦：它是报告层选出的「主要局部证据候选」，置信度来自 T2 跨算子验证
+                f"evidence_role_{t}": "primary_candidate",
+                f"evidence_confidence_{t}": t2.get((sid, t), {}).get("evidence_confidence", "weak"),
                 f"faithfulness_eval_status_{t}": "not_applicable",
             })
             return d
@@ -212,7 +217,10 @@ def main() -> None:
             f"primary_effect_abs_{t}": loc_row.get("effect_primary_abs", ""),
             f"primary_effect_signed_{t}": loc_row.get("effect_primary_signed", ""),
             f"primary_evidence_direction_{t}": direction_of(t, loc_row.get("effect_primary_signed", "")),
-            f"localization_role_{t}": "auxiliary_local_cue",
+            f"primary_selection_mode_{t}": loc_row.get("selection_mode", ""),
+            # 角色与置信解耦：报告层主要局部证据候选；置信度=auxiliary（该定位未通过 faithfulness）
+            f"evidence_role_{t}": "primary_candidate",
+            f"evidence_confidence_{t}": "auxiliary",
             f"faithfulness_eval_status_{t}": st_,
         })
         return d
@@ -233,6 +241,11 @@ def main() -> None:
             "contrib_cls_vision": fnum(c["contrib_cls_vision"], 4),
             "main_contributing_modality_cls": c["main_contributing_modality_cls"],
             "contrib_status_reg": c["status_reg"], "contrib_status_cls": c["status_cls"],
+            # §14.4 红线：幅度 C_m 与方向 Δ_m 必须成对给出（否则"贡献大"易被误读为"正向支持"）
+            "delta_reg_text": fnum(c["delta_reg_text"]), "delta_reg_audio": fnum(c["delta_reg_audio"]),
+            "delta_reg_vision": fnum(c["delta_reg_vision"]),
+            "delta_cls_text": fnum(c["delta_cls_text"]), "delta_cls_audio": fnum(c["delta_cls_audio"]),
+            "delta_cls_vision": fnum(c["delta_cls_vision"]),
             "joint_contrib_text": round(j["text"], 4), "joint_contrib_audio": round(j["audio"], 4),
             "joint_contrib_vision": round(j["vision"], 4),
             "main_reference_modality": max(j, key=j.get),
@@ -277,11 +290,13 @@ def main() -> None:
           "primary_frame_start", "primary_frame_end", "primary_time_start_sec", "primary_time_end_sec",
           "primary_keyframe_sec", "primary_effect", "primary_effect_abs", "primary_effect_signed",
           "primary_evidence_direction",
-          "localization_role", "faithfulness_eval_status",
+          "primary_selection_mode",
+          "evidence_role", "evidence_confidence", "faithfulness_eval_status",
           "av_local_evidence_modality", "av_local_modality_is_primary", "av_local_faithfulness_variant",
           "av_local_ig_top5_mass", "av_local_ig_top5_lift", "av_local_ig_numeric_status",
           "av_local_occlusion_drop", "av_local_random_drop_mean", "av_local_faithfulness_gain", "av_local_valid_len",
           "text_top_phrase", "text_top_char_span",
+          "delta_text", "delta_audio", "delta_vision",
           "cross_op_gain", "cross_op_rank", "cross_op_p_rank", "cross_op_direction",
           "cross_op_status", "cross_op_confidence", "cross_op_resolution"]
     lrows = []
@@ -303,7 +318,9 @@ def main() -> None:
                 "primary_effect_abs": r[f"primary_effect_abs_{t}"],
                 "primary_effect_signed": r[f"primary_effect_signed_{t}"],
                 "primary_evidence_direction": r[f"primary_evidence_direction_{t}"],
-                "localization_role": r[f"localization_role_{t}"],
+                "primary_selection_mode": r[f"primary_selection_mode_{t}"],
+                "evidence_role": r[f"evidence_role_{t}"],
+                "evidence_confidence": r[f"evidence_confidence_{t}"],
                 "faithfulness_eval_status": r[f"faithfulness_eval_status_{t}"],
                 "av_local_evidence_modality": r[f"av_local_evidence_modality_{t}"],
                 "av_local_modality_is_primary": r[f"av_local_modality_is_primary_{t}"],
@@ -319,6 +336,8 @@ def main() -> None:
                 else (r["text_top_cls_phrase"] if t == "cls" else r["text_top_reg_phrase"]),
                 "text_top_char_span": r[f"primary_text_char_span_{t}"] if r[f"primary_evidence_modality_{t}"] == "text"
                 else (r["text_top_cls_char_span"] if t == "cls" else r["text_top_reg_char_span"]),
+                "delta_text": r[f"delta_{t}_text"], "delta_audio": r[f"delta_{t}_audio"],
+                "delta_vision": r[f"delta_{t}_vision"],
                 "cross_op_gain": r[f"text_cross_op_{t}_gain"], "cross_op_rank": r[f"text_cross_op_{t}_rank"],
                 "cross_op_p_rank": r[f"text_cross_op_{t}_p_rank"],
                 "cross_op_direction": r[f"text_cross_op_{t}_direction"],
@@ -338,7 +357,9 @@ def main() -> None:
         "margin＝分类边界（正确类 logit 减最强其他类 logit）；"
         "IG＝Integrated Gradients 积分梯度（逐帧重要度，本报告仅作辅助线索）；"
         "occlusion＝遮挡/替换一小段后看输出变化；"
-        "faithfulness gain＝「重要片段」删除效应减「随机同长度片段」删除效应的差（>0 才说明定位有效）。")
+        "faithfulness gain＝「Top 窗口」删除效应减「匹配随机窗口」平均效应的差；"
+        "gain>0 表示在该删除协议下 Top 窗口影响高于随机平均，**不等于**已获得强 faithfulness——"
+        "解释可信度还需结合 bootstrap CI、样本级状态与跨算子结果综合判断。")
     for r in rows:
         sid = r["id"]
         parts = [f"# 解释卡 · 样本 {sid}", "", GLOSSARY, "", "## 1. 预测结果",
@@ -358,7 +379,12 @@ def main() -> None:
                          "**不是**支持当前类别的证据）" if r[f'primary_evidence_direction_{t}'] == "suppressive"
                          else ("（该局部片段支持原预测类别）" if r[f'primary_evidence_direction_{t}'] == "supportive"
                                else "")),
-                      f"- 定位角色：{r[f'localization_role_{t}']}　|　局部验证状态：{r[f'faithfulness_eval_status_{t}']}"]
+                      f"- 证据角色：{r[f'evidence_role_{t}']}（报告层主要局部证据**候选**）　|　"
+                      f"证据置信：{r[f'evidence_confidence_{t}']}　|　局部验证状态：{r[f'faithfulness_eval_status_{t}']}",
+                      f"- 窗口选择模式：{r[f'primary_selection_mode_{t}']}"
+                      + ("（存在支持性窗口，取支持效应最强者）" if r[f'primary_selection_mode_{t}'] == "supportive_top"
+                         else ("（**无支持性窗口**，回退取抑制作用最强者＝最强反证线索）"
+                               if r[f'primary_selection_mode_{t}'] == "suppressive_fallback" else ""))]
             if mm == "text":
                 parts.append(f"- 跨扰动算子一致性：{r[f'text_cross_op_{t}_status']}"
                              f"（rank={r[f'text_cross_op_{t}_rank']}，K={r[f'text_cross_op_{t}_K']}，"
@@ -377,11 +403,14 @@ def main() -> None:
                   "### 4.1 Routing Weight（路由权重，**非**贡献度）",
                   f"- text={r['routing_w_text']} / audio={r['routing_w_audio']} / vision={r['routing_w_vision']}"
                   f"　|　主要路由模态={r['main_routing_modality']}",
-                  "### 4.2 扰动式模态贡献（Contribution）",
-                  f"- 回归：text={r['contrib_reg_text']} / audio={r['contrib_reg_audio']} / vision={r['contrib_reg_vision']}"
-                  f"（{r['contrib_status_reg']}）",
-                  f"- 分类：text={r['contrib_cls_text']} / audio={r['contrib_cls_audio']} / vision={r['contrib_cls_vision']}"
-                  f"（{r['contrib_status_cls']}）",
+                  "### 4.2 扰动式模态贡献（Contribution：幅度 $C_m$ + **方向 $\\Delta_m$**，成对给出）",
+                  f"- 回归：text C={r['contrib_reg_text']} Δ={r['delta_reg_text']} ／ "
+                  f"audio C={r['contrib_reg_audio']} Δ={r['delta_reg_audio']} ／ "
+                  f"vision C={r['contrib_reg_vision']} Δ={r['delta_reg_vision']}（{r['contrib_status_reg']}）",
+                  f"- 分类：text C={r['contrib_cls_text']} Δ={r['delta_cls_text']} ／ "
+                  f"audio C={r['contrib_cls_audio']} Δ={r['delta_cls_audio']} ／ "
+                  f"vision C={r['contrib_cls_vision']} Δ={r['delta_cls_vision']}（{r['contrib_status_cls']}）",
+                  "　（$C_m$=作用**幅度**、$\\Delta_m$=作用**方向**；幅度大不等于正向支持——须成对阅读）",
                   "### 4.3 文本候选证据（T1 删除重编码 + T2 跨算子一致性）",
                   f"- 分类支持片段：`{r['text_top_cls_phrase']}`（char {r['text_top_cls_char_span']}，"
                   f"margin drop={r['text_top_cls_margin_drop']}）",
@@ -401,8 +430,8 @@ def main() -> None:
         parts += ["## 5. 证据状态小结",
                   f"- 文本候选状态：{r['text_evidence_status']}"
                   f"（截断={r['text_truncated']}，末端词内截断={r['truncation_boundary_partial']}）",
-                  f"- 音频/视觉局部定位：统一为 **auxiliary_local_cue**（L1-IG 敏感度排序未通过删除检验；"
-                  f"positive-signed 支持性排序仅呈弱方向性信号）",
+                  f"- 音频/视觉局部定位：证据角色 = **primary_candidate**（报告层主要局部证据候选），"
+                  f"证据置信 = **auxiliary**（该定位未通过删除式 faithfulness 检验，不解释为因果证据）",
                   "- attention 相关列（attn_diagnostic_*）与文本 token Top-3 均为 **诊断量**，不作为关键证据。"]
         (out / "cards" / f"card_{sid.replace('$','-').replace('/','_')}.md").write_text("\n".join(parts), encoding="utf-8")
 
@@ -423,6 +452,15 @@ def main() -> None:
         "primary_evidence_direction_counts": {
             f"{t}": {d: sum(1 for r in rows if r[f"primary_evidence_direction_{t}"] == d)
                      for d in {r[f"primary_evidence_direction_{t}"] for r in rows}} for t in ET},
+        "primary_selection_mode_counts": {
+            f"{t}": {d: sum(1 for r in rows if r[f"primary_selection_mode_{t}"] == d)
+                     for d in {r[f"primary_selection_mode_{t}"] for r in rows}} for t in ET},
+        "evidence_role_counts": {
+            f"{t}": {d: sum(1 for r in rows if r[f"evidence_role_{t}"] == d)
+                     for d in {r[f"evidence_role_{t}"] for r in rows}} for t in ET},
+        "evidence_confidence_counts": {
+            f"{t}": {d: sum(1 for r in rows if r[f"evidence_confidence_{t}"] == d)
+                     for d in {r[f"evidence_confidence_{t}"] for r in rows}} for t in ET},
         "main_reference_modality_counts": {m: sum(1 for r in rows if r["main_reference_modality"] == m) for m in MODS},
         "joint_formula_valid_check": joint_valid_check,
         "sources": {p.name: sha16(p) for p in (
@@ -433,9 +471,10 @@ def main() -> None:
         "red_lines": [
             "gate → routing weight（不得称贡献度）",
             "attention / 文本 token Top-3 → diagnostic only",
-            "A/V 局部定位 → auxiliary local cue：L1-sensitivity IG 未通过删除检验；"
-            "positive-signed supportive IG 仅呈弱方向性信号（median 正、CI 未跨 0，但效应量 ~1e-3、样本胜率 ~55%），"
-            "因此所有 A/V IG 定位统一降级为辅助线索",
+            "A/V 局部定位 → evidence_role=primary_candidate 但 evidence_confidence=auxiliary："
+            "L1-sensitivity IG 未通过删除检验；positive-signed supportive IG 仅呈弱方向性信号"
+            "（median 正、CI 未跨 0，但效应量 ~1e-3、样本胜率 ~55%），故置信度不升级；"
+            "「主要局部证据候选」仅表示报告层选择，不解释为因果证据",
             "short_sequence → 显式标注，不留空、不解释为局部集中性",
         ],
     }
@@ -446,6 +485,9 @@ def main() -> None:
              report["main_reference_modality_counts"])
     log.info("faithfulness_eval_status=%s", report["faithfulness_eval_status_counts"])
     log.info("primary_evidence_direction=%s", report["primary_evidence_direction_counts"])
+    log.info("primary_selection_mode=%s", report["primary_selection_mode_counts"])
+    log.info("evidence_role=%s | evidence_confidence=%s",
+             report["evidence_role_counts"], report["evidence_confidence_counts"])
     log.info("joint 公式 valid 实现 sanity check（公式已冻结）：%s", joint_valid_check["argmax_counts"])
 
 

@@ -30,6 +30,9 @@ class ModelConfig:
     modalities: tuple = ("text", "audio", "vision")  # E1 消融：单模态时只保留一个
     use_cross: bool = True           # E2 消融：False 时跳过 cross-attention 直接融合
     fusion_mode: str = "gated"       # E3 消融："gated" 动态门控 / "mean" 固定平均
+    # Phase E 条件实验 E_textmask：文本编码器加 src_key_padding_mask + 文本池化改 masked mean。
+    # 默认 False → E0 前向逐位不变（valid_masks["text"]=None，z_text 仍为 50 位置无掩码平均）。
+    use_text_mask: bool = False
 
 
 @dataclass

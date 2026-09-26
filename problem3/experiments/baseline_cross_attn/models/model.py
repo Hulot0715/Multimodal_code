@@ -55,12 +55,17 @@ class MultimodalEmotionNet(nn.Module):
         self.cls_head = ClassificationHead(d, dropout=cfg.dropout)
 
     def forward(self, text=None, audio=None, vision=None,
-                audio_mask=None, vision_mask=None):
-        """mask 约定：audio_mask / vision_mask 为 True=有效帧（dataset 约定），
-        本方法内部统一取反为 PyTorch 的 key_padding_mask（True=屏蔽）。"""
+                audio_mask=None, vision_mask=None, text_mask=None):
+        """mask 约定：text_mask / audio_mask / vision_mask 为 True=有效（dataset 约定），
+        本方法内部统一取反为 PyTorch 的 key_padding_mask（True=屏蔽）。
+
+        text_mask 仅在 cfg.use_text_mask=True（E_textmask 条件实验）时生效：文本编码器
+        加 src_key_padding_mask，且对文本位置的池化改 masked mean。默认 False 时
+        text_mask 被忽略 → E0 前向逐位不变。"""
         cfg = self.cfg
         feats = {"text": text, "audio": audio, "vision": vision}
-        valid_masks = {"text": None, "audio": audio_mask, "vision": vision_mask}
+        valid_masks = {"text": text_mask if cfg.use_text_mask else None,
+                       "audio": audio_mask, "vision": vision_mask}
 
         # 1) 单模态编码
         H, kpm = {}, {}
@@ -81,8 +86,9 @@ class MultimodalEmotionNet(nn.Module):
                     explain[f"attn_t2{m[0]}"] = attn_rev  # (B, heads, 500, 50)
                     z[m] = masked_mean(H_rev, valid_masks[m])
                 else:
-                    z[m] = H_cross.mean(dim=1)            # 文本 token 维（50）全部有效
-            z["text"] = H["text"].mean(dim=1)
+                    # Q 为文本位置，池化同样受 text mask 约束（None 时等价 .mean(dim=1)）
+                    z[m] = masked_mean(H_cross, valid_masks["text"])
+            z["text"] = masked_mean(H["text"], valid_masks["text"])
         else:
             for m in self.modalities:
                 z[m] = masked_mean(H[m], valid_masks[m])

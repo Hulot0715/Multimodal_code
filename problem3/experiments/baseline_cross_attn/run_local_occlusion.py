@@ -51,7 +51,30 @@ FIELDS = ["id", "modality", "target", "valid_len", "duration_sec", "window_r", "
           "n_windows", "top_window_idx", "frame_start", "frame_end",
           "time_start_sec", "time_end_sec", "keyframe_time_sec", "frames_per_sec",
           "effect_primary", "effect_primary_abs", "effect_primary_signed", "effect_direction",
-          "localization_role", "eval_status"]
+          "selection_mode", "localization_role", "eval_status"]
+
+WINDOW_FIELDS = ["id", "modality", "target", "window_idx", "frame_start", "frame_end",
+                 "effect_signed", "effect_abs", "is_selected", "valid_len", "window_r", "stride"]
+
+
+def select_window(target: str, dvec: np.ndarray) -> tuple[int, str]:
+    """局部窗口选择规则（2026-09-26 修正）：
+
+    - regression：幅度量，取 |Δŷ| 最大 → `magnitude_top`；
+    - classification：**优先支持性**——若存在 signed margin drop > +ε 的窗口，取其中最大者
+      （`supportive_top`）；否则若存在 < −ε 的窗口，取**最负者**（`suppressive_fallback`，
+      即最强的反证/抑制性局部线索）；全部接近 0 → `near_zero`（取 |d| 最大者）。
+
+    修正的 bug：旧实现一律 `argmax signed`，在"无 supportive window"时（max d < 0）会选中
+    抑制作用**最弱**（最接近 0）的窗口，而非最强 suppressive cue。
+    """
+    if target != "cls":
+        return int(np.argmax(np.abs(dvec))), "magnitude_top"
+    if float(dvec.max()) > DIR_EPS:
+        return int(np.argmax(dvec)), "supportive_top"
+    if float(dvec.min()) < -DIR_EPS:
+        return int(np.argmin(dvec)), "suppressive_fallback"
+    return int(np.argmax(np.abs(dvec))), "near_zero"
 
 
 def direction_of(target: str, signed: float) -> str:
@@ -98,7 +121,7 @@ def main() -> None:
 
     items = load_items(cfg, out_dir, args.split)
     video_dir = Path(cfg.data.test_dir) / "videos"
-    rows = []
+    rows, window_rows = [], []
     for sid, item, _raw, _ids, _attn in tqdm(items, desc=f"D-L-{args.split}"):
         text = item["text"].unsqueeze(0).to(device)
         am, vm = item["audio_mask"].unsqueeze(0).to(device), item["vision_mask"].unsqueeze(0).to(device)
@@ -149,9 +172,10 @@ def main() -> None:
             d_reg = y0 - yk                    # signed Δ
             d_cls = g0 - gk                    # signed margin drop（>0 = 支持原类别）
 
-            for target, score, sgn in (("reg", np.abs(d_reg), d_reg), ("cls", d_cls, d_cls)):
-                j = int(np.argmax(score))
+            for target, dvec in (("reg", d_reg), ("cls", d_cls)):
+                j, mode = select_window(target, dvec)
                 s = starts[j]
+                eff_abs, eff_signed = abs(float(dvec[j])), float(dvec[j])
                 row = {
                     "id": sid, "modality": mod, "target": target, "valid_len": L,
                     "duration_sec": "" if T is None else round(T, 4),
@@ -161,13 +185,23 @@ def main() -> None:
                     "time_end_sec": "" if T is None else round((s + r) / L * T, 4),
                     "keyframe_time_sec": "" if T is None else round((s + r / 2) / L * T, 4),
                     "frames_per_sec": "" if T is None else round(L / T, 4),
-                    "effect_primary": round(float(score[j]), 6),
-                    "effect_primary_abs": round(abs(float(score[j])), 6),
-                    "effect_primary_signed": round(float(sgn[j]), 6),
-                    "effect_direction": direction_of(target, float(sgn[j])),
+                    "effect_primary": round(eff_abs if target == "reg" else eff_signed, 6),
+                    "effect_primary_abs": round(eff_abs, 6),
+                    "effect_primary_signed": round(eff_signed, 6),
+                    "effect_direction": direction_of(target, eff_signed),
+                    "selection_mode": mode,
                     "localization_role": "auxiliary_only", "eval_status": "ok",
                 }
                 rows.append(row)
+                # 候选窗口级明细（供审计独立复算 argmax）
+                for wj, ws in enumerate(starts):
+                    window_rows.append({
+                        "id": sid, "modality": mod, "target": target, "window_idx": wj,
+                        "frame_start": ws, "frame_end": ws + r,
+                        "effect_signed": round(float(dvec[wj]), 9),
+                        "effect_abs": round(abs(float(dvec[wj])), 9),
+                        "is_selected": (wj == j), "valid_len": L, "window_r": r, "stride": stride,
+                    })
         # 保证每个 (modality,target) 都有一行（供长表 join）
     # 为 short_sequence / insufficient_window 补 target 展开
     expanded = []
@@ -182,9 +216,19 @@ def main() -> None:
     with open(out_csv, "w", newline="", encoding="utf-8-sig") as f:
         w = csv.DictWriter(f, fieldnames=FIELDS, extrasaction="ignore")
         w.writeheader(); w.writerows(expanded)
+    win_csv = out_dir / f"local_occlusion_windows_{args.split}.csv"
+    with open(win_csv, "w", newline="", encoding="utf-8-sig") as f:
+        w = csv.DictWriter(f, fieldnames=WINDOW_FIELDS)
+        w.writeheader(); w.writerows(window_rows)
     n_ok = sum(1 for r in expanded if r["eval_status"] == "ok")
     n_short = sum(1 for r in expanded if r["eval_status"] == "short_sequence")
+    modes = {}
+    for r in expanded:
+        m = r.get("selection_mode", "")
+        modes[m] = modes.get(m, 0) + 1
     log.info("写出 %s（%d 行；ok=%d short_sequence=%d）", out_csv, len(expanded), n_ok, n_short)
+    log.info("写出候选窗口级明细 %s（%d 行；可直接复算 argmax）", win_csv, len(window_rows))
+    log.info("selection_mode 分布：%s", modes)
 
 
 if __name__ == "__main__":
