@@ -1,0 +1,539 @@
+{
+  "pkl": "D:\\Study\\Project\\math_modeling_E\\Multimodal_code\\problem3\\data\\train\\unaligned_50.pkl",
+  "splits": {
+    "train": {
+      "split": "train",
+      "pkl_keys": [
+        "audio",
+        "audio_lengths",
+        "classification_labels",
+        "id",
+        "raw_text",
+        "regression_labels",
+        "text",
+        "text_bert",
+        "vision",
+        "vision_lengths"
+      ],
+      "text_bert_present": true,
+      "text_bert_shape": "(3395, 3, 50)",
+      "text_bert_dtype": "int64",
+      "n_samples": 3395,
+      "seq_len": 50,
+      "valid_len_stats": {
+        "min": 3,
+        "median": 22.0,
+        "p90": 45.0,
+        "max": 50,
+        "mean": 24.645655375552284
+      },
+      "n_truncated_to_max": 253,
+      "pad_id_zero_consistent": true,
+      "cls_at_pos0_rate": 1.0,
+      "sep_at_last_valid_rate": 1.0,
+      "seg_all_zero_rate": 1.0,
+      "mask_contiguous_prefix_rate": 1.0,
+      "raw_text_present": true,
+      "raw_text_len_words_median": 17.0,
+      "token_minus2_vs_words_median_gap": 3.0,
+      "text_pad_check": {
+        "valid_norm_mean": 14.705570220947266,
+        "pad_nonzero_rows": 3142,
+        "pad_norm_max": 16.371355056762695
+      }
+    },
+    "valid": {
+      "split": "valid",
+      "pkl_keys": [
+        "audio",
+        "audio_lengths",
+        "classification_labels",
+        "id",
+        "raw_text",
+        "regression_labels",
+        "text",
+        "text_bert",
+        "vision",
+        "vision_lengths"
+      ],
+      "text_bert_present": true,
+      "text_bert_shape": "(728, 3, 50)",
+      "text_bert_dtype": "int64",
+      "n_samples": 728,
+      "seq_len": 50,
+      "valid_len_stats": {
+        "min": 3,
+        "median": 23.5,
+        "p90": 45.0,
+        "max": 50,
+        "mean": 25.587912087912088
+      },
+      "n_truncated_to_max": 47,
+      "pad_id_zero_consistent": true,
+      "cls_at_pos0_rate": 1.0,
+      "sep_at_last_valid_rate": 1.0,
+      "seg_all_zero_rate": 1.0,
+      "mask_contiguous_prefix_rate": 1.0,
+      "raw_text_present": true,
+      "raw_text_len_words_median": 17.0,
+      "token_minus2_vs_words_median_gap": 3.0,
+      "text_pad_check": {
+        "valid_norm_mean": 14.684956550598145,
+        "pad_nonzero_rows": 681,
+        "pad_norm_max": 15.884354591369629
+      }
+    },
+    "test": {
+      "split": "test",
+      "pkl_keys": [
+        "audio",
+        "audio_lengths",
+        "classification_labels",
+        "id",
+        "raw_text",
+        "regression_labels",
+        "text",
+        "text_bert",
+        "vision",
+        "vision_lengths"
+      ],
+      "text_bert_present": true,
+      "text_bert_shape": "(727, 3, 50)",
+      "text_bert_dtype": "int64",
+      "n_samples": 727,
+      "seq_len": 50,
+      "valid_len_stats": {
+        "min": 4,
+        "median": 23.0,
+        "p90": 45.0,
+        "max": 50,
+        "mean": 25.184319119669876
+      },
+      "n_truncated_to_max": 52,
+      "pad_id_zero_consistent": true,
+      "cls_at_pos0_rate": 1.0,
+      "sep_at_last_valid_rate": 1.0,
+      "seg_all_zero_rate": 1.0,
+      "mask_contiguous_prefix_rate": 1.0,
+      "raw_text_present": true,
+      "raw_text_len_words_median": 17.0,
+      "token_minus2_vs_words_median_gap": 3.0,
+      "text_pad_check": {
+        "valid_norm_mean": 14.687590599060059,
+        "pad_nonzero_rows": 675,
+        "pad_norm_max": 16.216279983520508
+      }
+    }
+  },
+  "attach4": {
+    "n_files": 20,
+    "samples": [
+      {
+        "file": "01.pkl",
+        "keys": [
+          "audio",
+          "audio_lengths",
+          "id",
+          "raw_text",
+          "text",
+          "text_bert",
+          "vision",
+          "vision_lengths"
+        ],
+        "text_bert_shape": "(1, 3, 50)",
+        "valid_len": 24,
+        "cls_pos0": true,
+        "sep_last": true,
+        "text_pad_nonzero": true
+      },
+      {
+        "file": "02.pkl",
+        "keys": [
+          "audio",
+          "audio_lengths",
+          "id",
+          "raw_text",
+          "text",
+          "text_bert",
+          "vision",
+          "vision_lengths"
+        ],
+        "text_bert_shape": "(1, 3, 50)",
+        "valid_len": 21,
+        "cls_pos0": true,
+        "sep_last": true,
+        "text_pad_nonzero": true
+      },
+      {
+        "file": "03.pkl",
+        "keys": [
+          "audio",
+          "audio_lengths",
+          "id",
+          "raw_text",
+          "text",
+          "text_bert",
+          "vision",
+          "vision_lengths"
+        ],
+        "text_bert_shape": "(1, 3, 50)",
+        "valid_len": 35,
+        "cls_pos0": true,
+        "sep_last": true,
+        "text_pad_nonzero": true
+      },
+      {
+        "file": "04.pkl",
+        "keys": [
+          "audio",
+          "audio_lengths",
+          "id",
+          "raw_text",
+          "text",
+          "text_bert",
+          "vision",
+          "vision_lengths"
+        ],
+        "text_bert_shape": "(1, 3, 50)",
+        "valid_len": 28,
+        "cls_pos0": true,
+        "sep_last": true,
+        "text_pad_nonzero": true
+      },
+      {
+        "file": "05.pkl",
+        "keys": [
+          "audio",
+          "audio_lengths",
+          "id",
+          "raw_text",
+          "text",
+          "text_bert",
+          "vision",
+          "vision_lengths"
+        ],
+        "text_bert_shape": "(1, 3, 50)",
+        "valid_len": 17,
+        "cls_pos0": true,
+        "sep_last": true,
+        "text_pad_nonzero": true
+      },
+      {
+        "file": "06.pkl",
+        "keys": [
+          "audio",
+          "audio_lengths",
+          "id",
+          "raw_text",
+          "text",
+          "text_bert",
+          "vision",
+          "vision_lengths"
+        ],
+        "text_bert_shape": "(1, 3, 50)",
+        "valid_len": 37,
+        "cls_pos0": true,
+        "sep_last": true,
+        "text_pad_nonzero": true
+      },
+      {
+        "file": "07.pkl",
+        "keys": [
+          "audio",
+          "audio_lengths",
+          "id",
+          "raw_text",
+          "text",
+          "text_bert",
+          "vision",
+          "vision_lengths"
+        ],
+        "text_bert_shape": "(1, 3, 50)",
+        "valid_len": 50,
+        "cls_pos0": true,
+        "sep_last": true,
+        "text_pad_nonzero": false
+      },
+      {
+        "file": "08.pkl",
+        "keys": [
+          "audio",
+          "audio_lengths",
+          "id",
+          "raw_text",
+          "text",
+          "text_bert",
+          "vision",
+          "vision_lengths"
+        ],
+        "text_bert_shape": "(1, 3, 50)",
+        "valid_len": 13,
+        "cls_pos0": true,
+        "sep_last": true,
+        "text_pad_nonzero": true
+      },
+      {
+        "file": "09.pkl",
+        "keys": [
+          "audio",
+          "audio_lengths",
+          "id",
+          "raw_text",
+          "text",
+          "text_bert",
+          "vision",
+          "vision_lengths"
+        ],
+        "text_bert_shape": "(1, 3, 50)",
+        "valid_len": 20,
+        "cls_pos0": true,
+        "sep_last": true,
+        "text_pad_nonzero": true
+      },
+      {
+        "file": "10.pkl",
+        "keys": [
+          "audio",
+          "audio_lengths",
+          "id",
+          "raw_text",
+          "text",
+          "text_bert",
+          "vision",
+          "vision_lengths"
+        ],
+        "text_bert_shape": "(1, 3, 50)",
+        "valid_len": 32,
+        "cls_pos0": true,
+        "sep_last": true,
+        "text_pad_nonzero": true
+      },
+      {
+        "file": "11.pkl",
+        "keys": [
+          "audio",
+          "audio_lengths",
+          "id",
+          "raw_text",
+          "text",
+          "text_bert",
+          "vision",
+          "vision_lengths"
+        ],
+        "text_bert_shape": "(1, 3, 50)",
+        "valid_len": 16,
+        "cls_pos0": true,
+        "sep_last": true,
+        "text_pad_nonzero": true
+      },
+      {
+        "file": "12.pkl",
+        "keys": [
+          "audio",
+          "audio_lengths",
+          "id",
+          "raw_text",
+          "text",
+          "text_bert",
+          "vision",
+          "vision_lengths"
+        ],
+        "text_bert_shape": "(1, 3, 50)",
+        "valid_len": 44,
+        "cls_pos0": true,
+        "sep_last": true,
+        "text_pad_nonzero": true
+      },
+      {
+        "file": "13.pkl",
+        "keys": [
+          "audio",
+          "audio_lengths",
+          "id",
+          "raw_text",
+          "text",
+          "text_bert",
+          "vision",
+          "vision_lengths"
+        ],
+        "text_bert_shape": "(1, 3, 50)",
+        "valid_len": 32,
+        "cls_pos0": true,
+        "sep_last": true,
+        "text_pad_nonzero": true
+      },
+      {
+        "file": "14.pkl",
+        "keys": [
+          "audio",
+          "audio_lengths",
+          "id",
+          "raw_text",
+          "text",
+          "text_bert",
+          "vision",
+          "vision_lengths"
+        ],
+        "text_bert_shape": "(1, 3, 50)",
+        "valid_len": 37,
+        "cls_pos0": true,
+        "sep_last": true,
+        "text_pad_nonzero": true
+      },
+      {
+        "file": "15.pkl",
+        "keys": [
+          "audio",
+          "audio_lengths",
+          "id",
+          "raw_text",
+          "text",
+          "text_bert",
+          "vision",
+          "vision_lengths"
+        ],
+        "text_bert_shape": "(1, 3, 50)",
+        "valid_len": 23,
+        "cls_pos0": true,
+        "sep_last": true,
+        "text_pad_nonzero": true
+      },
+      {
+        "file": "16.pkl",
+        "keys": [
+          "audio",
+          "audio_lengths",
+          "id",
+          "raw_text",
+          "text",
+          "text_bert",
+          "vision",
+          "vision_lengths"
+        ],
+        "text_bert_shape": "(1, 3, 50)",
+        "valid_len": 13,
+        "cls_pos0": true,
+        "sep_last": true,
+        "text_pad_nonzero": true
+      },
+      {
+        "file": "17.pkl",
+        "keys": [
+          "audio",
+          "audio_lengths",
+          "id",
+          "raw_text",
+          "text",
+          "text_bert",
+          "vision",
+          "vision_lengths"
+        ],
+        "text_bert_shape": "(1, 3, 50)",
+        "valid_len": 26,
+        "cls_pos0": true,
+        "sep_last": true,
+        "text_pad_nonzero": true
+      },
+      {
+        "file": "18.pkl",
+        "keys": [
+          "audio",
+          "audio_lengths",
+          "id",
+          "raw_text",
+          "text",
+          "text_bert",
+          "vision",
+          "vision_lengths"
+        ],
+        "text_bert_shape": "(1, 3, 50)",
+        "valid_len": 50,
+        "cls_pos0": true,
+        "sep_last": true,
+        "text_pad_nonzero": false
+      },
+      {
+        "file": "19.pkl",
+        "keys": [
+          "audio",
+          "audio_lengths",
+          "id",
+          "raw_text",
+          "text",
+          "text_bert",
+          "vision",
+          "vision_lengths"
+        ],
+        "text_bert_shape": "(1, 3, 50)",
+        "valid_len": 41,
+        "cls_pos0": true,
+        "sep_last": true,
+        "text_pad_nonzero": true
+      },
+      {
+        "file": "20.pkl",
+        "keys": [
+          "audio",
+          "audio_lengths",
+          "id",
+          "raw_text",
+          "text",
+          "text_bert",
+          "vision",
+          "vision_lengths"
+        ],
+        "text_bert_shape": "(1, 3, 50)",
+        "valid_len": 45,
+        "cls_pos0": true,
+        "sep_last": true,
+        "text_pad_nonzero": true
+      }
+    ]
+  },
+  "tokenizer_verification": {
+    "train": {
+      "n_checked": 200,
+      "reencode_exact_match_rate": 1.0,
+      "reencode_prefix_match_rate": 1.0,
+      "tokenizer_name": "bert-base-uncased"
+    },
+    "valid": {
+      "n_checked": 200,
+      "reencode_exact_match_rate": 1.0,
+      "reencode_prefix_match_rate": 1.0,
+      "tokenizer_name": "bert-base-uncased"
+    },
+    "test": {
+      "n_checked": 200,
+      "reencode_exact_match_rate": 1.0,
+      "reencode_prefix_match_rate": 1.0,
+      "tokenizer_name": "bert-base-uncased"
+    }
+  },
+  "reencode_feature_check": {
+    "n_checked": 64,
+    "layer_cosine_by_layer": [
+      0.2014,
+      0.2742,
+      0.3169,
+      0.3485,
+      0.389,
+      0.4283,
+      0.4647,
+      0.5054,
+      0.5603,
+      0.6288,
+      0.7451,
+      0.8285,
+      1.0
+    ],
+    "best_layer": 12,
+    "best_layer_cos": 1.0,
+    "verdict": "feature_pos_matches_bert_hidden"
+  },
+  "verdicts": {
+    "q1_feature_pos_to_token": "confirmed",
+    "q2_tokenizer": "bert-base-uncased_confirmed",
+    "q3_special_tokens": "V_t = {j: mask=1, token_id not in [101,102,0]}（PAD/CLS/SEP 全排除）"
+  }
+}

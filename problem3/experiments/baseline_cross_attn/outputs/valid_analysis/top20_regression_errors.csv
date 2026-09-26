@@ -1,0 +1,21 @@
+rank,id,label,pred,abs_error,true_class,pred_class,raw_text,audio_len,vision_len
+1,f_ZJ7L14oYQ$_$21,2.0,-1.7555,3.7555,Positive,Negative,They just so much more convenient than stupid boots that take forever to put on and just aren't comfortable!,134,101
+2,102858$_$6,2.6667,-0.6555,3.3221,Positive,Negative,It's probably three of the best (stutter) holiday specials made in the last (uhh) let's see,145,110
+3,102408$_$5,-2.0,1.212,3.212,Negative,Positive,"I couldn't wait til it was over, but you know if you have little boys then, you know, they probably would like this movie",130,98
+4,266791$_$23,-2.6667,0.4943,3.161,Negative,Positive,"As you're watching the movie it looks like they're actually looking at cue cards and reading these words for the first time, that's how the delivery is",143,108
+5,130456$_$11,1.6667,-1.2299,2.8966,Positive,Negative,"It it (stutter) involves like, (uhh) theoretical physics and just so much stuff and Donnie Darko no matter how weird he is is still really funny",225,63
+6,237009$_$11,-3.0,-0.4468,2.5532,Negative,Negative,"(umm), it should be rated junk",52,23
+7,188343$_$13,1.0,-1.4831,2.4831,Positive,Negative,(uhh) But (uhh) like I said it might be (uhh) good for a laugh (umm) if you really like monster movies or if you (uhh) like Japanese films,173,130
+8,223431$_$10,-1.0,1.2697,2.2697,Negative,Positive,(umm) Definitely gets tireless after a while {laugh},73,55
+9,k5ZOshC2LP4$_$1,-1.3333,0.9363,2.2696,Negative,Positive,"Like Colbert, Kleppers host is a pompous know-it-all who isnt just conservative, but has alt-right leanings",204,7
+10,252998$_$7,1.3333,-0.8431,2.1764,Positive,Negative,(uhh) I think the best line in the movie comes from Tori Spelling when she looks at Parker Posey and says no you're not insane you're just incredibly spoiled,200,136
+11,qmMSumMloAs$_$2,2.6667,0.6648,2.0019,Positive,Positive,So Thank you to everyone who has donated it has been an amazing journey so far and I can't wait... there's 18 days left and... It's gonna rock!,272,204
+12,2S00zYaVrtc$_$10,-2.6667,-0.6711,1.9956,Negative,Negative,The pepper spray incident was one that I will deeply regret for the rest of my life.,140,105
+13,102858$_$20,2.0,0.0119,1.9881,Positive,Negative,"This thing, if you guys don't have it, you're going to need it for your holiday DVD list",119,89
+14,rojyUp4FPSg$_$18,2.5,0.514,1.986,Positive,Positive,This could be your primary scent to wear after you go to the gym or something.,183,132
+15,H1DpVwktfDQ$_$0,1.6667,-0.3104,1.9771,Positive,Negative,going to head back to my room and start watching some YouTube videos,101,1
+16,Vuay0mVKkik$_$3,-2.0,-0.0323,1.9677,Negative,Positive,And when I was going to school it was really difficult for me to find avenues and resources to be able to reach higher education.,173,130
+17,130456$_$3,2.3333,0.3714,1.9619,Positive,Negative,"(uhh) It's, out of five stars, I would give it a five",65,6
+18,247318$_$3,-2.3333,-0.3779,1.9555,Negative,Neutral,B here standing for bad,61,46
+19,33170$_$1,0.3333,-1.5977,1.931,Positive,Negative,"It's basically a movie (uhh) comedy satire (uhh) it's it (stutter) mocks movies such as the (uhh) Da Vinci Code, Nacho Libre, X-Men, (umm) Land of Narnia, (uhh) Chocolate Factory, and some other movies I can't really think of right now",353,165
+20,128059$_$6,1.0,-0.9051,1.9051,Positive,Negative,"You know, the people the people (stutter) who get this you know, Jessica Alba's a good actress too but (uhh) he just you know, gives a pretty decent performance or worthwhile performance you know, a bunch",175,1

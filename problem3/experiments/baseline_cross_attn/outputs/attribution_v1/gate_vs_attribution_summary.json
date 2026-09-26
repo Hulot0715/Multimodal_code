@@ -1,0 +1,310 @@
+{
+  "valid": {
+    "reg": {
+      "n_total": 728,
+      "n_degenerate": 0,
+      "degenerate_rate": 0.0,
+      "n_tie_w": 0,
+      "n_tie": 0,
+      "n_valid": 728,
+      "valid_rate": 1.0,
+      "top1_agreement": {
+        "observed": 0.342033,
+        "expected_independent": 0.273469,
+        "cohen_kappa": 0.094372,
+        "p_routing_marginal": {
+          "text": 0.104396,
+          "audio": 0.089286,
+          "vision": 0.806319
+        },
+        "p_attr_marginal": {
+          "text": 0.717033,
+          "audio": 0.041209,
+          "vision": 0.241758
+        }
+      },
+      "signed_delta_negative_rate_main": 0.618132,
+      "spearman": {
+        "mean": -0.144231,
+        "median": -0.5,
+        "std": 0.694717,
+        "note": "3 点 Spearman 仅 6 种排列，只作描述统计，不作检验推断"
+      }
+    },
+    "cls": {
+      "n_total": 728,
+      "n_degenerate": 0,
+      "degenerate_rate": 0.0,
+      "n_tie_w": 0,
+      "n_tie": 0,
+      "n_valid": 728,
+      "valid_rate": 1.0,
+      "top1_agreement": {
+        "observed": 0.300824,
+        "expected_independent": 0.247436,
+        "cohen_kappa": 0.070942,
+        "p_routing_marginal": {
+          "text": 0.104396,
+          "audio": 0.089286,
+          "vision": 0.806319
+        },
+        "p_attr_marginal": {
+          "text": 0.754121,
+          "audio": 0.041209,
+          "vision": 0.20467
+        }
+      },
+      "signed_delta_negative_rate_main": 0.133242,
+      "spearman": {
+        "mean": -0.182005,
+        "median": -0.5,
+        "std": 0.674429,
+        "note": "3 点 Spearman 仅 6 种排列，只作描述统计，不作检验推断"
+      }
+    },
+    "mean_contribution": {
+      "reg": {
+        "text": 0.564318,
+        "audio": 0.148657,
+        "vision": 0.287024
+      },
+      "cls": {
+        "text": 0.632787,
+        "audio": 0.123723,
+        "vision": 0.243489
+      },
+      "routing_w": {
+        "text": 0.191792,
+        "audio": 0.269789,
+        "vision": 0.538419
+      },
+      "note": "本 split 逐样本均值；不同 split 不可混用或泛化"
+    },
+    "main_modality_counts": {
+      "routing": {
+        "text": 76,
+        "audio": 65,
+        "vision": 587
+      },
+      "contrib_reg": {
+        "text": 522,
+        "audio": 30,
+        "vision": 176
+      },
+      "contrib_cls": {
+        "text": 549,
+        "audio": 30,
+        "vision": 149
+      }
+    }
+  },
+  "_meta": {
+    "checkpoint": "D:\\Study\\Project\\math_modeling_E\\Multimodal_code\\problem3\\experiments\\baseline_cross_attn\\outputs\\default\\checkpoints\\best.pt",
+    "checkpoint_epoch": 5,
+    "eps": 1e-12,
+    "reference": {
+      "text": "train per-position empirical mean (50,768)",
+      "audio": "zeros (z-scored, ≈ train mean)",
+      "vision": "zeros (z-scored, ≈ train mean)"
+    },
+    "note_diagnostic": "诊断性一致性（diagnostic consistency）：gate 的 audio/vision 分支为 text-conditioned cross-modal branch，w 与 C 语义不同构，一致性结果不构成 gate=贡献度的证据（修订 8）"
+  },
+  "test": {
+    "reg": {
+      "n_total": 727,
+      "n_degenerate": 0,
+      "degenerate_rate": 0.0,
+      "n_tie_w": 0,
+      "n_tie": 0,
+      "n_valid": 727,
+      "valid_rate": 1.0,
+      "top1_agreement": {
+        "observed": 0.324622,
+        "expected_independent": 0.265011,
+        "cohen_kappa": 0.081104,
+        "p_routing_marginal": {
+          "text": 0.10729,
+          "audio": 0.101788,
+          "vision": 0.790922
+        },
+        "p_attr_marginal": {
+          "text": 0.722146,
+          "audio": 0.046768,
+          "vision": 0.231087
+        }
+      },
+      "signed_delta_negative_rate_main": 0.559835,
+      "spearman": {
+        "mean": -0.123109,
+        "median": -0.5,
+        "std": 0.690107,
+        "note": "3 点 Spearman 仅 6 种排列，只作描述统计，不作检验推断"
+      }
+    },
+    "cls": {
+      "n_total": 727,
+      "n_degenerate": 0,
+      "degenerate_rate": 0.0,
+      "n_tie_w": 0,
+      "n_tie": 0,
+      "n_valid": 727,
+      "valid_rate": 1.0,
+      "top1_agreement": {
+        "observed": 0.303989,
+        "expected_independent": 0.246318,
+        "cohen_kappa": 0.076519,
+        "p_routing_marginal": {
+          "text": 0.10729,
+          "audio": 0.101788,
+          "vision": 0.790922
+        },
+        "p_attr_marginal": {
+          "text": 0.770289,
+          "audio": 0.026135,
+          "vision": 0.203576
+        }
+      },
+      "signed_delta_negative_rate_main": 0.125172,
+      "spearman": {
+        "mean": -0.15956,
+        "median": -0.5,
+        "std": 0.674237,
+        "note": "3 点 Spearman 仅 6 种排列，只作描述统计，不作检验推断"
+      }
+    },
+    "mean_contribution": {
+      "reg": {
+        "text": 0.578861,
+        "audio": 0.142674,
+        "vision": 0.278465
+      },
+      "cls": {
+        "text": 0.645922,
+        "audio": 0.114632,
+        "vision": 0.239446
+      },
+      "routing_w": {
+        "text": 0.191576,
+        "audio": 0.268462,
+        "vision": 0.539962
+      },
+      "note": "本 split 逐样本均值；不同 split 不可混用或泛化"
+    },
+    "main_modality_counts": {
+      "routing": {
+        "text": 78,
+        "audio": 74,
+        "vision": 575
+      },
+      "contrib_reg": {
+        "text": 525,
+        "audio": 34,
+        "vision": 168
+      },
+      "contrib_cls": {
+        "text": 560,
+        "audio": 19,
+        "vision": 148
+      }
+    }
+  },
+  "attach4": {
+    "reg": {
+      "n_total": 20,
+      "n_degenerate": 0,
+      "degenerate_rate": 0.0,
+      "n_tie_w": 0,
+      "n_tie": 0,
+      "n_valid": 20,
+      "valid_rate": 1.0,
+      "top1_agreement": {
+        "observed": 0.45,
+        "expected_independent": 0.32,
+        "cohen_kappa": 0.191176,
+        "p_routing_marginal": {
+          "text": 0.25,
+          "audio": 0.05,
+          "vision": 0.7
+        },
+        "p_attr_marginal": {
+          "text": 0.7,
+          "audio": 0.1,
+          "vision": 0.2
+        }
+      },
+      "signed_delta_negative_rate_main": 0.45,
+      "spearman": {
+        "mean": 0.125,
+        "median": 0.5,
+        "std": 0.756224,
+        "note": "3 点 Spearman 仅 6 种排列，只作描述统计，不作检验推断"
+      }
+    },
+    "cls": {
+      "n_total": 20,
+      "n_degenerate": 0,
+      "degenerate_rate": 0.0,
+      "n_tie_w": 0,
+      "n_tie": 0,
+      "n_valid": 20,
+      "valid_rate": 1.0,
+      "top1_agreement": {
+        "observed": 0.45,
+        "expected_independent": 0.34,
+        "cohen_kappa": 0.166667,
+        "p_routing_marginal": {
+          "text": 0.25,
+          "audio": 0.05,
+          "vision": 0.7
+        },
+        "p_attr_marginal": {
+          "text": 0.8,
+          "audio": 0.0,
+          "vision": 0.2
+        }
+      },
+      "signed_delta_negative_rate_main": 0.2,
+      "spearman": {
+        "mean": -0.05,
+        "median": -0.5,
+        "std": 0.739932,
+        "note": "3 点 Spearman 仅 6 种排列，只作描述统计，不作检验推断"
+      }
+    },
+    "mean_contribution": {
+      "reg": {
+        "text": 0.570168,
+        "audio": 0.159651,
+        "vision": 0.270181
+      },
+      "cls": {
+        "text": 0.700296,
+        "audio": 0.107212,
+        "vision": 0.192491
+      },
+      "routing_w": {
+        "text": 0.229677,
+        "audio": 0.261707,
+        "vision": 0.508616
+      },
+      "note": "本 split 逐样本均值；不同 split 不可混用或泛化"
+    },
+    "main_modality_counts": {
+      "routing": {
+        "text": 5,
+        "audio": 1,
+        "vision": 14
+      },
+      "contrib_reg": {
+        "text": 14,
+        "audio": 2,
+        "vision": 4
+      },
+      "contrib_cls": {
+        "text": 16,
+        "audio": 0,
+        "vision": 4
+      }
+    }
+  }
+}

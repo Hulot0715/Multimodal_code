@@ -1,0 +1,60 @@
+{
+  "name": "E0 Frozen Baseline",
+  "frozen_at": "2026-09-25T14:54:08",
+  "checkpoint": "outputs/default/checkpoints/best.pt",
+  "best_epoch": 5,
+  "metrics_doc_4dp": {
+    "MAE": 0.6348,
+    "Corr": 0.6639,
+    "Accuracy": 0.6836,
+    "F1_macro": 0.6163
+  },
+  "metrics_exact_6dp": {
+    "MAE": 0.634817,
+    "Corr": 0.66393,
+    "Acc3": 0.683631,
+    "F1_macro": 0.616336,
+    "MSE": 0.759368,
+    "F1_weighted": 0.669938,
+    "Acc2": 0.848858,
+    "F1_2": 0.882514
+  },
+  "sha256": {
+    "best.pt": "23e15c9349ac796e86f7a7df48aed12d569fad98a41460a37c018310794d65e2",
+    "predictions.csv": "13e4e905326b6ffff8e9f3a837f4942de76f83128ee1b1032486167ac0dd070d",
+    "test_metrics.json": "57bc5f8b4e8d5a772e0f3eeb1ed0a811baba3df571585535b4be2987abe6b291"
+  },
+  "checkpoint_size_bytes": 6649447,
+  "seed": 42,
+  "git_commit": "809c8bf7065a52bc50009a3b37756b51dd4038b9",
+  "python": "3.13.5",
+  "torch": "2.7.1+cu118",
+  "cuda": "11.8",
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "frozen_reference": {
+    "path": "outputs/baseline_verify/frozen_test_reference.npz",
+    "sha256": "8aeb1ef37881127ef3c7a840e44b881cefa8411af7c2cfc9be65e53c774262e5",
+    "n_test": 727,
+    "fields": [
+      "ids",
+      "pred",
+      "cls_logits",
+      "cls_pred",
+      "label",
+      "cls_label"
+    ],
+    "dtypes": {
+      "pred": "float32",
+      "cls_logits": "float32 (727,3)"
+    },
+    "read_only": true,
+    "purpose": "Phase A 等声明不改变模型的改动的逐样本回归比较基准"
+  },
+  "verification": {
+    "metrics_report": "outputs/baseline_verify/verify_metrics.json",
+    "snapshot_before": "outputs/baseline_verify/sha256_default_before.txt",
+    "snapshot_after": "outputs/baseline_verify/sha256_default_after.txt",
+    "snapshots_identical": true,
+    "status": "PASS"
+  }
+}

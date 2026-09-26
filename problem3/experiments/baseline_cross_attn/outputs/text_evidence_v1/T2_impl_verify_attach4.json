@@ -1,0 +1,8 @@
+{
+  "split": "attach4",
+  "n_checked": 40,
+  "max_abs_diff_G_cross": 9.999999994736442e-10,
+  "max_abs_diff_rank_R": 4.285714285678921e-07,
+  "max_abs_diff_p_rank": 3.33333360913457e-10,
+  "verdict": "PASS"
+}

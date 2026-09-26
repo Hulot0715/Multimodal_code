@@ -1,0 +1,60 @@
+{
+  "split": "test",
+  "protocol": "cross-operator: select=T1 deletion+reencode, evaluate=C1 train-mean replacement; matched pool enumerated (same word count, exact token budget else min |Δtoken|, Top excluded); frozen 2026-09-25",
+  "min_pool_verifiable": 19,
+  "bootstrap": {
+    "n": 1000,
+    "seed": 42
+  },
+  "cls": {
+    "n_with_pool": 721,
+    "n_insufficient_pool": 637,
+    "G_cross": {
+      "median": 0.028435,
+      "p25": -0.020593,
+      "p75": 0.101043,
+      "p90": 0.213855,
+      "gt0_rate": 0.6643550624133149,
+      "median_ci95": [
+        0.023338,
+        0.039482
+      ]
+    },
+    "median_rank_R": 0.75,
+    "G_cross_eligible_only(K>=19)": {
+      "median": 0.0491365,
+      "gt0_rate": 0.8
+    },
+    "status_counts": {
+      "cross_operator_weak": 60,
+      "cross_operator_verified": 12,
+      "insufficient_matched_pool": 637,
+      "direction_not_supported": 18
+    }
+  },
+  "reg": {
+    "n_with_pool": 721,
+    "n_insufficient_pool": 639,
+    "G_cross": {
+      "median": 0.004322,
+      "p25": -0.011422,
+      "p75": 0.029118,
+      "p90": 0.074354,
+      "gt0_rate": 0.5728155339805825,
+      "median_ci95": [
+        0.001545,
+        0.006778774999999999
+      ]
+    },
+    "median_rank_R": 0.6667,
+    "G_cross_eligible_only(K>=19)": {
+      "median": 0.0122905,
+      "gt0_rate": 0.6704545454545454
+    },
+    "status_counts": {
+      "not_verified": 71,
+      "cross_operator_verified": 17,
+      "insufficient_matched_pool": 639
+    }
+  }
+}

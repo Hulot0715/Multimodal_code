@@ -19,7 +19,9 @@
 """
 import argparse
 import csv
+import glob
 import json
+import pickle
 import sys
 from pathlib import Path
 
@@ -30,7 +32,7 @@ from tqdm import tqdm
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from src.config import load_config
-from src.dataset import MOSEIDataset
+from src.dataset import MOSEIDataset, load_unlabeled_sample
 from src.utils import get_logger
 
 from experiments.baseline_cross_attn.attribution import compute_text_train_mean
@@ -42,48 +44,66 @@ INSUFF_EPS = 1e-3  # 全部单元效应低于该值 → insufficient
 CLS_NAMES = ("Negative", "Neutral", "Positive")
 
 DETAIL_FIELDS = ["id", "level", "word_start", "word_end", "tok_start", "tok_end",
-                 "n_tokens", "phrase", "y_del", "delta_reg_signed", "delta_reg_abs",
+                 "char_start", "char_end", "n_tokens", "phrase", "raw_phrase",
+                 "y_del", "delta_reg_signed", "delta_reg_abs",
                  "g_del", "margin_drop_signed", "margin_drop_abs"]
 
-SUMMARY_FIELDS = ["id", "raw_text", "text_valid_len", "n_words", "n_units", "text_truncated",
+SUMMARY_FIELDS = ["id", "raw_text", "text_valid_len", "text_untruncated_len", "n_words",
+                  "n_units", "text_truncated", "truncation_boundary_partial",
                   "pred", "cls_pred_idx", "cls_pred_name", "evidence_status",
-                  "top_reg_phrase", "top_reg_span", "top_reg_delta_signed", "top_reg_effect_abs",
+                  "top_reg_phrase", "top_reg_raw_phrase", "top_reg_span",
+                  "top_reg_char_start", "top_reg_char_end",
+                  "top_reg_delta_signed", "top_reg_effect_abs",
                   "top_reg_word", "top_reg_word_delta_signed", "top_reg_word_effect_abs",
-                  "top_cls_support_phrase", "top_cls_support_span", "top_cls_margin_drop",
-                  "top_cls_sens_phrase", "top_cls_sens_span", "top_cls_sens_abs",
+                  "top_cls_support_phrase", "top_cls_support_raw_phrase", "top_cls_support_span",
+                  "top_cls_support_char_start", "top_cls_support_char_end",
+                  "top_cls_margin_drop",
+                  "top_cls_sens_phrase", "top_cls_sens_raw_phrase", "top_cls_sens_span",
+                  "top_cls_sens_char_start", "top_cls_sens_char_end",
+                  "top_cls_sens_abs",
                   "diag_c1_delta_reg", "diag_c1_margin_drop"]
 
 
-def word_spans_from_pieces(pieces: list[str], valid_len: int) -> list[tuple[int, int]]:
-    """pieces = tokenizer.convert_ids_to_tokens(ids[:valid_len])。"""
-    spans, start = [], None
-    for j in range(1, valid_len - 1):
-        cont = pieces[j].startswith("##")
-        if not cont:
-            if start is not None:
-                spans.append((start, j))
-            start = j
-    if start is not None:
-        spans.append((start, valid_len - 1))
+def word_spans_offsets(offsets: list[tuple[int, int]], valid_len: int) -> list[tuple[int, int, int, int]]:
+    """按 raw-text 字符 offset 定义 lexical word（修正 ## 规则对 contraction 的误拆）。
+
+    规则：相邻内容 token 的字符区间**无间隙**（start[j] == end[j-1]，如 don/'/t、
+    词后紧贴标点）→ 属于同一 lexical word；有空格间隙 → 新词。
+    返回 [(tok_start, tok_end, char_start, char_end)]（token 闭开、字符闭开）。
+    """
+    spans = []
+    start_tok, char_s, prev_end = None, None, None
+    for j in range(1, valid_len - 1):  # 跳过 [CLS] 与末位 [SEP]（offset=(0,0)）
+        cs, ce = offsets[j]
+        if cs == 0 and ce == 0:
+            continue
+        if prev_end is None or cs > prev_end:
+            if start_tok is not None:
+                spans.append((start_tok, j, char_s, prev_end))
+            start_tok, char_s = j, cs
+        prev_end = ce
+    if start_tok is not None:
+        spans.append((start_tok, valid_len - 1, char_s, prev_end))
     return spans
 
 
-def pieces_to_phrase(pieces: list[str], spans: list[tuple[int, int]], ws: int, we: int) -> str:
-    """第 ws..we 个词还原为可读短语：词内 ## 拼接、词间加空格。"""
+def pieces_to_phrase(pieces: list[str], spans: list[tuple[int, int, int, int]], ws: int, we: int) -> str:
+    """第 ws..we 个词的 WordPiece 拼接（词内 ## 拼接、词间空格）——保留为诊断列。"""
     words = []
-    for s, e in spans[ws:we]:
+    for s, e, _, _ in spans[ws:we]:
         words.append("".join(p[2:] if p.startswith("##") else p for p in pieces[s:e]))
     return " ".join(words)
 
 
-def build_units(spans: list[tuple[int, int]]) -> list[dict]:
+def build_units(spans: list[tuple[int, int, int, int]]) -> list[dict]:
     units = []
-    for i, (s, e) in enumerate(spans):
-        units.append({"level": "word", "ws": i, "we": i + 1, "ts": s, "te": e})
+    for i, (ts, te, cs, ce) in enumerate(spans):
+        units.append({"level": "word", "ws": i, "we": i + 1, "ts": ts, "te": te, "cs": cs, "ce": ce})
     for k in (2, 3):
         for i in range(len(spans) - k + 1):
             units.append({"level": f"phrase{k}", "ws": i, "we": i + k,
-                          "ts": spans[i][0], "te": spans[i + k - 1][1]})
+                          "ts": spans[i][0], "te": spans[i + k - 1][1],
+                          "cs": spans[i][2], "ce": spans[i + k - 1][3]})
     return units
 
 
@@ -131,6 +151,35 @@ def margin(logits: np.ndarray, c_star: int) -> np.ndarray:
     return logits[:, c_star] - others.max(axis=1)
 
 
+def load_items(cfg, out_dir: Path, split: str):
+    """统一数据源：返回 [(id, item, raw_text, token_ids, attn_mask)]。
+
+    train/valid/test 走缓存 + T0_extract；attach4 走逐样本 pkl（T3）。
+    """
+    out = []
+    if split == "attach4":
+        stats_path = Path(cfg.data.cache_dir) / "stats.npz"
+        for f in sorted(glob.glob(str(Path(cfg.data.test_dir) / "*.pkl"))):
+            s = load_unlabeled_sample(f, stats_path)
+            with open(f, "rb") as fh:
+                d = pickle.load(fh)
+            tb = np.asarray(d["text_bert"])
+            if tb.ndim == 2:
+                tb = tb[None]
+            out.append((s["id"], s, s["raw_text"],
+                        tb[0, 0].astype(np.int64), tb[0, 1].astype(np.int64)))
+        return out
+    ds = MOSEIDataset(cfg.data.cache_dir, split)
+    ext = np.load(out_dir / f"T0_extract_{split}.npz", allow_pickle=False)
+    id2row = {str(x): i for i, x in enumerate(ext["ids"])}
+    for i in range(len(ds)):
+        it = ds[i]
+        r = id2row[it["id"]]
+        out.append((it["id"], it, ds.raw_texts[i],
+                    ext["token_ids"][r].astype(np.int64), ext["attn_mask"][r].astype(np.int64)))
+    return out
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", default=str(Path(__file__).parent / "configs" / "default.yaml"))
@@ -154,9 +203,9 @@ def main() -> None:
         p.requires_grad_(False)
     log.info("E0 已加载（epoch=%s，只读）", ckpt.get("epoch"))
 
-    # ---- 冻结 BERT ----
-    from transformers import BertModel, BertTokenizer
-    tk = BertTokenizer.from_pretrained("bert-base-uncased")
+    # ---- 冻结 BERT（fast tokenizer：需要 offset mapping 定义 lexical word）----
+    from transformers import BertModel, BertTokenizerFast
+    tk = BertTokenizerFast.from_pretrained("bert-base-uncased")
     bert = BertModel.from_pretrained("bert-base-uncased").to(device).eval()
     for p in bert.parameters():
         p.requires_grad_(False)
@@ -167,20 +216,29 @@ def main() -> None:
     log.info("C1 诊断 reference 已加载：%s", text_ref.shape)
 
     for split in args.splits.split(","):
-        ds = MOSEIDataset(cfg.data.cache_dir, split)
-        ext = np.load(out_dir / f"T0_extract_{split}.npz", allow_pickle=False)
-        id2row = {str(s): i for i, s in enumerate(ext["ids"])}
+        items = load_items(cfg, out_dir, split)
         detail_rows, summary_rows = [], []
 
-        for i in tqdm(range(len(ds)), desc=f"T1-{split}"):
-            item = ds[i]
-            sid = item["id"]
-            row = id2row[sid]
-            ids_row = ext["token_ids"][row].astype(np.int64)
-            valid_len = int(ext["attn_mask"][row].sum())
+        for sid, item, raw_text, ids_row, attn_row in tqdm(items, desc=f"T1-{split}"):
+            valid_len = int(attn_row.sum())
             pieces = tk.convert_ids_to_tokens(ids_row[:valid_len].tolist())
-            spans = word_spans_from_pieces(pieces, valid_len)
-            units = build_units(spans) if len(spans) >= 1 else []
+            # lexical word 由 raw-text 字符 offset 定义（contraction/词后紧贴标点不误拆）
+            offsets = tk(raw_text, truncation=True, max_length=ids_row.shape[0],
+                         return_offsets_mapping=True)["offset_mapping"]
+            spans = word_spans_offsets(offsets, valid_len)
+            # 严格截断定义：无截断 tokenize 的完整 token 长度 > 50
+            full_len = len(tk(raw_text, truncation=False)["input_ids"])
+            text_truncated = bool(full_len > ids_row.shape[0])
+            # 末端 partial lexical word 检测：截断样本中最后一个可见内容 token 的
+            # char end 之后若紧跟非空白字符（如 gr→grads、family→family,），
+            # 说明截断发生在 surface lexical unit 内部 → 该末端 unit 移出候选池
+            truncation_boundary_partial = False
+            if text_truncated and spans:
+                e_last = offsets[valid_len - 2][1]  # L_t-1 是 [SEP]
+                if e_last < len(raw_text) and not raw_text[e_last].isspace():
+                    truncation_boundary_partial = True
+                    spans = spans[:-1]
+            units = build_units(spans) if len(spans) >= 1 else []  # 必须在裁剪之后构建
 
             audio = item["audio"].unsqueeze(0).to(device)
             vision = item["vision"].unsqueeze(0).to(device)
@@ -193,7 +251,7 @@ def main() -> None:
             g0 = float(margin(o0[None, :], c_star)[0])
 
             if not units:
-                summary_rows.append({"id": sid, "raw_text": ds.raw_texts[i],
+                summary_rows.append({"id": sid, "raw_text": raw_text,
                                      "evidence_status": "short_text"})
                 continue
 
@@ -206,7 +264,9 @@ def main() -> None:
                 sample_rows.append({
                     "id": sid, "level": u["level"], "word_start": u["ws"], "word_end": u["we"],
                     "tok_start": u["ts"], "tok_end": u["te"], "n_tokens": u["te"] - u["ts"],
+                    "char_start": u["cs"], "char_end": u["ce"],
                     "phrase": pieces_to_phrase(pieces, spans, u["ws"], u["we"]),
+                    "raw_phrase": raw_text[u["cs"]:u["ce"]],
                     "y_del": round(float(yd), 6),
                     "delta_reg_signed": round(float(y0 - yd), 6),
                     "delta_reg_abs": round(abs(float(y0 - yd)), 6),
@@ -238,23 +298,34 @@ def main() -> None:
             d_reg, d_mg = c1_diag(sup_unit)
 
             summary_rows.append({
-                "id": sid, "raw_text": ds.raw_texts[i], "text_valid_len": valid_len,
+                "id": sid, "raw_text": raw_text, "text_valid_len": valid_len,
+                "text_untruncated_len": full_len,
                 "n_words": len(spans), "n_units": len(units),
-                "text_truncated": bool(valid_len == ids_row.shape[0]),
+                "text_truncated": text_truncated,
+                "truncation_boundary_partial": truncation_boundary_partial,
                 "pred": round(float(y0), 6), "cls_pred_idx": c_star,
                 "cls_pred_name": CLS_NAMES[c_star], "evidence_status": status,
                 "top_reg_phrase": top_reg["phrase"],
+                "top_reg_raw_phrase": top_reg["raw_phrase"],
                 "top_reg_span": f'{top_reg["tok_start"]}-{top_reg["tok_end"]}',
+                "top_reg_char_start": top_reg["char_start"],
+                "top_reg_char_end": top_reg["char_end"],
                 "top_reg_delta_signed": top_reg["delta_reg_signed"],
                 "top_reg_effect_abs": top_reg["delta_reg_abs"],
-                "top_reg_word": top_reg_w["phrase"],
+                "top_reg_word": top_reg_w["raw_phrase"],
                 "top_reg_word_delta_signed": top_reg_w["delta_reg_signed"],
                 "top_reg_word_effect_abs": top_reg_w["delta_reg_abs"],
                 "top_cls_support_phrase": top_sup["phrase"],
+                "top_cls_support_raw_phrase": top_sup["raw_phrase"],
                 "top_cls_support_span": f'{top_sup["tok_start"]}-{top_sup["tok_end"]}',
+                "top_cls_support_char_start": top_sup["char_start"],
+                "top_cls_support_char_end": top_sup["char_end"],
                 "top_cls_margin_drop": top_sup["margin_drop_signed"],
                 "top_cls_sens_phrase": top_sens["phrase"],
+                "top_cls_sens_raw_phrase": top_sens["raw_phrase"],
                 "top_cls_sens_span": f'{top_sens["tok_start"]}-{top_sens["tok_end"]}',
+                "top_cls_sens_char_start": top_sens["char_start"],
+                "top_cls_sens_char_end": top_sens["char_end"],
                 "top_cls_sens_abs": top_sens["margin_drop_abs"],
                 "diag_c1_delta_reg": d_reg, "diag_c1_margin_drop": d_mg,
             })

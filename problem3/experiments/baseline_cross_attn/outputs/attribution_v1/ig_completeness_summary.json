@@ -1,0 +1,128 @@
+{
+  "attach4": {
+    "regression:audio": {
+      "n": 20,
+      "median_abs_diff": 0.00013,
+      "n_delta_ge_0.1": 9,
+      "median_rel_err": 0.000851,
+      "p90_rel_err": 0.010945,
+      "pass_rate_rel_lt_0.05": 1.0,
+      "max_rel_err_strong": 0.011026,
+      "n_warning": 0,
+      "median_top5_lift": 1.3975,
+      "pct_lift_gt_1": 1.0
+    },
+    "regression:vision": {
+      "n": 20,
+      "median_abs_diff": 0.000891,
+      "n_delta_ge_0.1": 13,
+      "median_rel_err": 0.005671,
+      "p90_rel_err": 0.012145,
+      "pass_rate_rel_lt_0.05": 1.0,
+      "max_rel_err_strong": 0.023075,
+      "n_warning": 0,
+      "median_top5_lift": 1.4865,
+      "pct_lift_gt_1": 0.9
+    },
+    "cls:audio": {
+      "n": 20,
+      "median_abs_diff": 0.000255,
+      "n_delta_ge_0.1": 14,
+      "median_rel_err": 0.001656,
+      "p90_rel_err": 0.006154,
+      "pass_rate_rel_lt_0.05": 1.0,
+      "max_rel_err_strong": 0.011442,
+      "n_warning": 0,
+      "median_top5_lift": 1.4053,
+      "pct_lift_gt_1": 1.0
+    },
+    "cls:vision": {
+      "n": 20,
+      "median_abs_diff": 0.001066,
+      "n_delta_ge_0.1": 13,
+      "median_rel_err": 0.003945,
+      "p90_rel_err": 0.010482,
+      "pass_rate_rel_lt_0.05": 1.0,
+      "max_rel_err_strong": 0.01126,
+      "n_warning": 0,
+      "median_top5_lift": 1.4589,
+      "pct_lift_gt_1": 0.9
+    },
+    "PASS": true,
+    "note": "rel_err 分母=max(|Δ|,0.05)；PASS 线=|Δ|≥0.1 子集 median<0.05 且 p90<0.15（32 步中点求积 midpoint rule 近似）；top5_lift=Top5Mass/(min(5,L)/L)，相对该样本均匀基线的倍数；warning 样本不得作为论文典型高可信解释案例；附件4全量结果中仍保留并显式标注该状态",
+    "top5_lift": {
+      "regression": {
+        "median": 1.4293,
+        "pct_gt_1": 0.95
+      },
+      "cls": {
+        "median": 1.4246,
+        "pct_gt_1": 0.95
+      }
+    },
+    "n_warning_total": 0
+  },
+  "test": {
+    "regression:audio": {
+      "n": 727,
+      "median_abs_diff": 0.000268,
+      "n_delta_ge_0.1": 292,
+      "median_rel_err": 0.002131,
+      "p90_rel_err": 0.008497,
+      "pass_rate_rel_lt_0.05": 1.0,
+      "max_rel_err_strong": 0.031056,
+      "n_warning": 0,
+      "median_top5_lift": 1.3882,
+      "pct_lift_gt_1": 1.0
+    },
+    "regression:vision": {
+      "n": 727,
+      "median_abs_diff": 0.000883,
+      "n_delta_ge_0.1": 499,
+      "median_rel_err": 0.004127,
+      "p90_rel_err": 0.014184,
+      "pass_rate_rel_lt_0.05": 0.997996,
+      "max_rel_err_strong": 0.07087,
+      "n_warning": 1,
+      "median_top5_lift": 1.4212,
+      "pct_lift_gt_1": 0.9326
+    },
+    "cls:audio": {
+      "n": 727,
+      "median_abs_diff": 0.000539,
+      "n_delta_ge_0.1": 465,
+      "median_rel_err": 0.002814,
+      "p90_rel_err": 0.015823,
+      "pass_rate_rel_lt_0.05": 0.972043,
+      "max_rel_err_strong": 0.629142,
+      "n_warning": 13,
+      "median_top5_lift": 1.3917,
+      "pct_lift_gt_1": 1.0
+    },
+    "cls:vision": {
+      "n": 727,
+      "median_abs_diff": 0.001579,
+      "n_delta_ge_0.1": 580,
+      "median_rel_err": 0.00509,
+      "p90_rel_err": 0.021557,
+      "pass_rate_rel_lt_0.05": 0.968966,
+      "max_rel_err_strong": 0.296505,
+      "n_warning": 18,
+      "median_top5_lift": 1.4104,
+      "pct_lift_gt_1": 0.9326
+    },
+    "PASS": true,
+    "note": "rel_err 分母=max(|Δ|,0.05)；PASS 线=|Δ|≥0.1 子集 median<0.05 且 p90<0.15（32 步中点求积 midpoint rule 近似）；top5_lift=Top5Mass/(min(5,L)/L)，相对该样本均匀基线的倍数；warning 样本不得作为论文典型高可信解释案例；附件4全量结果中仍保留并显式标注该状态",
+    "top5_lift": {
+      "regression": {
+        "median": 1.3958,
+        "pct_gt_1": 0.9663
+      },
+      "cls": {
+        "median": 1.3965,
+        "pct_gt_1": 0.9663
+      }
+    },
+    "n_warning_total": 32
+  }
+}

@@ -1,0 +1,4 @@
+class_idx,class,precision,recall,f1,support
+0,Negative,0.634259,0.665049,0.649289,206
+1,Neutral,0.422222,0.309783,0.357367,184
+2,Positive,0.668435,0.745562,0.704895,338

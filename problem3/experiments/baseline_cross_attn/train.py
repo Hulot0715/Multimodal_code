@@ -34,7 +34,11 @@ from experiments.baseline_cross_attn.models.model import MultimodalEmotionNet
 
 def run_epoch(model, loader, optimizer, cfg, device, train: bool):
     model.train() if train else model.eval()
-    total_loss, preds, labels, cls_preds, cls_labels = 0.0, [], [], [], []
+    # 累加全部留在 GPU 上（detach 后），epoch 末统一取回 CPU：避免每 batch 的
+    # loss.item() + 4 次 .cpu() 共 5 个 device 同步点，使 CPU 能持续向 GPU 排队。
+    # float64 标量累加保持与原 double 累加逐位一致（GPU 增量 < 1 MB）
+    total_loss = torch.zeros((), device=device, dtype=torch.float64)
+    preds, labels, cls_preds, cls_labels = [], [], [], []
     mse = nn.MSELoss()
     ce = nn.CrossEntropyLoss()
     ctx = torch.enable_grad() if train else torch.no_grad()
@@ -63,17 +67,17 @@ def run_epoch(model, loader, optimizer, cfg, device, train: bool):
                 nn.utils.clip_grad_norm_(model.parameters(), cfg.train.grad_clip)
                 optimizer.step()
 
-            total_loss += loss.item() * len(y)
-            preds.append(pred.detach().float().cpu())
-            labels.append(y.cpu())
-            cls_preds.append(logits.detach().float().cpu())
-            cls_labels.append(y_cls.cpu())
+            total_loss += loss.detach().double() * len(y)
+            preds.append(pred.detach().float())
+            labels.append(y)
+            cls_preds.append(logits.detach().float())
+            cls_labels.append(y_cls)
 
-    preds = torch.cat(preds).numpy()
-    labels = torch.cat(labels).numpy()
+    preds = torch.cat(preds).cpu().numpy()
+    labels = torch.cat(labels).cpu().numpy()
     metrics = compute_all(preds, labels,
-                          torch.cat(cls_preds).numpy(), torch.cat(cls_labels).numpy())
-    metrics["loss"] = total_loss / len(labels)
+                          torch.cat(cls_preds).cpu().numpy(), torch.cat(cls_labels).cpu().numpy())
+    metrics["loss"] = total_loss.item() / len(labels)
     return metrics
 
 

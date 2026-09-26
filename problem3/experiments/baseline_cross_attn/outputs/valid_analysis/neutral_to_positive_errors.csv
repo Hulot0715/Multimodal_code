@@ -1,0 +1,88 @@
+id,label,pred,abs_error,true_class,pred_class,raw_text,audio_len,vision_len
+270254$_$11,0.0,0.394,0.394,Neutral,Positive,That is the story of this,50,38
+272624$_$2,0.0,0.6635,0.6635,Neutral,Positive,"Now (uhh) this is a new movie (uhh) starring (stutter) Brendan Fraser, Jet Li, and Maria Bello and it's the third (uhh) movie in the, The Mummy series",239,180
+290546$_$3,0.0,0.1908,0.1908,Neutral,Positive,Some of the faces looked familiar but (umm) not so much that I would be able to name them for you,120,91
+3j94B0pzSVs$_$1,0.0,0.5071,0.5071,Neutral,Positive,"I've been a member of the APA for 35 years, but have never held elective office and have not been part of APA politics or governing activities.",180,135
+3j94B0pzSVs$_$0,0.0,0.3596,0.3596,Neutral,Positive,&gt;&gt;JACK KITAEFF: The time is right to elect a president of the American Psychological Association from outside of traditional governance.,147,110
+5O1W39o56gg$_$1,0.0,0.5429,0.5429,Neutral,Positive,"And today we're talking about your major assignment, the literature review",106,56
+5i6AgQSjXO4$_$2,0.0,0.3966,0.3966,Neutral,Positive,The motion before us today is: This House considers that environmental protection of the Arctic is more important than the need for economic development and job creation,243,4
+6KvG5VbLalY$_$9,0.0,0.3463,0.3463,Neutral,Positive,"And sometimes you want to branch out and reach the active seeker plus the general consumer who may not necessarily think they have an issue, but have had a few red flags raised over time.",239,57
+6hFiTU77Sm0$_$1,0.0,0.3313,0.3313,Neutral,Positive,There are tons of different financial aid; each college does it differently.,119,90
+6hFiTU77Sm0$_$2,0.0,0.2414,0.2414,Neutral,Positive,Sometimes you might have to learn about how one school does it and how another.,93,70
+6uPGcKTpC4I$_$1,0.0,0.2707,0.2707,Neutral,Positive,"Little heads-up for you -- that sometime on February 12th at block 630,720, we will have our annual decrease of inflation",269,38
+6uPGcKTpC4I$_$2,0.0,0.333,0.333,Neutral,Positive,"This means that Dash's block reward -- that is the reward to miners, masternodes, and the available treasury -- will decrease by 7",194,146
+70280$_$4,0.0,0.8157,0.8157,Neutral,Positive,(uhh) If this plot sounds very familiar I think I saw this movie (uhh) many years ago,110,83
+7_K3F-lAv1k$_$2,0.0,0.3986,0.3986,Neutral,Positive,"I applied for Kingston University 2 years ago,  but I took a gap year,  as I felt like I want to travel around and experience new things,  and Kingston allowed me to defer my entry for a year.",287,216
+80566$_$1,0.0,0.5391,0.5391,Neutral,Positive,"A New Hope, The Empire Strikes Back, Return of the Jedi",70,46
+CPjbogfLHR4$_$2,0.0,0.0018,0.0018,Neutral,Positive,"Fuels, prescription writing, and treating the forest really to prevent these catastrophic fires.",155,117
+DdUJojoFU_c$_$14,0.0,1.0048,1.0048,Neutral,Positive,"For more information about Jennings Capital or to obtain a copy of their research report, contact your nearest Jennings Capital office.",182,137
+E8MuzHUhUHk$_$2,0.0,0.4214,0.4214,Neutral,Positive,"So Handmade opens on Saturday  and closes on Tuesday, but Home, Gift and New  all open on Sunday and close on Wednesday.",188,141
+EEjCkc82oyk$_$9,0.0,0.1074,0.1074,Neutral,Positive,So we can keep their record clean so it doesn't come back to haunt them in the future.,119,81
+ET1cU5_A2YM$_$3,0.0,0.4496,0.4496,Neutral,Positive,We will continue to protect our civilians against Hamas attacks on them.,122,92
+F6JV-K840EY$_$2,0.0,0.2755,0.2755,Neutral,Positive,You first want to start by deciding whether if you're going to attend or not attend to.,113,50
+IM6HW1HwHhM$_$17,0.0,0.8717,0.8717,Neutral,Positive,And if that's the case then we need you to carve out some time every single week to move you forward.,125,94
+JAnRCQ9A0vI$_$1,0.0,0.4088,0.4088,Neutral,Positive,"When we initially launched the system we decided that we were going to our BIS team and find all of our users that have already been logged on customers to our Internet site, and take those user names and push them into the Widen system and then market to those specific users, letting them know what kind of new system we were creating, what were the advantages of it, and push that out to them",500,36
+JAnRCQ9A0vI$_$5,0.0,0.7523,0.7523,Neutral,Positive,Then we followed up with an email blast to identify that this new system was here and what were the advantages of using the system,201,119
+JAnRCQ9A0vI$_$4,0.0,0.2715,0.2715,Neutral,Positive,We gave that roughly about a couple months to see how that settled in,114,86
+JOK1SSmPtFw$_$10,0.0,0.3663,0.3663,Neutral,Positive,Make sure you are on a device where the Respondus Lock-down browser will work,104,78
+JOK1SSmPtFw$_$14,0.0,0.4197,0.4197,Neutral,Positive,The exam itself will be 40 multiple choice questions and one short-answer question,137,103
+JOK1SSmPtFw$_$16,0.0,0.3257,0.3257,Neutral,Positive,There is a study guide posted that has possible short-answer questions on it,96,72
+JOK1SSmPtFw$_$5,0.0,0.3909,0.3909,Neutral,Positive,"First off, during weeks when we have exams, the quizzes close on THURSDAY at midnight, so don’t miss that deadline",192,145
+JOK1SSmPtFw$_$4,0.0,0.8461,0.8461,Neutral,Positive,There are several important things to know about exams and exam week,91,68
+JOK1SSmPtFw$_$8,0.0,0.5471,0.5471,Neutral,Positive,"The exam will be available for 24 hours, beginning at midnight on Thursday",107,80
+K0m1tO3Ybyc$_$15,0.0,0.9574,0.9574,Neutral,Positive,Remember when we read about Marie Antoinette we used to talk of love.,98,74
+KDjl2exStlI$_$4,0.0,0.2445,0.2445,Neutral,Positive,"Hence they support reliability and atomicity, scheduling and load balancing, trapping of faults and even synchronization.",189,142
+KkKWFZZmmCM$_$1,0.0,0.0199,0.0199,Neutral,Positive,"The whole infrastructure, the whole culture, the whole development we've seen in India predestines India to become a superpower.",257,193
+MCsvw5-7lVE$_$4,0.0,0.5397,0.5397,Neutral,Positive,And really invest in sort of answering any questions that your customers have.,147,111
+NoZsdSGnNpI$_$7,0.0,0.838,0.838,Neutral,Positive,"If you're wearing fancy shoes, know how they feel, if you're a woman, and you have high heels, make sure you rehearse with your high heels on.",181,71
+NzvNW7vP-Co$_$7,0.0,1.1438,1.1438,Neutral,Positive,I know their dollar is finding lower pressure at the moment same as-- situation so let's pray to pass in the world economy and I think we can look forward to better times.,321,241
+PboaYD5hlG8$_$9,0.0,0.2309,0.2309,Neutral,Positive,Autonomous driving still requires a driver’s full attention so they can override control of the car in the case of making a mistake like not seeing a tractor trailer,205,154
+RArhIHk4Qs4$_$1,0.0,0.3606,0.3606,Neutral,Positive,"Today I am going to be answering the question, ""Is it legal to surf the deep web?"" To answer that questions let's first get an understand what deep web is",198,149
+RArhIHk4Qs4$_$21,0.0,0.5276,0.5276,Neutral,Positive,"Lawyers Plus, We Earn Your Trust",79,8
+ROcTx5VEn7o$_$11,0.0,0.3132,0.3132,Neutral,Positive,"So from contribution margin we subtract fixed costs and that equals our operating income this is the same operating income, that we have when we use the Multi-Step format.",254,191
+SHa756SwGJQ$_$2,0.0,0.4387,0.4387,Neutral,Positive,"After over an hour of competitive debating, constructing and deconstructing points of argument it was time for the judges and the audience to pick the winner",176,1
+TYJzg5IJN8o$_$7,0.0,1.3274,1.3274,Neutral,Positive,"President-elect Obama is committed to having an efficient, competent,  well organized, transparent and bi-partisan Transition Team.",166,125
+Uc_6d-fkZEc$_$3,0.0,0.7243,0.7243,Neutral,Positive,Different cultures getting closer Many thanks to the pupils that participated in this project.,236,177
+VbV9S4svrTg$_$13,0.0,1.0307,1.0307,Neutral,Positive,We already have a time and a place,50,38
+VinxKpWioTo$_$0,0.0,0.7599,0.7599,Neutral,Positive,"Hi, I’m Secretary of Education Pedro Rivera",86,65
+ViyQVpGW05w$_$4,0.0,0.6412,0.6412,Neutral,Positive,This legal session will focus on illegal discrimination in schools and classrooms.,127,96
+WmQF5RmbsVQ$_$6,0.0,0.2776,0.2776,Neutral,Positive,"Now, there are specialty lenders out there, that do these construction or permanent loans, so my suggestion is to go to your local bank, or perhaps search online, for construction loans, and you will find lenders that do these loans for the construction period, and also find lenders that will do the loans on the lot.",418,314
+WxajvjGKz7Y$_$6,0.0,0.2956,0.2956,Neutral,Positive,Once the students have recalled and the number fact then of course they don't need the strategy and so that's the ultimate goal that they just recall it,150,94
+XIGpuL-Kkyk$_$7,0.0,0.8711,0.8711,Neutral,Positive,One of the things that the U,43,15
+Y7h-S3cJ52o$_$0,0.0,0.7514,0.7514,Neutral,Positive,Baltimore Link is a completely redesigned transit system for Baltimore.,120,90
+Y7qkyMyanjU$_$2,0.0,0.2486,0.2486,Neutral,Positive,To solve the problem I'm gonna start by modeling,81,28
+_7HVhnSYX1Y$_$26,0.0,0.3818,0.3818,Neutral,Positive,"Coordinate everything, all the details with the venue where your event will take place.",101,76
+_7HVhnSYX1Y$_$12,0.0,0.3277,0.3277,Neutral,Positive,"If you're hosting a fashion show, team up with local clothing retailers and shoe stores.",107,80
+_gzYkdjNvPc$_$3,0.0,0.5153,0.5153,Neutral,Positive,"Other brands include Pacific Sunwear, Cache, Wet Seal, and Quicksilver",131,99
+bWunvAd96zI$_$5,0.0,0.687,0.687,Neutral,Positive,The other characters overcome obstacles as well,68,51
+bWunvAd96zI$_$4,0.0,0.8723,0.8723,Neutral,Positive,"Through the process, Callie becomes a better friend who is less consumed by her love life",104,78
+bj9e8w4vNxo$_$12,0.0,0.7505,0.7505,Neutral,Positive,"Now breathing can help you slow down, and calm down, and relax, but it's just a fact that you talk faster when you're nervous, and you're probably going to be nervous.",249,187
+bpvYdXVlgvc$_$1,0.0,0.1566,0.1566,Neutral,Positive,Now we are starting to see the Democrats fight back,80,61
+c1a1y9ytHH0$_$3,0.0,0.2935,0.2935,Neutral,Positive,If possible the exchanges of  the beads needs to occur in one movement as you count and move  the beads toward or away from the  horizontal counting bar.,217,12
+c1a1y9ytHH0$_$7,0.0,0.3391,0.3391,Neutral,Positive,"So  that’s really important for you to also  remember, that they can occur anywhere  on the abacus.",93,3
+ewBrNsyY82Q$_$4,0.0,0.2498,0.2498,Neutral,Positive,"You might have people, and when I talk about culture, I'm talking about culture within the United States like Texas vs New York, California vs Florida.",234,176
+fWOIAxzBQFY$_$12,0.0,0.2006,0.2006,Neutral,Positive,"We will cover topics like listening for incoming connections requests  Receiving data from a client, and sending data back to a client.",214,161
+fWOIAxzBQFY$_$7,0.0,0.5397,0.5397,Neutral,Positive,Of course you'll have to watch it :p My course is divided in several sections.,95,72
+f_ZJ7L14oYQ$_$9,0.0,0.3805,0.3805,Neutral,Positive,"And all you do, you kind of take it, and it stretches out, and you stretch it over any shoes you're already wearing.",126,95
+gVqs4TzqySw$_$3,0.0,0.2699,0.2699,Neutral,Positive,"In the causative form, as we discussed in the causative lesson, you can't use to at all",174,15
+gVqs4TzqySw$_$2,0.0,0.2429,0.2429,Neutral,Positive,""" There it's much more of a mutual idea, the idea that is there is activity going on on both sides of the interaction",177,7
+goMtnNHQ_z4$_$1,0.0,1.1711,1.1711,Neutral,Positive,Today I'd like to talk to you about how to get construction financing.,99,75
+iUXqlrui25c$_$23,0.0,0.3081,0.3081,Neutral,Positive,"Just like the investor due diligence is you, you need to due diligence them because that's marriage.",107,80
+ioupaiAuRr0$_$5,0.0,0.5136,0.5136,Neutral,Positive,"If you find an insurance professional and he's licensed, he should be able to provide all the ratings from the best insurance companies for you.",197,148
+jPrEKz1rAno$_$7,0.0,0.3383,0.3383,Neutral,Positive,"If the school requires any kind of standardized testing, from SAT, ACT, potentially AP or IB scores, those sorts of things, they could be in your file as well.",226,170
+mLW-jn67gRE$_$3,0.0,0.3925,0.3925,Neutral,Positive,"The second is a budgetary and billing concern, and the third is your actual selection of delivery methods.",122,92
+mLW-jn67gRE$_$5,0.0,0.5293,0.5293,Neutral,Positive,"In AdWords, daily and monthly budgets are set to reflect what you would like to see from your campaign spend.",140,106
+mLW-jn67gRE$_$9,0.0,0.0346,0.0346,Neutral,Positive,This is a definite reason why your ads will not be showing.,71,54
+q9yDL81QppI$_$2,0.0,0.2264,0.2264,Neutral,Positive,Then we will look at how to measure performance of real computers using benchmarks and a few general ways to get good performance.,167,125
+r13W4H8ZhqI$_$1,0.0,0.1862,0.1862,Neutral,Positive,"And as you can imagine, you know, in the head and neck region there's a lot of very important structures, their eyes, swallowing muscles, nerves, brain, spinal cord, salivary glands.",254,191
+rwNlqh0k1j4$_$2,0.0,0.279,0.279,Neutral,Positive,"This is a case, and there are many in history, in which two supposed enemies are in fact symbolic.",166,45
+ssqiwP19JhM$_$10,0.0,0.222,0.222,Neutral,Positive,"Work study is set at a maximum of 2100 dollars, so it is not a vehicle that should be used to manage the family contribution really nor is it meant for students to be sending home.",113,85
+uooIiW6dEyg$_$5,0.0,0.6392,0.6392,Neutral,Positive,"If it is an economic asset, it means that we will pay more attention to it, both when we recycle at home and and also when companies begin their manufacturing process",208,157
+vbr3EA8cJTI$_$7,0.0,0.0861,0.0861,Neutral,Positive,"But, even if it means you are not making your own nut/trailmix, go buy some.",114,86
+wF8980oGklk$_$0,0.0,0.2886,0.2886,Neutral,Positive,Before we started working with CENTORRINO Technologies we had a local firm that worked with us,114,1
+wF8980oGklk$_$6,0.0,0.2015,0.2015,Neutral,Positive,They were using CENTORRINO as well and had good reports back about those so we thought we'd have a chat,147,105
+x2lOwQaAn4g$_$4,0.0,1.8189,1.8189,Neutral,Positive,All of these exercises are jean friendly and guarantee getting in some fitness time even on work hours,168,70
+zhE_68GMJIk$_$8,0.0,0.3968,0.3968,Neutral,Positive,"From having been the 4th richest country in the world in 1970, 25 years later we were only the 14th richest.",185,139
+zjYEBwXGD8I$_$0,0.0,0.8315,0.8315,Neutral,Positive,"Hey guys, this is David over at A Secure Life",65,49
+zjYEBwXGD8I$_$4,0.0,0.1399,0.1399,Neutral,Positive,We're going to do a deep dive and go into what really sets Frontpoint apart from it's competitors and what you're going to get if you do decide to go with Frontpoint,177,100
+zk2jTlAtvSU$_$3,0.0,0.3763,0.3763,Neutral,Positive,They differ from the articles of incorporation generally in that they are not filed with the secretary of state's office in the state in which the corporation is incorporated.,221,149

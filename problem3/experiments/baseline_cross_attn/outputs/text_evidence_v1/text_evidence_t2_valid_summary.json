@@ -1,0 +1,83 @@
+{
+  "split": "valid",
+  "protocol": "cross-operator: select=T1 deletion+reencode, evaluate=C1 train-mean replacement; matched pool enumerated (same word count, exact token budget else min |Δtoken|, Top excluded); frozen 2026-09-25",
+  "min_pool_verifiable": 19,
+  "bootstrap": {
+    "n": 1000,
+    "seed": 42
+  },
+  "impl_verify": {
+    "split": "valid",
+    "n_checked": 1442,
+    "max_abs_diff_G_cross": 1.1000000008087873e-09,
+    "max_abs_diff_rank_R": 4.81481481351409e-07,
+    "max_abs_diff_p_rank": 4.827586108646642e-10,
+    "verdict": "PASS"
+  },
+  "note_p_rank": "p_rank 为经验秩尾分数（empirical rank-tail score），非经典显著性 p 值：Top 由相关算子 D^del 选出，不满足置换检验的 exchangeability 假设",
+  "note_insufficient": "insufficient_matched_pool 仅表示候选池 K<19、无法达到 5% 秩尾分辨率，不表示证据无效（该样本仍有 G_cross 与 rank_R）",
+  "cls": {
+    "n_with_pool": 721,
+    "G_cross": {
+      "median": 0.027762175,
+      "p25": -0.014321551,
+      "p75": 0.086989711,
+      "p90": 0.201660395,
+      "gt0_rate": 0.6754507628294036,
+      "median_ci95": [
+        0.021637678,
+        0.033310584
+      ]
+    },
+    "median_rank_R": 0.727273,
+    "G_cross_rank_supported_only": {
+      "median": 0.139928763,
+      "gt0_rate": 1.0,
+      "n": 15
+    },
+    "evidence_status_counts": {
+      "candidate_cross_operator_positive": 503,
+      "candidate_direction_reversed": 218,
+      "candidate_cross_operator_magnitude": 0,
+      "not_evaluable": 7
+    },
+    "verification_resolution_counts": {
+      "rank_tail_supported": 15,
+      "rank_tail_not_reached": 68,
+      "insufficient_matched_pool": 638,
+      "no_matched_pool": 7
+    }
+  },
+  "reg": {
+    "n_with_pool": 721,
+    "G_cross": {
+      "median": 0.005046639,
+      "p25": -0.008667086,
+      "p75": 0.028991443,
+      "p90": 0.087408982,
+      "gt0_rate": 0.59500693481276,
+      "median_ci95": [
+        0.002851191,
+        0.007624447
+      ]
+    },
+    "median_rank_R": 0.666667,
+    "G_cross_rank_supported_only": {
+      "median": 0.103241081,
+      "gt0_rate": 1.0,
+      "n": 11
+    },
+    "evidence_status_counts": {
+      "candidate_cross_operator_positive": 0,
+      "candidate_direction_reversed": 0,
+      "candidate_cross_operator_magnitude": 721,
+      "not_evaluable": 7
+    },
+    "verification_resolution_counts": {
+      "rank_tail_supported": 11,
+      "rank_tail_not_reached": 61,
+      "insufficient_matched_pool": 649,
+      "no_matched_pool": 7
+    }
+  }
+}

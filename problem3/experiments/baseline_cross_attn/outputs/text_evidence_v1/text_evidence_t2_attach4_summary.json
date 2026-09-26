@@ -1,0 +1,75 @@
+{
+  "split": "attach4",
+  "protocol": "cross-operator: select=T1 deletion+reencode, evaluate=C1 train-mean replacement; matched pool enumerated (same word count, exact token budget else min |Δtoken|, Top excluded); frozen 2026-09-25",
+  "min_pool_verifiable": 19,
+  "bootstrap": {
+    "n": 1000,
+    "seed": 42
+  },
+  "impl_verify": {
+    "split": "attach4",
+    "n_checked": 40,
+    "max_abs_diff_G_cross": 9.999999994736442e-10,
+    "max_abs_diff_rank_R": 4.285714285678921e-07,
+    "max_abs_diff_p_rank": 3.33333360913457e-10,
+    "verdict": "PASS"
+  },
+  "note_p_rank": "p_rank 为经验秩尾分数（empirical rank-tail score），非经典显著性 p 值：Top 由相关算子 D^del 选出，不满足置换检验的 exchangeability 假设",
+  "note_insufficient": "insufficient_matched_pool 仅表示候选池 K<19、无法达到 5% 秩尾分辨率，不表示证据无效（该样本仍有 G_cross 与 rank_R）",
+  "cls": {
+    "n_with_pool": 20,
+    "G_cross": {
+      "median": 0.025661435000000003,
+      "p25": -0.009451509,
+      "p75": 0.12215232875000001,
+      "p90": 0.2943558362,
+      "gt0_rate": 0.75,
+      "median_ci95": [
+        0.0066775051250000045,
+        0.0837777915
+      ]
+    },
+    "median_rank_R": 0.6833335,
+    "G_cross_rank_supported_only": null,
+    "evidence_status_counts": {
+      "candidate_cross_operator_positive": 13,
+      "candidate_direction_reversed": 7,
+      "candidate_cross_operator_magnitude": 0,
+      "not_evaluable": 0
+    },
+    "verification_resolution_counts": {
+      "rank_tail_supported": 0,
+      "rank_tail_not_reached": 2,
+      "insufficient_matched_pool": 18,
+      "no_matched_pool": 0
+    }
+  },
+  "reg": {
+    "n_with_pool": 20,
+    "G_cross": {
+      "median": 0.0037437185,
+      "p25": -0.01039301925,
+      "p75": 0.02326524125,
+      "p90": 0.07296757940000005,
+      "gt0_rate": 0.5,
+      "median_ci95": [
+        -0.008370191,
+        0.02013947
+      ]
+    },
+    "median_rank_R": 0.602941,
+    "G_cross_rank_supported_only": null,
+    "evidence_status_counts": {
+      "candidate_cross_operator_positive": 0,
+      "candidate_direction_reversed": 0,
+      "candidate_cross_operator_magnitude": 20,
+      "not_evaluable": 0
+    },
+    "verification_resolution_counts": {
+      "rank_tail_supported": 0,
+      "rank_tail_not_reached": 2,
+      "insufficient_matched_pool": 18,
+      "no_matched_pool": 0
+    }
+  }
+}

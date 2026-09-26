@@ -1,0 +1,38 @@
+{
+  "phase": "B+",
+  "n": 728,
+  "MAE_by_true_class": {
+    "Negative": 0.754349,
+    "Neutral": 0.401452,
+    "Positive": 0.595189
+  },
+  "pred_mean_by_true_class": {
+    "Negative": -0.461082,
+    "Neutral": 0.095382,
+    "Positive": 0.578452
+  },
+  "label_mean_by_true_class": {
+    "Negative": -1.074434,
+    "Neutral": 0.0,
+    "Positive": 1.001479
+  },
+  "abs_shrinkage_ratio_by_true_class": {
+    "Negative": 0.4291,
+    "Neutral": null,
+    "Positive": 0.5776
+  },
+  "correlations_with_abs_error": {
+    "audio_len": {
+      "pearson": 0.065845,
+      "spearman": 0.039461
+    },
+    "vision_len": {
+      "pearson": -0.003319,
+      "spearman": -0.009553
+    },
+    "abs_label": {
+      "pearson": 0.456846,
+      "spearman": 0.370243
+    }
+  }
+}

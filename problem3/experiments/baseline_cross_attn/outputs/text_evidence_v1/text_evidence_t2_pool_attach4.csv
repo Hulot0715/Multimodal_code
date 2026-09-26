@@ -1,0 +1,410 @@
+﻿id,target,top_level,rank_in_pool,is_top,tok_start,tok_end,char_start,char_end,raw_phrase,D_mean
+01,cls,phrase3,0,True,,,51,65,timing belt is,0.052173436
+01,reg,phrase3,0,True,,,66,87,essential to ensuring,0.034544379
+02,cls,phrase3,0,True,,,19,41,each other’s happiness,0.060925856
+02,reg,phrase3,0,True,,,19,41,each other’s happiness,0.01465407
+03,cls,phrase3,0,True,,,55,73,Bankwest who don't,0.279783428
+03,reg,phrase3,0,True,,,55,73,Bankwest who don't,0.032466337
+04,cls,phrase3,0,True,,,72,91,"""GO BLUE"" goodbye?]",0.069417
+04,reg,phrase3,0,True,,,72,91,"""GO BLUE"" goodbye?]",0.039442778
+05,cls,phrase2,0,True,,,0,6,"Hi, my",-0.043902457
+05,reg,phrase2,0,True,,,0,6,"Hi, my",0.000476778
+06,cls,phrase3,0,True,,,131,145,out this movie,0.130456924
+06,reg,phrase3,0,True,,,131,145,out this movie,0.085499763
+07,cls,phrase3,0,True,,,69,103,"issue, attendees “enthusiastically",0.166083813
+07,reg,phrase3,0,True,,,104,124,discussed the topics,0.030333459
+08,cls,phrase3,0,True,,,41,63,Design Grand Challenge,-0.046727002
+08,reg,phrase3,0,True,,,41,63,Design Grand Challenge,0.013377488
+09,cls,phrase2,0,True,,,42,51,would not,-0.091741562
+09,reg,phrase2,0,True,,,42,51,would not,0.031467438
+10,cls,phrase3,0,True,,,110,129,was pretty terrible,0.02670145
+10,reg,phrase3,0,True,,,110,129,was pretty terrible,0.207588315
+11,cls,phrase2,0,True,,,8,18,be ashamed,0.366679192
+11,reg,phrase2,0,True,,,8,18,be ashamed,0.404586911
+12,cls,phrase3,0,True,,,167,181,scores is very,0.089052916
+12,reg,phrase3,0,True,,,167,181,scores is very,0.04430759
+13,cls,phrase2,0,True,,,0,12,"For example,",0.075255454
+13,reg,phrase3,0,True,,,44,59,"from that data,",0.001149744
+14,cls,phrase3,0,True,,,131,157,Toronto's York University.,0.138282776
+14,reg,phrase3,0,True,,,59,84,former Executive Director,0.009706199
+15,cls,phrase3,0,True,,,0,22,"However, despite their",-0.051074743
+15,reg,phrase3,0,True,,,0,22,"However, despite their",0.039862812
+16,cls,phrase2,0,True,,,5,16,"a terrible,",-0.053449154
+16,reg,phrase3,0,True,,,7,24,"terrible, this is",0.021048546
+17,cls,phrase3,0,True,,,74,87,and will make,0.068230629
+17,reg,phrase3,0,True,,,74,87,and will make,0.05229044
+18,cls,phrase3,0,True,,,114,129,has been denied,0.510053754
+18,reg,phrase3,0,True,,,114,129,has been denied,0.153589129
+19,cls,phrase2,0,True,,,178,188,"most part,",-0.005715579
+19,reg,phrase3,0,True,,,174,188,"the most part,",0.103351235
+20,cls,phrase3,0,True,,,7,23,"course, click in",-0.002193451
+20,reg,phrase3,0,True,,,7,23,"course, click in",0.010495663
+01,cls,phrase3,1,False,10,13,63,78,is essential to,0.163581997
+01,cls,phrase3,2,False,12,15,76,91,to ensuring the,0.160540015
+01,cls,phrase3,3,False,11,14,66,87,essential to ensuring,0.127108097
+01,cls,phrase3,4,False,17,20,101,116,performs to its,0.121631593
+01,cls,phrase3,5,False,16,19,96,112,belt performs to,0.118819535
+01,cls,phrase3,6,False,15,18,92,109,new belt performs,0.063999712
+01,cls,phrase3,7,False,13,16,79,95,ensuring the new,0.037335515
+01,cls,phrase3,8,False,9,12,58,75,belt is essential,0.034818172
+01,cls,phrase3,9,False,14,17,88,100,the new belt,0.023201644
+01,cls,phrase3,10,False,7,10,47,62,the timing belt,-0.016411602
+01,cls,phrase3,11,False,5,8,32,50,when replacing the,-0.027011812
+01,cls,phrase3,12,False,6,9,37,57,replacing the timing,-0.029419541
+01,cls,phrase3,13,False,4,7,21,46,components when replacing,-0.036409974
+01,cls,phrase3,14,False,3,6,16,36,wear components when,-0.087636173
+01,cls,phrase3,15,False,2,5,10,31,these wear components,-0.116709888
+01,cls,phrase3,16,False,1,4,0,20,Replacing these wear,-0.122943521
+01,reg,phrase3,1,False,12,15,76,91,to ensuring the,0.049559921
+01,reg,phrase3,2,False,10,13,63,78,is essential to,0.042451471
+01,reg,phrase3,3,False,17,20,101,116,performs to its,0.039668113
+01,reg,phrase3,4,False,16,19,96,112,belt performs to,0.036506325
+01,reg,phrase3,5,False,1,4,0,20,Replacing these wear,0.033642381
+01,reg,phrase3,6,False,2,5,10,31,these wear components,0.029992849
+01,reg,phrase3,7,False,3,6,16,36,wear components when,0.023783177
+01,reg,phrase3,8,False,15,18,92,109,new belt performs,0.020388067
+01,reg,phrase3,9,False,8,11,51,65,timing belt is,0.012288064
+01,reg,phrase3,10,False,13,16,79,95,ensuring the new,0.012283444
+01,reg,phrase3,11,False,14,17,88,100,the new belt,0.008125037
+01,reg,phrase3,12,False,4,7,21,46,components when replacing,0.007971138
+01,reg,phrase3,13,False,5,8,32,50,when replacing the,0.005058378
+01,reg,phrase3,14,False,7,10,47,62,the timing belt,0.002913982
+01,reg,phrase3,15,False,6,9,37,57,replacing the timing,0.001954585
+01,reg,phrase3,16,False,9,12,58,75,belt is essential,0.000611633
+02,cls,phrase3,1,False,7,12,24,43,other’s happiness -,0.093785807
+02,cls,phrase3,2,False,5,10,16,31,by each other’s,0.020474926
+02,cls,phrase3,3,False,13,18,48,63,by each other’s,-0.003526732
+02,reg,phrase3,1,False,7,12,24,43,other’s happiness -,0.024498619
+02,reg,phrase3,2,False,13,18,48,63,by each other’s,0.015781015
+02,reg,phrase3,3,False,5,10,16,31,by each other’s,0.006678373
+03,cls,phrase3,1,False,1,7,0,18,There's one lender,0.428338587
+03,reg,phrase3,1,False,1,7,0,18,There's one lender,0.13060911
+04,cls,phrase3,1,False,19,25,76,102,"BLUE"" goodbye?] Absolutely",-0.003317356
+04,cls,phrase3,2,False,21,27,82,107,goodbye?] Absolutely not.,-0.075452924
+04,reg,phrase3,1,False,21,27,82,107,goodbye?] Absolutely not.,0.015124023
+04,reg,phrase3,2,False,19,25,76,102,"BLUE"" goodbye?] Absolutely",0.005604506
+05,cls,phrase2,1,False,9,12,28,40,marketer for,-0.030803621
+05,cls,phrase2,2,False,8,11,22,36,video marketer,-0.036095023
+05,cls,phrase2,3,False,6,9,15,27,"Chloe, video",-0.088197529
+05,cls,phrase2,4,False,13,16,45,61,Wagon Marketing.,-0.093472123
+05,cls,phrase2,5,False,5,8,12,21,"is Chloe,",-0.097922444
+05,reg,phrase2,1,False,13,16,45,61,Wagon Marketing.,0.03344816
+05,reg,phrase2,2,False,5,8,12,21,"is Chloe,",0.022455335
+05,reg,phrase2,3,False,6,9,15,27,"Chloe, video",0.017029285
+05,reg,phrase2,4,False,9,12,28,40,marketer for,0.006118417
+05,reg,phrase2,5,False,8,11,22,36,video marketer,0.005640209
+06,cls,phrase3,1,False,33,36,146,161,solely for that,0.290932298
+06,cls,phrase3,2,False,24,27,102,116,then you might,0.210502148
+06,cls,phrase3,3,False,5,8,10,18,a fan of,0.198515415
+06,cls,phrase3,4,False,32,35,140,156,movie solely for,0.196415901
+06,cls,phrase3,5,False,31,34,135,152,this movie solely,0.193539143
+06,cls,phrase3,6,False,29,32,125,139,check out this,0.154646873
+06,cls,phrase3,7,False,26,29,111,124,might want to,0.125891924
+06,cls,phrase3,8,False,25,28,107,121,you might want,0.125082016
+06,cls,phrase3,9,False,28,31,122,134,to check out,0.121471167
+06,cls,phrase3,10,False,23,26,96,110,moves then you,0.117894888
+06,cls,phrase3,11,False,22,25,90,106,dance moves then,0.115821362
+06,cls,phrase3,12,False,20,23,75,95,see impressive dance,0.101476669
+06,cls,phrase3,13,False,6,9,12,26,fan of dancing,0.086313725
+06,cls,phrase3,14,False,15,18,52,67,to watch people,0.081536531
+06,cls,phrase3,15,False,21,24,79,101,impressive dance moves,0.081370831
+06,cls,phrase3,16,False,14,17,47,60,like to watch,0.068531275
+06,cls,phrase3,17,False,13,16,42,54,just like to,0.034828663
+06,cls,phrase3,18,False,27,30,117,130,want to check,0.025880814
+06,cls,phrase3,19,False,7,10,16,29,of dancing in,0.016940355
+06,cls,phrase3,20,False,8,11,19,34,dancing in that,0.005113363
+06,reg,phrase3,1,False,33,36,146,161,solely for that,0.163324893
+06,reg,phrase3,2,False,5,8,10,18,a fan of,0.127791941
+06,reg,phrase3,3,False,32,35,140,156,movie solely for,0.114361346
+06,reg,phrase3,4,False,31,34,135,152,this movie solely,0.112668812
+06,reg,phrase3,5,False,24,27,102,116,then you might,0.087603569
+06,reg,phrase3,6,False,29,32,125,139,check out this,0.07907784
+06,reg,phrase3,7,False,6,9,12,26,fan of dancing,0.072387457
+06,reg,phrase3,8,False,14,17,47,60,like to watch,0.060139775
+06,reg,phrase3,9,False,28,31,122,134,to check out,0.054743886
+06,reg,phrase3,10,False,25,28,107,121,you might want,0.052905798
+06,reg,phrase3,11,False,15,18,52,67,to watch people,0.052283287
+06,reg,phrase3,12,False,23,26,96,110,moves then you,0.049025536
+06,reg,phrase3,13,False,22,25,90,106,dance moves then,0.046432972
+06,reg,phrase3,14,False,8,11,19,34,dancing in that,0.038810253
+06,reg,phrase3,15,False,20,23,75,95,see impressive dance,0.036677837
+06,reg,phrase3,16,False,26,29,111,124,might want to,0.03592968
+06,reg,phrase3,17,False,13,16,42,54,just like to,0.035768747
+06,reg,phrase3,18,False,7,10,16,29,of dancing in,0.032371998
+06,reg,phrase3,19,False,21,24,79,101,impressive dance moves,0.030837774
+06,reg,phrase3,20,False,27,30,117,130,want to check,0.000302196
+07,cls,phrase3,1,False,37,42,178,200,dealers and philatelic,0.123334765
+07,cls,phrase3,2,False,9,14,35,52,Baadke reports in,0.027593374
+07,cls,phrase3,3,False,8,13,27,49,Michael Baadke reports,-0.054996848
+07,cls,phrase3,4,False,7,12,20,41,editor Michael Baadke,-0.119221926
+07,reg,phrase3,1,False,44,47,215,230,along with ways,0.079509079
+07,reg,phrase3,2,False,12,15,42,56,reports in our,0.077637136
+07,reg,phrase3,3,False,14,17,53,68,our November 28,0.069187224
+07,reg,phrase3,4,False,45,48,221,234,with ways the,0.069062769
+07,reg,phrase3,5,False,46,49,226,242,ways the leading,0.068735182
+07,reg,phrase3,6,False,13,16,50,65,in our November,0.063389122
+07,reg,phrase3,7,False,36,39,174,189,and dealers and,0.045541584
+07,reg,phrase3,8,False,25,28,125,139,of growing the,0.034812152
+07,reg,phrase3,9,False,24,27,118,135,topics of growing,0.031404674
+07,reg,phrase3,10,False,31,34,151,166,future of stamp,0.030497849
+07,reg,phrase3,11,False,30,33,147,160,the future of,0.028492987
+07,reg,phrase3,12,False,23,26,114,127,the topics of,0.019301236
+07,reg,phrase3,13,False,6,9,10,34,associate editor Michael,0.003517985
+08,cls,phrase3,1,False,1,4,0,14,That brings us,0.106947899
+08,cls,phrase3,2,False,2,5,5,17,brings us to,0.000885248
+08,cls,phrase3,3,False,8,11,31,53,Universal Design Grand,-0.047210932
+08,cls,phrase3,4,False,7,10,27,47,the Universal Design,-0.065482736
+08,reg,phrase3,1,False,1,4,0,14,That brings us,0.033994943
+08,reg,phrase3,2,False,7,10,27,47,the Universal Design,0.016097248
+08,reg,phrase3,3,False,8,11,31,53,Universal Design Grand,0.010111153
+08,reg,phrase3,4,False,2,5,5,17,brings us to,0.005816281
+09,cls,phrase2,1,False,17,19,52,64,recommend it,0.008945942
+09,cls,phrase2,2,False,9,11,21,31,this movie,0.001152277
+09,cls,phrase2,3,False,8,10,16,25,like this,-0.005227804
+09,cls,phrase2,4,False,10,12,26,34,movie at,-0.021119118
+09,cls,phrase2,5,False,7,9,12,20,not like,-0.025582314
+09,cls,phrase2,6,False,16,18,48,61,not recommend,-0.032264471
+09,cls,phrase2,7,False,6,8,8,15,did not,-0.049608231
+09,cls,phrase2,8,False,5,7,6,11,I did,-0.063060522
+09,cls,phrase2,9,False,14,16,40,47,I would,-0.087505579
+09,reg,phrase2,1,False,14,16,40,47,I would,0.028180838
+09,reg,phrase2,2,False,9,11,21,31,this movie,0.025405407
+09,reg,phrase2,3,False,17,19,52,64,recommend it,0.021976829
+09,reg,phrase2,4,False,8,10,16,25,like this,0.017133474
+09,reg,phrase2,5,False,5,7,6,11,I did,0.008744478
+09,reg,phrase2,6,False,6,8,8,15,did not,0.005013585
+09,reg,phrase2,7,False,16,18,48,61,not recommend,0.003166199
+09,reg,phrase2,8,False,7,9,12,20,not like,0.002107143
+09,reg,phrase2,9,False,10,12,26,34,movie at,0.000915885
+10,cls,phrase3,1,False,26,29,101,113,this one was,0.168427706
+10,cls,phrase3,2,False,25,28,97,109,but this one,0.154489994
+10,cls,phrase3,3,False,27,30,106,120,one was pretty,0.103575706
+10,cls,phrase3,4,False,24,27,92,105,that but this,0.094248056
+10,cls,phrase3,5,False,23,26,84,100,against that but,0.033437252
+10,cls,phrase3,6,False,11,14,36,49,to see fluffy,0.020859241
+10,cls,phrase3,7,False,12,15,39,55,see fluffy chick,0.012228966
+10,cls,phrase3,8,False,7,10,19,30,I really do,-0.013298512
+10,cls,phrase3,9,False,5,8,10,20,you know I,-0.022222757
+10,cls,phrase3,10,False,10,13,31,42,like to see,-0.024214506
+10,cls,phrase3,11,False,22,25,80,96,not against that,-0.026250601
+10,cls,phrase3,12,False,9,12,28,38,do like to,-0.033574581
+10,cls,phrase3,13,False,6,9,14,27,know I really,-0.039370537
+10,cls,phrase3,14,False,8,11,21,35,really do like,-0.060241938
+10,cls,phrase3,15,False,4,7,6,18,And you know,-0.06883955
+10,reg,phrase3,1,False,26,29,101,113,this one was,0.306052148
+10,reg,phrase3,2,False,27,30,106,120,one was pretty,0.255940259
+10,reg,phrase3,3,False,25,28,97,109,but this one,0.229130149
+10,reg,phrase3,4,False,24,27,92,105,that but this,0.164209723
+10,reg,phrase3,5,False,23,26,84,100,against that but,0.084232986
+10,reg,phrase3,6,False,11,14,36,49,to see fluffy,0.082546473
+10,reg,phrase3,7,False,12,15,39,55,see fluffy chick,0.065501809
+10,reg,phrase3,8,False,22,25,80,96,not against that,0.052656174
+10,reg,phrase3,9,False,10,13,31,42,like to see,0.04621911
+10,reg,phrase3,10,False,7,10,19,30,I really do,0.042942524
+10,reg,phrase3,11,False,5,8,10,20,you know I,0.037699401
+10,reg,phrase3,12,False,4,7,6,18,And you know,0.024519801
+10,reg,phrase3,13,False,9,12,28,38,do like to,0.021339297
+10,reg,phrase3,14,False,6,9,14,27,know I really,0.016704619
+10,reg,phrase3,15,False,8,11,21,35,really do like,0.005841672
+11,cls,phrase2,1,False,2,4,2,10,would be,0.179916859
+11,cls,phrase2,2,False,6,8,22,31,have made,0.16413188
+11,cls,phrase2,3,False,7,9,27,36,made this,0.108705044
+11,cls,phrase2,4,False,4,6,11,21,ashamed to,0.080222368
+11,cls,phrase2,5,False,13,15,51,61,a director,0.070623875
+11,cls,phrase2,6,False,10,12,42,46,if I,0.066214085
+11,cls,phrase2,7,False,9,11,37,44,film if,0.065330267
+11,cls,phrase2,8,False,8,10,32,41,this film,0.062508821
+11,cls,phrase2,9,False,11,13,45,50,I was,0.014210224
+11,cls,phrase2,10,False,5,7,19,26,to have,-0.020328522
+11,cls,phrase2,11,False,1,3,0,7,I would,-0.024227858
+11,cls,phrase2,12,False,12,14,47,52,was a,-0.052730322
+11,reg,phrase2,1,False,6,8,22,31,have made,0.286211967
+11,reg,phrase2,2,False,2,4,2,10,would be,0.279093981
+11,reg,phrase2,3,False,4,6,11,21,ashamed to,0.215335846
+11,reg,phrase2,4,False,5,7,19,26,to have,0.18448329
+11,reg,phrase2,5,False,13,15,51,61,a director,0.173324227
+11,reg,phrase2,6,False,10,12,42,46,if I,0.162034154
+11,reg,phrase2,7,False,7,9,27,36,made this,0.152252913
+11,reg,phrase2,8,False,11,13,45,50,I was,0.149217963
+11,reg,phrase2,9,False,9,11,37,44,film if,0.13039279
+11,reg,phrase2,10,False,1,3,0,7,I would,0.118524551
+11,reg,phrase2,11,False,8,10,32,41,this film,0.108792067
+11,reg,phrase2,12,False,12,14,47,52,was a,0.067975283
+12,cls,phrase3,1,False,22,25,101,112,by fault of,0.105976582
+12,cls,phrase3,2,False,36,39,156,173,and credit scores,0.105411053
+12,cls,phrase3,3,False,13,16,64,75,by no fault,0.104137182
+12,cls,phrase3,4,False,6,9,24,43,previously had good,0.095107317
+12,cls,phrase3,5,False,21,24,93,109,perhaps by fault,0.086463451
+12,cls,phrase3,6,False,14,17,67,78,no fault of,0.083767414
+12,cls,phrase3,7,False,23,26,104,118,fault of their,0.078317165
+12,cls,phrase3,8,False,30,33,134,150,let their credit,0.076289415
+12,cls,phrase3,9,False,29,32,129,143,have let their,0.072884798
+12,cls,phrase3,10,False,28,31,124,137,they have let,0.067204714
+12,cls,phrase3,11,False,37,40,160,176,credit scores is,0.063635111
+12,cls,phrase3,12,False,15,18,70,84,fault of their,0.059439898
+12,cls,phrase3,13,False,12,15,56,69,usually by no,0.051687479
+12,cls,phrase3,14,False,20,23,90,103,or perhaps by,0.047494173
+12,cls,phrase3,15,False,11,14,52,66,but usually by,0.028054476
+12,cls,phrase3,16,False,5,8,13,38,individual previously had,0.017065048
+12,cls,phrase3,17,False,4,7,10,34,an individual previously,-0.069797754
+12,reg,phrase3,1,False,22,25,101,112,by fault of,0.057666957
+12,reg,phrase3,2,False,36,39,156,173,and credit scores,0.057380438
+12,reg,phrase3,3,False,30,33,134,150,let their credit,0.04909277
+12,reg,phrase3,4,False,23,26,104,118,fault of their,0.045452535
+12,reg,phrase3,5,False,6,9,24,43,previously had good,0.044373512
+12,reg,phrase3,6,False,13,16,64,75,by no fault,0.04395014
+12,reg,phrase3,7,False,21,24,93,109,perhaps by fault,0.043403983
+12,reg,phrase3,8,False,29,32,129,143,have let their,0.043136716
+12,reg,phrase3,9,False,4,7,10,34,an individual previously,0.042603433
+12,reg,phrase3,10,False,37,40,160,176,credit scores is,0.03719449
+12,reg,phrase3,11,False,28,31,124,137,they have let,0.036598742
+12,reg,phrase3,12,False,14,17,67,78,no fault of,0.033761501
+12,reg,phrase3,13,False,15,18,70,84,fault of their,0.023879766
+12,reg,phrase3,14,False,20,23,90,103,or perhaps by,0.021485567
+12,reg,phrase3,15,False,12,15,56,69,usually by no,0.016414881
+12,reg,phrase3,16,False,5,8,13,38,individual previously had,0.011047125
+12,reg,phrase3,17,False,11,14,52,66,but usually by,0.001523852
+13,cls,phrase2,1,False,2,5,4,14,"example, I",0.107638597
+13,cls,phrase2,2,False,28,31,123,131,or more.,0.041195989
+13,cls,phrase2,3,False,14,17,54,61,"data, I",0.034357309
+13,cls,phrase2,4,False,13,16,49,59,"that data,",-0.020164341
+13,reg,phrase3,1,False,2,6,4,20,"example, I could",0.019777596
+13,reg,phrase3,2,False,1,5,0,14,"For example, I",0.019243568
+13,reg,phrase3,3,False,13,17,49,61,"that data, I",0.007681042
+13,reg,phrase3,4,False,27,31,115,131,factors or more.,0.000742882
+13,reg,phrase3,5,False,14,18,54,65,"data, I can",0.000154585
+14,cls,phrase3,1,False,24,30,114,130,(UFE) courses at,0.138850927
+14,cls,phrase3,2,False,23,29,102,127,Examination (UFE) courses,0.116104066
+14,cls,phrase3,3,False,22,28,96,119,Final Examination (UFE),0.019390106
+14,cls,phrase3,4,False,8,14,24,42,Rossen and Vettese,-0.173173666
+14,cls,phrase3,5,False,4,10,10,30,co-founder of Rossen,-0.220772028
+14,reg,phrase3,1,False,1,4,0,9,He is the,0.072879016
+14,reg,phrase3,2,False,18,21,66,87,Executive Director of,0.015677333
+14,reg,phrase3,3,False,21,24,88,113,Uniform Final Examination,0.013547719
+14,reg,phrase3,4,False,16,19,55,75,the former Executive,0.013163447
+14,reg,phrase3,5,False,19,22,76,95,Director of Uniform,0.010285079
+14,reg,phrase3,6,False,15,18,51,65,and the former,0.005098462
+14,reg,phrase3,7,False,20,23,85,101,of Uniform Final,0.000474095
+14,reg,phrase3,8,False,14,17,43,58,Limited and the,3.4094e-05
+15,cls,phrase3,1,False,5,9,23,42,"poverty, the family",-0.033314466
+15,cls,phrase3,2,False,4,8,17,35,"their poverty, the",-0.054708481
+15,cls,phrase3,3,False,3,7,9,31,"despite their poverty,",-0.067770958
+15,reg,phrase3,1,False,3,7,9,31,"despite their poverty,",0.036100447
+15,reg,phrase3,2,False,4,8,17,35,"their poverty, the",0.031187832
+15,reg,phrase3,3,False,5,9,23,42,"poverty, the family",0.020126343
+16,cls,phrase2,1,False,5,8,7,21,"terrible, this",-0.013073444
+16,reg,phrase3,1,False,4,8,5,21,"a terrible, this",0.027706623
+17,cls,phrase3,1,False,12,15,69,82,easy and will,0.052293062
+17,cls,phrase3,2,False,14,17,78,94,will make people,0.049341917
+17,cls,phrase3,3,False,20,23,112,125,into a design,0.026808262
+17,cls,phrase3,4,False,15,18,83,100,make people think,0.026003361
+17,cls,phrase3,5,False,19,22,105,118,turned into a,0.025509357
+17,cls,phrase3,6,False,16,19,88,104,people think you,0.018805027
+17,cls,phrase3,7,False,7,10,39,60,your presentations is,0.0159266
+17,cls,phrase3,8,False,1,4,0,19,Applying these four,0.006798267
+17,cls,phrase3,9,False,17,20,95,111,think you turned,0.000738621
+17,cls,phrase3,10,False,2,5,9,26,these four design,-0.00125432
+17,cls,phrase3,11,False,18,21,101,116,you turned into,-0.002036095
+17,cls,phrase3,12,False,6,9,36,57,to your presentations,-0.011636972
+17,cls,phrase3,13,False,3,6,15,35,four design concepts,-0.018697023
+17,cls,phrase3,14,False,4,7,20,38,design concepts to,-0.022814512
+17,cls,phrase3,15,False,5,8,27,43,concepts to your,-0.023627758
+17,reg,phrase3,1,False,12,15,69,82,easy and will,0.05974865
+17,reg,phrase3,2,False,14,17,78,94,will make people,0.034032941
+17,reg,phrase3,3,False,7,10,39,60,your presentations is,0.02552104
+17,reg,phrase3,4,False,15,18,83,100,make people think,0.015883684
+17,reg,phrase3,5,False,16,19,88,104,people think you,0.012181044
+17,reg,phrase3,6,False,20,23,112,125,into a design,0.009475708
+17,reg,phrase3,7,False,18,21,101,116,you turned into,0.00933075
+17,reg,phrase3,8,False,1,4,0,19,Applying these four,0.006502628
+17,reg,phrase3,9,False,2,5,9,26,these four design,0.003916502
+17,reg,phrase3,10,False,17,20,95,111,think you turned,0.003185272
+17,reg,phrase3,11,False,4,7,20,38,design concepts to,0.00207901
+17,reg,phrase3,12,False,3,6,15,35,four design concepts,0.001404762
+17,reg,phrase3,13,False,19,22,105,118,turned into a,0.000927687
+17,reg,phrase3,14,False,5,8,27,43,concepts to your,5.722e-05
+17,reg,phrase3,15,False,6,9,36,57,to your presentations,2.9087e-05
+18,cls,phrase3,1,False,35,38,161,174,fact that the,0.546131134
+18,cls,phrase3,2,False,34,37,157,170,the fact that,0.511829853
+18,cls,phrase3,3,False,38,41,175,193,fishery has failed,0.463423252
+18,cls,phrase3,4,False,33,36,154,165,on the fact,0.455242515
+18,cls,phrase3,5,False,39,42,183,196,has failed to,0.447152376
+18,cls,phrase3,6,False,28,31,118,133,been denied MSC,0.377114773
+18,cls,phrase3,7,False,26,29,106,122,Fishery has been,0.369971514
+18,cls,phrase3,8,False,37,40,171,186,the fishery has,0.352619171
+18,cls,phrase3,9,False,30,33,130,153,MSC certification based,0.341295004
+18,cls,phrase3,10,False,31,34,134,156,certification based on,0.339152813
+18,cls,phrase3,11,False,29,32,123,147,denied MSC certification,0.331838846
+18,cls,phrase3,12,False,32,35,148,160,based on the,0.322902083
+18,cls,phrase3,13,False,40,43,187,202,failed to reach,0.313999653
+18,cls,phrase3,14,False,36,39,166,182,that the fishery,0.301836967
+18,cls,phrase3,15,False,11,14,47,59,has been MSC,0.197953463
+18,cls,phrase3,16,False,41,44,194,205,to reach an,0.156302691
+18,cls,phrase3,17,False,10,13,39,55,fishery has been,0.136640072
+18,cls,phrase3,18,False,42,45,197,215,reach an agreement,0.131804109
+18,cls,phrase3,19,False,9,12,35,50,Cod fishery has,0.114735603
+18,cls,phrase3,20,False,8,11,28,46,Baltic Cod fishery,0.101759672
+18,cls,phrase3,21,False,12,15,51,61,been MSC –,0.086805582
+18,cls,phrase3,22,False,7,10,22,38,first Baltic Cod,0.060201526
+18,cls,phrase3,23,False,13,16,56,71,MSC – certified,0.0576998
+18,cls,phrase3,24,False,43,46,203,218,an agreement on,0.025799155
+18,cls,phrase3,25,False,6,9,18,34,the first Baltic,-0.009259701
+18,cls,phrase3,26,False,5,8,16,27,- the first,-0.137601852
+18,cls,phrase3,27,False,4,7,8,21,Denmark - the,-0.157273293
+18,cls,phrase3,28,False,3,6,5,17,in Denmark -,-0.160789728
+18,reg,phrase3,1,False,35,38,161,174,fact that the,0.170359671
+18,reg,phrase3,2,False,34,37,157,170,the fact that,0.15432626
+18,reg,phrase3,3,False,33,36,154,165,on the fact,0.144512355
+18,reg,phrase3,4,False,38,41,175,193,fishery has failed,0.137993693
+18,reg,phrase3,5,False,28,31,118,133,been denied MSC,0.133906305
+18,reg,phrase3,6,False,39,42,183,196,has failed to,0.131318569
+18,reg,phrase3,7,False,29,32,123,147,denied MSC certification,0.126809597
+18,reg,phrase3,8,False,30,33,130,153,MSC certification based,0.12510854
+18,reg,phrase3,9,False,31,34,134,156,certification based on,0.117034197
+18,reg,phrase3,10,False,26,29,106,122,Fishery has been,0.11361897
+18,reg,phrase3,11,False,37,40,171,186,the fishery has,0.107749462
+18,reg,phrase3,12,False,32,35,148,160,based on the,0.100031495
+18,reg,phrase3,13,False,36,39,166,182,that the fishery,0.09962523
+18,reg,phrase3,14,False,40,43,187,202,failed to reach,0.099468768
+18,reg,phrase3,15,False,11,14,47,59,has been MSC,0.08624208
+18,reg,phrase3,16,False,10,13,39,55,fishery has been,0.065100074
+18,reg,phrase3,17,False,12,15,51,61,been MSC –,0.062136233
+18,reg,phrase3,18,False,9,12,35,50,Cod fishery has,0.057864904
+18,reg,phrase3,19,False,8,11,28,46,Baltic Cod fishery,0.055820644
+18,reg,phrase3,20,False,41,44,194,205,to reach an,0.053523064
+18,reg,phrase3,21,False,13,16,56,71,MSC – certified,0.049569845
+18,reg,phrase3,22,False,42,45,197,215,reach an agreement,0.046081781
+18,reg,phrase3,23,False,5,8,16,27,- the first,0.039363384
+18,reg,phrase3,24,False,7,10,22,38,first Baltic Cod,0.032300055
+18,reg,phrase3,25,False,4,7,8,21,Denmark - the,0.031324208
+18,reg,phrase3,26,False,3,6,5,17,in Denmark -,0.019568682
+18,reg,phrase3,27,False,43,46,203,218,an agreement on,0.016711235
+18,reg,phrase3,28,False,6,9,18,34,the first Baltic,0.001013339
+19,cls,phrase2,1,False,36,39,183,195,"part, people",-0.088147223
+19,cls,phrase2,2,False,3,6,11,33,surprisingly forgiving,-0.197808385
+19,cls,phrase2,3,False,4,7,24,40,forgiving brands,-0.373584032
+19,cls,phrase2,4,False,12,15,61,74,"mistakes, and",-0.423524439
+19,cls,phrase2,5,False,11,14,58,70,"to mistakes,",-0.424471319
+19,cls,phrase2,6,False,17,20,94,104,haters out,-0.531601965
+19,cls,phrase2,7,False,16,19,89,100,some haters,-0.531874597
+19,reg,phrase3,1,False,10,14,55,70,"up to mistakes,",0.200215161
+19,reg,phrase3,2,False,11,15,58,74,"to mistakes, and",0.197343528
+19,reg,phrase3,3,False,15,19,75,100,unfortunately some haters,0.186704576
+19,reg,phrase3,4,False,12,16,61,88,"mistakes, and unfortunately",0.183191121
+19,reg,phrase3,5,False,17,21,94,110,haters out there,0.172648132
+19,reg,phrase3,6,False,16,20,89,104,some haters out,0.158204198
+19,reg,phrase3,7,False,4,8,24,45,forgiving brands when,0.133349359
+19,reg,phrase3,8,False,3,7,11,40,surprisingly forgiving brands,0.070134461
+19,reg,phrase3,9,False,35,39,178,195,"most part, people",0.052980244
+19,reg,phrase3,10,False,2,6,7,33,are surprisingly forgiving,0.027083218
+19,reg,phrase3,11,False,36,40,183,206,"part, people understand",0.01252085
+20,cls,phrase3,1,False,40,44,158,172,the day today.,0.168115735
+20,cls,phrase3,2,False,15,19,66,79,"for more, and",0.08972168
+20,cls,phrase3,3,False,1,5,0,14,"And of course,",0.083298683
+20,cls,phrase3,4,False,2,6,4,20,"of course, click",0.042717934
+20,cls,phrase3,5,False,14,18,60,75,"video for more,",0.016251564
+20,reg,phrase3,1,False,40,44,158,172,the day today.,0.090132296
+20,reg,phrase3,2,False,1,5,0,14,"And of course,",0.047893763
+20,reg,phrase3,3,False,15,19,66,79,"for more, and",0.037163734
+20,reg,phrase3,4,False,2,6,4,20,"of course, click",0.03131187
+20,reg,phrase3,5,False,14,18,60,75,"video for more,",0.002322674

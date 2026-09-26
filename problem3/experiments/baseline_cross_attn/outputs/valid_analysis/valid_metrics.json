@@ -1,0 +1,165 @@
+{
+  "phase": "B",
+  "checkpoint": "D:\\Study\\Project\\math_modeling_E\\Multimodal_code\\problem3\\experiments\\baseline_cross_attn\\outputs\\default\\checkpoints\\best.pt",
+  "checkpoint_epoch": 5,
+  "n_valid": 728,
+  "metrics": {
+    "MAE": 0.59126,
+    "Corr": 0.652042,
+    "Acc3": 0.612637,
+    "F1_macro": 0.570517,
+    "MSE": 0.635955,
+    "F1_weighted": 0.601324,
+    "Acc2": 0.799632,
+    "F1_2": 0.83947
+  },
+  "cross_check_vs_ckpt_valid_metrics": {
+    "MAE": {
+      "ckpt": 0.591254,
+      "now": 0.59126,
+      "abs_diff": 6e-06
+    },
+    "Corr": {
+      "ckpt": 0.65205,
+      "now": 0.652042,
+      "abs_diff": 7e-06
+    },
+    "Acc3": {
+      "ckpt": 0.612637,
+      "now": 0.612637,
+      "abs_diff": 0.0
+    },
+    "F1_macro": {
+      "ckpt": 0.570517,
+      "now": 0.570517,
+      "abs_diff": 0.0
+    }
+  },
+  "cross_check_note": "差异量级 <1e-5，可能来自数值计算后端/TF32 设置差异（未做 ON/OFF 对照实验，不作因果归因），不影响复现结论",
+  "error_statistics": {
+    "phase": "B+",
+    "n": 728,
+    "MAE_by_true_class": {
+      "Negative": 0.754349,
+      "Neutral": 0.401452,
+      "Positive": 0.595189
+    },
+    "pred_mean_by_true_class": {
+      "Negative": -0.461082,
+      "Neutral": 0.095382,
+      "Positive": 0.578452
+    },
+    "label_mean_by_true_class": {
+      "Negative": -1.074434,
+      "Neutral": 0.0,
+      "Positive": 1.001479
+    },
+    "abs_shrinkage_ratio_by_true_class": {
+      "Negative": 0.4291,
+      "Neutral": null,
+      "Positive": 0.5776
+    },
+    "correlations_with_abs_error": {
+      "audio_len": {
+        "pearson": 0.065845,
+        "spearman": 0.039461
+      },
+      "vision_len": {
+        "pearson": -0.003319,
+        "spearman": -0.009553
+      },
+      "abs_label": {
+        "pearson": 0.456846,
+        "spearman": 0.370243
+      }
+    }
+  },
+  "per_class": [
+    {
+      "class_idx": 0,
+      "class": "Negative",
+      "precision": 0.634259,
+      "recall": 0.665049,
+      "f1": 0.649289,
+      "support": 206
+    },
+    {
+      "class_idx": 1,
+      "class": "Neutral",
+      "precision": 0.422222,
+      "recall": 0.309783,
+      "f1": 0.357367,
+      "support": 184
+    },
+    {
+      "class_idx": 2,
+      "class": "Positive",
+      "precision": 0.668435,
+      "recall": 0.745562,
+      "f1": 0.704895,
+      "support": 338
+    }
+  ],
+  "confusion_matrix": {
+    "rows": "ground_truth",
+    "cols": "prediction",
+    "labels": [
+      "Negative",
+      "Neutral",
+      "Positive"
+    ],
+    "values": [
+      [
+        137,
+        31,
+        38
+      ],
+      [
+        40,
+        57,
+        87
+      ],
+      [
+        39,
+        47,
+        252
+      ]
+    ]
+  },
+  "abs_error_stats": {
+    "mean": 0.591259,
+    "median": 0.434698,
+    "p90": 1.314198,
+    "max": 3.755514
+  },
+  "error_attribution": {
+    "classification_errors": 282,
+    "neutral_to_positive": 87,
+    "neutral_to_negative": 40,
+    "top_regression_error": {
+      "id": "f_ZJ7L14oYQ$_$21",
+      "label": 2.0,
+      "pred": -1.7555,
+      "abs_error": 3.7555,
+      "true_class": "Positive",
+      "pred_class": "Negative",
+      "raw_text": "They just so much more convenient than stupid boots that take forever to put on and just aren't comfortable!",
+      "audio_len": 134,
+      "vision_len": 101,
+      "rank": 1
+    }
+  },
+  "outputs": [
+    "valid_metrics.json",
+    "valid_class_metrics.csv",
+    "valid_confusion_matrix.csv",
+    "valid_confusion_matrix.png",
+    "valid_error_analysis.csv",
+    "valid_error_analysis.png",
+    "valid_error_statistics.json",
+    "top20_regression_errors.csv",
+    "top20_high_confidence_classification_errors.csv",
+    "neutral_to_positive_errors.csv",
+    "neutral_to_negative_errors.csv"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "split": "valid",
+  "n_checked": 1442,
+  "max_abs_diff_G_cross": 1.1000000008087873e-09,
+  "max_abs_diff_rank_R": 4.81481481351409e-07,
+  "max_abs_diff_p_rank": 4.827586108646642e-10,
+  "verdict": "PASS"
+}

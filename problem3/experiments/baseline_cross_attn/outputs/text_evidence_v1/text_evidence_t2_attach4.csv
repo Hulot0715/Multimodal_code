@@ -1,0 +1,41 @@
+﻿id,target,top_level,n_top_words,n_top_tokens,top_raw_phrase,top_char_span,top_del_effect_t1,K_matched,exact_token_match,delta_token_min,D_top_mean,D_pool_mean,G_cross,rank_R,p_rank,cross_operator_direction,evidence_status,evidence_confidence,verification_resolution
+01,cls,phrase3,3,3,timing belt is,51-65,0.47068,16,True,0,0.052173436,0.025905861,0.026267575,0.625,0.411764706,maintained,candidate_cross_operator_positive,weak,insufficient_matched_pool
+01,reg,phrase3,3,3,essential to ensuring,66-87,0.153153,16,True,0,0.034544379,0.02044991,0.014094468,0.75,0.294117647,not_applicable,candidate_cross_operator_magnitude,weak,insufficient_matched_pool
+02,cls,phrase3,3,5,each other’s happiness,19-41,1.516064,3,True,0,0.060925856,0.036911334,0.024014523,0.666667,0.5,maintained,candidate_cross_operator_positive,weak,insufficient_matched_pool
+02,reg,phrase3,3,5,each other’s happiness,19-41,0.385956,3,True,0,0.01465407,0.015652669,-0.000998599,0.333333,0.75,not_applicable,candidate_cross_operator_magnitude,weak,insufficient_matched_pool
+03,cls,phrase3,3,6,Bankwest who don't,55-73,1.621361,1,True,0,0.279783428,0.428338587,-0.14855516,0.0,1.0,maintained,candidate_cross_operator_positive,weak,insufficient_matched_pool
+03,reg,phrase3,3,6,Bankwest who don't,55-73,0.285166,1,True,0,0.032466337,0.13060911,-0.098142773,0.0,1.0,not_applicable,candidate_cross_operator_magnitude,weak,insufficient_matched_pool
+04,cls,phrase3,3,7,"""GO BLUE"" goodbye?]",72-91,1.501956,2,False,1,0.069417,-0.03938514,0.10880214,1.0,0.333333333,maintained,candidate_cross_operator_positive,weak,insufficient_matched_pool
+04,reg,phrase3,3,7,"""GO BLUE"" goodbye?]",72-91,0.566967,2,False,1,0.039442778,0.010364264,0.029078513,1.0,0.333333333,not_applicable,candidate_cross_operator_magnitude,weak,insufficient_matched_pool
+05,cls,phrase2,2,3,"Hi, my",0-6,0.506652,5,True,0,-0.043902457,-0.069298148,0.025395691,0.6,0.5,reversed,candidate_direction_reversed,weak,insufficient_matched_pool
+05,reg,phrase2,2,3,"Hi, my",0-6,0.198589,5,True,0,0.000476778,0.016938281,-0.016461504,0.0,1.0,not_applicable,candidate_cross_operator_magnitude,weak,insufficient_matched_pool
+06,cls,phrase3,3,3,out this movie,131-145,1.276852,20,True,0,0.130456924,0.117635268,0.012821656,0.7,0.333333333,maintained,candidate_cross_operator_positive,weak,rank_tail_not_reached
+06,reg,phrase3,3,3,out this movie,131-145,0.639555,20,True,0,0.085499763,0.06417228,0.021327484,0.75,0.285714286,not_applicable,candidate_cross_operator_magnitude,weak,rank_tail_not_reached
+07,cls,phrase3,3,5,"issue, attendees “enthusiastically",69-103,0.665161,4,True,0,0.166083813,-0.005822659,0.171906471,1.0,0.2,maintained,candidate_cross_operator_positive,weak,insufficient_matched_pool
+07,reg,phrase3,3,3,discussed the topics,104-124,0.290703,13,True,0,0.030333459,0.047776076,-0.017442616,0.230769,0.785714286,not_applicable,candidate_cross_operator_magnitude,weak,insufficient_matched_pool
+08,cls,phrase3,3,3,Design Grand Challenge,41-63,0.920477,4,True,0,-0.046727002,-0.00121513,-0.045511872,0.5,0.6,reversed,candidate_direction_reversed,weak,insufficient_matched_pool
+08,reg,phrase3,3,3,Design Grand Challenge,41-63,0.284168,4,True,0,0.013377488,0.016504906,-0.003127418,0.5,0.6,not_applicable,candidate_cross_operator_magnitude,weak,insufficient_matched_pool
+09,cls,phrase2,2,2,would not,42-51,0.322528,9,True,0,-0.091741562,-0.030474424,-0.061267138,0.0,1.0,reversed,candidate_direction_reversed,weak,insufficient_matched_pool
+09,reg,phrase2,2,2,would not,42-51,0.402335,9,True,0,0.031467438,0.012515982,0.018951456,1.0,0.1,not_applicable,candidate_cross_operator_magnitude,weak,insufficient_matched_pool
+10,cls,phrase3,3,3,was pretty terrible,110-129,2.279822,15,True,0,0.02670145,0.019950263,0.006751188,0.666667,0.375,maintained,candidate_cross_operator_positive,weak,insufficient_matched_pool
+10,reg,phrase3,3,3,was pretty terrible,110-129,1.451141,15,True,0,0.207588315,0.09570241,0.111885905,0.8,0.25,not_applicable,candidate_cross_operator_magnitude,weak,insufficient_matched_pool
+11,cls,phrase2,2,2,be ashamed,8-18,5.175706,12,True,0,0.366679192,0.05954806,0.307131131,1.0,0.076923077,maintained,candidate_cross_operator_positive,weak,insufficient_matched_pool
+11,reg,phrase2,2,2,be ashamed,8-18,2.310527,12,True,0,0.404586911,0.168969919,0.235616992,1.0,0.076923077,not_applicable,candidate_cross_operator_magnitude,weak,insufficient_matched_pool
+12,cls,phrase3,3,3,scores is very,167-181,0.539985,17,True,0,0.089052916,0.063125737,0.025927179,0.764706,0.277777778,maintained,candidate_cross_operator_positive,weak,insufficient_matched_pool
+12,reg,phrase3,3,3,scores is very,167-181,0.318803,17,True,0,0.04430759,0.035821554,0.008486036,0.705882,0.333333333,not_applicable,candidate_cross_operator_magnitude,weak,insufficient_matched_pool
+13,cls,phrase2,2,3,"For example,",0-12,0.300651,4,True,0,0.075255454,0.040756889,0.034498565,0.75,0.4,maintained,candidate_cross_operator_positive,weak,insufficient_matched_pool
+13,reg,phrase3,3,4,"from that data,",44-59,0.071037,5,True,0,0.001149744,0.009519935,-0.008370191,0.4,0.666666667,not_applicable,candidate_cross_operator_magnitude,weak,insufficient_matched_pool
+14,cls,phrase3,3,6,Toronto's York University.,131-157,0.249495,5,True,0,0.138282776,-0.023920119,0.162202895,0.8,0.333333333,maintained,candidate_cross_operator_positive,weak,insufficient_matched_pool
+14,reg,phrase3,3,3,former Executive Director,59-84,0.159323,8,True,0,0.009706199,0.016394906,-0.006688707,0.375,0.666666667,not_applicable,candidate_cross_operator_magnitude,weak,insufficient_matched_pool
+15,cls,phrase3,3,4,"However, despite their",0-22,1.082111,3,True,0,-0.051074743,-0.051931302,0.000856558,0.666667,0.5,reversed,candidate_direction_reversed,weak,insufficient_matched_pool
+15,reg,phrase3,3,4,"However, despite their",0-22,0.61899,3,True,0,0.039862812,0.029138207,0.010724604,1.0,0.25,not_applicable,candidate_cross_operator_magnitude,weak,insufficient_matched_pool
+16,cls,phrase2,2,3,"a terrible,",5-16,0.38583,1,True,0,-0.053449154,-0.013073444,-0.04037571,0.0,1.0,reversed,candidate_direction_reversed,weak,insufficient_matched_pool
+16,reg,phrase3,3,4,"terrible, this is",7-24,0.331464,1,True,0,0.021048546,0.027706623,-0.006658077,0.0,1.0,not_applicable,candidate_cross_operator_magnitude,weak,insufficient_matched_pool
+17,cls,phrase3,3,3,and will make,74-87,0.59884,15,True,0,0.068230629,0.009477186,0.058753443,1.0,0.0625,maintained,candidate_cross_operator_positive,weak,insufficient_matched_pool
+17,reg,phrase3,3,3,and will make,74-87,0.439741,15,True,0,0.05229044,0.012285066,0.040005374,0.933333,0.125,not_applicable,candidate_cross_operator_magnitude,weak,insufficient_matched_pool
+18,cls,phrase3,3,3,has been denied,114-129,1.773078,28,True,0,0.510053754,0.217117395,0.292936359,0.928571,0.103448276,maintained,candidate_cross_operator_positive,weak,rank_tail_not_reached
+18,reg,phrase3,3,3,has been denied,114-129,0.465239,28,True,0,0.153589129,0.084945809,0.068643321,0.928571,0.103448276,not_applicable,candidate_cross_operator_magnitude,weak,rank_tail_not_reached
+19,cls,phrase2,2,3,"most part,",178-188,1.154037,7,True,0,-0.005715579,-0.367287423,0.361571844,1.0,0.125,reversed,candidate_direction_reversed,weak,insufficient_matched_pool
+19,reg,phrase3,3,4,"the most part,",174-188,0.633412,11,True,0,0.103351235,0.12676135,-0.023410114,0.363636,0.666666667,not_applicable,candidate_cross_operator_magnitude,weak,insufficient_matched_pool
+20,cls,phrase3,3,4,"course, click in",7-23,0.400239,5,True,0,-0.002193451,0.080021119,-0.08221457,0.0,1.0,reversed,candidate_direction_reversed,weak,insufficient_matched_pool
+20,reg,phrase3,3,4,"course, click in",7-23,0.229205,5,True,0,0.010495663,0.041764867,-0.031269205,0.2,0.833333333,not_applicable,candidate_cross_operator_magnitude,weak,insufficient_matched_pool

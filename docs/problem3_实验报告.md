@@ -7,12 +7,12 @@
 | 项目 | 内容 |
 |---|---|
 | 报告名称 | 问题三实验报告 |
-| 覆盖阶段 | 阶段 0（基础设施）、阶段 1（公共代码）、阶段 2（Baseline 模型）、阶段 3（训练 + E0）、阶段 4（评测）、**阶段 5（可解释性导出）**；第 11 节（模型数学底层逻辑）、第 12 节（赛题问题3符合性三轮审查）、**第 13 节（Validation 专项分析与误差归因，Phase B/B+）、第 14 节（扰动式模态归因与诊断性一致性，Phase C1）、第 15 节（IG 与 completeness，Phase C2）、第 16 节（Top-vs-Random deletion 忠实性验证，Phase C3）、第 17 节（可解释性文献依据与论文写作素材）、第 18 节（文本证据映射审计与文本特征接口复现，Phase T0）** |
-| 阶段状态 | 阶段 0–5 已完成；**E0 主结果（test，赛题四项）：MAE 0.6348 / Corr 0.6639 / Accuracy 0.6836 / F1_macro 0.6163**；**附件 4「预测与解释结果 CSV」已产出**；**可解释性整改：阶段 1 冻结 + Phase A + B/B+ + C1 + C2（completeness PASS）+ C3（删除检验：IG 定位降级为辅助线索）+ Phase T0（文本证据映射审计，§18）已完成**；待办：Phase D（附件4 CSV 重做 + Text Local Evidence 方案）、E/F/G；阶段 6（消融）未执行 |
+| 覆盖阶段 | 阶段 0（基础设施）、阶段 1（公共代码）、阶段 2（Baseline 模型）、阶段 3（训练 + E0）、阶段 4（评测）、**阶段 5（可解释性导出）**；第 11 节（模型数学底层逻辑）、第 12 节（赛题问题3符合性三轮审查）、**第 13 节（Validation 专项分析与误差归因，Phase B/B+）、第 14 节（扰动式模态归因与诊断性一致性，Phase C1）、第 15 节（IG 与 completeness，Phase C2）、第 16 节（Top-vs-Random deletion 忠实性验证，Phase C3v2）、第 17 节（可解释性文献依据与论文写作素材）、第 18 节（文本证据映射审计与文本特征接口复现，Phase T0）、第 19 节（文本局部证据链 T1–T3 + Phase D/D-L 附件 4 最终解释产物）、第 20 节（全部图表清单与逐图解读）** |
+| 阶段状态 | 阶段 0–5 已完成；**E0 主结果（test，赛题四项）：MAE 0.6348 / Corr 0.6639 / Accuracy 0.6836 / F1_macro 0.6163**；**附件 4「预测与解释结果 CSV」已产出，最终交付版为 `outputs/explain_phaseD/predictions_with_explanation.csv`（20 行 × 115 列）**；**可解释性整改与文本证据链：阶段 1 冻结 + Phase A + B/B+ + C1 + C2（completeness PASS）+ C3v2（删除检验：A/V IG 定位降级为辅助线索）+ Phase T0/T1/T2/T3（文本证据映射、候选定位、跨算子验证、附件 4 应用）+ Phase D/D-L（附件 4 最终 CSV、解释卡、A/V 局部时序定位）全部完成**；待办：Phase E（Text Mask Audit，只审计）、Phase F（Neutral bias，可选）、Phase G（消融，可选）；阶段 6（E1–E5 消融）未执行 |
 | 依据优先级 | 赛题原文（仓库根目录 `复杂场景下多模态情感识别的数学建模与算法设计.docx`）＞ `problem3/方案设计.md` ＞ reference 文献 |
 | 缓存格式 | 分目录 `.npy`（真 mmap）+ `meta.npz`（含 `raw_text` / `seq_lens`）；unaligned 与 aligned 两套 |
 | 实验环境 | conda `multimodal` / Python 3.10.21 / RTX 4060 Laptop 8GB |
-| 编写日期 | 2026-09-24（2026-09-25 增补第 13–16 节；2026-09-26 增补第 17 节与**第 18 节 Phase T0**、第 11.9/14/15/16 节文献依据，并按 Phase A–C3 实测结论同步第 1.3/9.3/9.5/10/11.1/11.9.2/11.9.3/11.9.4/11.9.5/12.1–12.5 节的状态与口径） |
+| 编写日期 | 2026-09-24（2026-09-25 增补第 13–16 节；2026-09-26 增补第 17 节与**第 18 节 Phase T0**、**第 19 节 Phase T1–T3 与 Phase D/D-L**、**第 20 节图表逐图解读**，第 11.9/14/15/16 节文献依据，并按 Phase A–C3 与 Phase T/D 实测结论同步第 1.3/9.2/9.5/10/11.9.3/12.1–12.5 节的状态与口径） |
 
 ---
 
@@ -63,9 +63,10 @@
 4. **E0 正式训练完成**：13 epoch 早停（epoch 5 最优），valid MAE 0.5913；曾发现数据加载性能缺陷 P1（npz 重复读取致 20 分钟跑不完 1 个 epoch），修复后 9 秒/epoch；
 5. **E0 test 主结果（赛题四项）**：**MAE 0.6348 / Corr 0.6639 / Accuracy 0.6836 / F1_macro 0.6163**，另有附注指标 MSE / F1_weighted / Acc2 / F1_2；
 6. **指标已严格对位赛题（E1 已解决）**：分类用 Accuracy + F1（macro 为主、weighted 附注），回归用 MAE + Pearson 相关系数；`MSE` 与剔除中性的 `Acc2` / `F1_2` 降为附注指标；
-7. 遗留问题：**原未完成项仅剩"阶段 6 消融"**——L1 决议接受现状、L2 已修复、**阶段 5 已完成**；接口偏差 D1/D2/D3 已记录认知；赛题复核问题 **E1/E2/E3 均已解决或核销，仅 E4（缺文献 [3]）待处置**；新发现问题 P1/P3/P4/P5/P6/P7/P8 已修复（P2 为使用注意事项）。详见第 9 节；
+7. 遗留问题：**原未完成项仅剩"阶段 6 消融"与可选阶段**——L1 决议接受现状、L2 已修复、**阶段 5 已完成**；接口偏差 D1/D2/D3 已记录认知；赛题复核问题 **E1/E2/E3 均已解决或核销，仅 E4（缺文献 [3]）待处置**；新发现问题 P1/P3/P4/P5/P6/P7/P8 已修复（P2 为使用注意事项）。详见第 9 节；
 8. **模型数学底层逻辑已成文（第 11 节）**：把现有实现完整还原为「预处理算子 → 单模态编码 → 跨模态注意力 → 门控融合 → 双头与目标函数 → 优化与指标 → 可解释性输出」的数学推导，并逐条给出代码落点与关键参数，回应赛题「建模原理、网络结构、目标函数、训练方案与关键参数」要求；
-9. **赛题问题3专项三轮审查完成（第 12 节）**：14 项条款（R1）、13 项数学校验（R2）、提交物覆盖度（R3-1…R3-5）逐条判定。**阶段 5（`explain.py`）已落地，可解释性交付链打通**（附件 4「预测与解释结果 CSV」、模态贡献 CSV 727 行、5 张解释卡、全局与分组贡献图齐备）；随后 **Phase A–C3 完成整改（第 13–16 节），14 项条款中 13 项已满足，唯一剩余为可选未用的 R1-11（决策阈值/Neutral 偏置）**。原两项风险均闭环——R2-6（模态贡献语义）由 Phase C1 处置（$w$ 仅作 routing weight、模态作用程度改用扰动式 $C_m$）；关键证据定位经 Phase C2（completeness 交叉校验）与 Phase C3v2（等预算删除检验）后定为**辅助定位线索**，不得升级为"关键证据"；valid 侧可视化与错误归因由 Phase B 补齐。另记录了两次口径更正：集中度分母应为 $\log l_m$ 而非 $\log 500$（R2-13/R3-5）、C3 窗口应基于 $L_{\mathrm{eff}}$ 而非 padded 500（§16.1）。
+9. **赛题问题3专项三轮审查完成（第 12 节）**：14 项条款（R1）、13 项数学校验（R2）、提交物覆盖度（R3-1…R3-5）逐条判定。**阶段 5（`explain.py`）已落地，可解释性交付链打通**；随后 **Phase A–C3 完成整改（第 13–16 节），14 项条款中 13 项已满足，唯一剩余为可选未用的 R1-11（决策阈值/Neutral 偏置）**。原两项风险均闭环——R2-6（模态贡献语义）由 Phase C1 处置（$w$ 仅作 routing weight、模态作用程度改用扰动式 $C_m$）；关键证据定位经 Phase C2（completeness 交叉校验）与 Phase C3v2（等预算删除检验）后定为**辅助定位线索**，不得升级为"关键证据"；valid 侧可视化与错误归因由 Phase B 补齐。另记录了两次口径更正：集中度分母应为 $\log l_m$ 而非 $\log 500$（R2-13/R3-5）、C3 窗口应基于 $L_{\mathrm{eff}}$ 而非 padded 500（§16.1）；
+10. **文本证据链已闭环并落地附件 4 最终产物（第 18–19 节）**：Phase T0 实证 `raw_text → bert-base-uncased → token ids → last hidden` 可完整复现 pkl 的文本特征（4870/4870 re-tokenization 精确一致、全 50 位置余弦 1.0），建立 `raw phrase ↔ char span ↔ token span` 严格回溯；T1 以「删除完整 word/phrase → BERT 全局重编码 → 冻结 E0」定位候选文本证据；T2 以**独立算子**（train-mean hidden replacement）做跨算子一致性验证（防选择/评价循环），valid→test 复现一致（cls：median gain 0.0278→0.0284、rank 0.727→0.750，bootstrap 95% CI 均不含 0）；T3 与 Phase D/D-L 产出附件 4 最终解释产物（20×115 CSV、40 行长表、20 张含名词速查的解释卡、A/V 直接局部时序定位含秒与关键帧）。详见第 19 节；全部图表逐图解读见第 20 节。
 
 ### 1.4 赛题依据
 
@@ -582,7 +583,7 @@ E0 baseline **达标且可直接进入后续阶段**，不建议回头调参。�
 | 编号 | 偏差 | 说明 |
 |---|---|---|
 | D1 | `MOSEIDataset` 构造签名与方案 §4.1 不一致 | 方案为 `MOSEIDataset(pkl_path, label_path, split, audio_mean, ...)`，实现改为 `MOSEIDataset(cache_dir, split)`，改为直接读预处理缓存。该变更可避免每次加载 2.9 GB 原始 pkl，属合理优化，但后续代码须按新签名调用 |
-| D2 | ~~缓存未保存 `raw_text`~~ **已解决** | 赛题问题 3 要求「关键证据需可对应至原始文本片段」。核查发现两点：① 缓存原确实未保存 `raw_text`（早期 npz 仅存 `ids / text / audio / vision / lengths / labels / cls_labels`）；② 但该字段**随时可得**——`label.xlsx` 的 `text` 列与 pkl 的 `raw_text` 实测**逐条 100% 相同**（抽样 699 条、零差异），且与三个 split 的 ids **100% 对齐**。因此原「阻塞阶段 5」的定性过重，实为普通待办。现已在缓存改造中落地：`meta.npz` 新增 `raw_text` 字段，`MOSEIDataset.raw_texts` 可直接按索引取用。**遗留**：语音时段 / 视觉关键帧的**绝对时间**换算仍需帧率映射（当前只有帧索引与有效长度），属阶段 5 设计范畴 |
+| D2 | ~~缓存未保存 `raw_text`~~ **已解决** | 赛题问题 3 要求「关键证据需可对应至原始文本片段」。核查发现两点：① 缓存原确实未保存 `raw_text`（早期 npz 仅存 `ids / text / audio / vision / lengths / labels / cls_labels`）；② 但该字段**随时可得**——`label.xlsx` 的 `text` 列与 pkl 的 `raw_text` 实测**逐条 100% 相同**（抽样 699 条、零差异），且与三个 split 的 ids **100% 对齐**。因此原「阻塞阶段 5」的定性过重，实为普通待办。现已在缓存改造中落地：`meta.npz` 新增 `raw_text` 字段，`MOSEIDataset.raw_texts` 可直接按索引取用。**原遗留（帧→绝对时间换算）已于 Phase D-L 解决**——`run_local_occlusion.py` 直接以局部扰动效应定位 A/V 关键片段，并由附件 4 mp4 时长映射为秒与关键帧（§19.10）；文本侧的 `token → char → raw_text` 严格回溯亦已由 Phase T0/T1 建立（§18.4/§19.3）|
 | D3 | 训练产物目录为 `outputs/<配置名>/` 而非方案阶段 3 文字的 `outputs/checkpoints/` | 与方案 §3「消融实验产物按 `outputs/<config_name>/` 区分」一致，属合理偏差；`evaluate.py` 读取 checkpoint 时须按 `outputs/<配置名>/checkpoints/best.pt` 寻址 |
 
 ### 9.3 赛题复核发现的问题
@@ -615,7 +616,8 @@ E0 baseline **达标且可直接进入后续阶段**，不建议回头调参。�
 |---|---|---|
 | 阶段 3 收尾 | 冒烟验证 + E0 正式训练 | **完成**（13 epoch 早停，valid MAE 0.5913，见 7.5 节）；`best.pt`（epoch 5）已被阶段 4 使用 |
 | 阶段 4 | `evaluate.py` | **完成**：test 727 条产出赛题四项 + 附件 4 推理 + leaderboard（见第 8 节），MAE 0.6348 / Corr 0.6639 / Accuracy 0.6836 / F1_macro 0.6163 |
-| 阶段 5 | `explain.py` | ✅ **已完成（2026-09-25）**：模态贡献/主要参考模态/关键证据定位（输入×梯度显著度 + 帧→时间映射，从附件 4 mp4 解析时长）全部落地，产出附件 4「预测与解释结果 CSV」（20 行；阶段 5 原始版 **28 列**，Phase A 修复版 **33 列**，见 §12.5）、模态贡献 CSV（727 行）、全局与分组贡献图、5 张解释卡；**D2 已解决**（`MOSEIDataset.raw_texts` 提供原始转写）。详见 §12.5 |
+| 阶段 5 | `explain.py` | ✅ **已完成（2026-09-25；2026-09-26 出措辞修正版 `explain_fix_v2`）**：模态贡献/主要参考模态/关键证据定位全部落地，产出附件 4「预测与解释结果 CSV」（阶段 5 原始版 **28 列**、Phase A 修复版 **33 列**，见 §12.5）；`explain_fix_v2` 仅修正图例/标题措辞（`evidence segment`→`candidate segment (auxiliary localization)`、`main modality`→`main routing modality`），CSV 与 v1 逐行一致；**D2 已解决** |
+| 阶段 5++（文本证据链 T0–T3 + 附件 4 最终产物 Phase D/D-L） | `audit_text_mapping.py` / `run_text_evidence.py` / `run_text_cross_validation.py` / `run_local_occlusion.py` / `build_explain_report.py` | ✅ **已完成（2026-09-26）**：T0 文本证据映射审计（§18）；T1 word/phrase 删除重编码定位、T2 跨算子一致性验证、T3 附件 4 应用（§19.2–19.8）；Phase D 产出附件 4 **最终交付版** `outputs/explain_phaseD/predictions_with_explanation.csv`（20 行 × **115 列**）+ `evidence_by_target.csv`（40 行）+ 20 张解释卡 + 5 张图；Phase D-L 直接局部时序定位 `local_occlusion_attach4.csv`（80 行，含秒与关键帧）。详见 §19.9/§19.10 |
 | 阶段 5+（可解释性整改 Phase A–C3） | `analyze_valid.py` / `attribution.py` / `run_attribution.py` / `verify_baseline.py` / `tests/` | ✅ **已完成**：Phase A 修正 A1–A5 证据口径并证明 E0 pred/logits 逐位一致（max $|\Delta|$=0）；Phase B 补齐 valid 专项分析与错误归因；Phase C1 扰动式模态归因 + gate 一致性诊断；Phase C2 IG 与 completeness 交叉校验；Phase C3v2 等预算 Top-vs-Random deletion。详见第 13–16 节 |
 | 阶段 6 | 消融 E1–E5 | 模型开关已实测可用（E1/E2/E3/E5）；**E4 的数据侧前置已通**（aligned 缓存已生成并验证，仅需在配置中把 `audio_len`/`vision_len` 设为 50）；训练 + 评测管线均已就绪（约 80 秒/次训练 + 2 秒/次评测），指标口径已按赛题对齐可直接进表 |
 | 指标接线 | `evaluate.py` 调用 `src.metrics.py` | **完成**（train.py 与 evaluate.py 均已接线 `compute_all`，口径统一为 fp32） |
@@ -632,7 +634,7 @@ E0 baseline **达标且可直接进入后续阶段**，不建议回头调参。�
 6. **阶段 4 评测完成**：test 727 条正式产出**赛题四项**主指标 **MAE 0.6348 / Corr 0.6639 / Accuracy 0.6836 / F1_macro 0.6163**（论文主表数字），另有逐类 F1 与混淆矩阵分析；附件 4 推理 20 条全部落盘，`leaderboard.csv` 已有 E0 行，详见第 8 节；
 7. **技术可信度**：标准化仅使用 train 有效帧（实测 mean=-0.0000、std=1.0000），从根本上排除了 valid/test 信息泄漏，为后续指标的可信性提供了保障；
 8. **赛题符合性（含指标口径）**：数据规格、样本规模、唯一数据来源、忽略规则均与赛题一致；**评价指标已严格对位赛题四项**——分类用 Accuracy（0.6836）与 F1（macro 0.6163，weighted 0.6699 作附注），回归用 MAE（0.6348）与 Pearson 相关系数（0.6639）；`MSE` 与 `Acc2` / `F1_2` 为非赛题附注指标；
-9. **风险提示（2026-09-26 Phase A–C3 后更新，按优先级）**：**问题 3 侧原两项风险均已闭环**——R2-6（模态贡献度语义）由 Phase C1 处置（$w$ 降为 routing weight、模态作用程度改由扰动式 $C_m$ 承担，见 §14）；关键证据定位由 Phase C2 给出数值自洽的 IG 归因（completeness 中位 $0.21\%\sim0.51\%$）、Phase C3v2 等预算删除检验给出定级（§15/§16），最终表述为**辅助定位线索**；valid 侧可视化与错误归因亦已于 Phase B 补齐（§13）。**剩余为可选/待执行**：Phase D（附件 4 CSV 与解释卡重做 + Text Local Evidence 方案）、Phase E/F/G、阶段 6 消融（E1–E5）、E4（reference 缺文献 [3]）、P2（决策阈值/Neutral 偏置、多头 `nhead=1` 对照、回归头值域约束）。**已闭环**：阶段 5、Phase A/B/C1/C2/C3、L1/L2、E1/E2/E3、D2 与 P1/P3/P4/P5/P6/P7/P8（E3 附件 3 经复查实际在位），P2 中的 `model.eval()` 项为使用注意事项。**两条教训**：① `data/`、`reference/` 等目录均在 `.gitignore` 中，核验数据就位必须直查文件系统；② **归一化/分段的基准必须与被度量的支撑集一致**（集中度曾误用 $\log500$ 致 $0.227$ 的虚高，正确值 $0.012\!\sim\!0.036$；C3 窗口曾误建在 padded 长度 500 上，已修正为基于 $L_{\mathrm{eff}}$ 的 v2，见 §16.1）。
+9. **风险提示（2026-09-26 Phase T/D 后更新，按优先级）**：**问题 3 侧原两项风险均已闭环**——R2-6（模态贡献度语义）由 Phase C1 处置（$w$ 降为 routing weight、模态作用程度改由扰动式 $C_m$ 承担，见 §14）；关键证据定位由 Phase C2 给出数值自洽的 IG 归因（completeness 中位 $0.21\%\sim0.51\%$）、Phase C3v2 等预算删除检验给出定级（§15/§16），最终表述为**辅助定位线索**；valid 侧可视化与错误归因亦已于 Phase B 补齐（§13）；**Text Local Evidence 缺口已由 Phase T0–T3 闭环**（§18/§19），附件 4 最终解释产物已落地（20×115，§19.9）；A/V 局部时序坐标由 Phase D-L 直接局部扰动给出（§19.10）。**当前剩余为可选/待执行**：Phase E（Text Mask Audit，只审计不改模型）、Phase F（Neutral bias 仅在 valid 搜索）、Phase G（消融）、阶段 6 消融（E1–E5）、E4（reference 缺文献 [3]）、P2 中的可选改进（多头 `nhead=1` 对照、回归头值域约束）。**已闭环**：阶段 5、Phase A/B/C1/C2/C3v2、Phase T0/T1/T2/T3、Phase D/D-L、L1/L2、E1/E2/E3、D2 与 P1/P3/P4/P5/P6/P7/P8（E3 附件 3 经复查实际在位），P2 中的 `model.eval()` 项为使用注意事项。**三条教训**：① `data/`、`reference/` 等目录均在 `.gitignore` 中，核验数据就位必须直查文件系统；② **归一化/分段的基准必须与被度量的支撑集一致**（集中度曾误用 $\log500$ 致 $0.227$ 的虚高，正确值 $0.012\!\sim\!0.036$；C3 窗口曾误建在 padded 长度 500 上，已修正为基于 $L_{\mathrm{eff}}$ 的 v2，见 §16.1）；③ **解释指标必须先区分"数值实现正确"与"证据强度"**——completeness 通过只说明积分总账算对（§15.3），不能替代删除式忠实性检验（§16），更不能替代跨算子一致性验证（§19.5）。
 
 ---
 
@@ -1025,13 +1027,17 @@ $$
 
 > ⚠️ **该映射是近似值，须在论文中声明**：它假设"有效帧在整段视频上均匀分布"。实测附件 4 的 $T/l_m$ **逐样本不同**（语音 50.3–114.1 ms、视觉 66.7–150.7 ms），说明特征并非恒帧率提取（或存在段级截断），故 $\hat t_k$ 只有"量级正确"的可靠性，而**帧索引是精确的**。CSV 同时输出 `duration_sec` / `frame_step_ms` / `ev*_frames`，便于按其他约定重算。
 
-**（d）文本侧证据的已知口径风险（已按路线 2 处置）。** `text` 是 $50\times768$ 的**预计算 BERT 类特征**，附件 2/4 均**不含 tokenizer 输出、更无 word↔subword 对齐信息**，因此"第 $j$ 个文本 token"**无法严格还原为原始英文片段**。三条可选路线：
+**（d）文本侧证据口径（已由 Phase T0/T1 更新为"可严格回溯"）。** `text` 是 $50\times768$ 的预计算 BERT 类特征，附件 2/4 **不含 tokenizer 输出**。
 
-1. **近似对齐**：用同一 BERT 词表对 `raw_text` 重新分词，取前 50 个 subword 作为位置近似（须在论文中声明为近似）；
-2. **以音频/视觉为主证据**（**已采用**）：赛题表述为"关键证据**需可对应至**原始文本片段、**语音时段或视觉关键帧**"——三选一即满足要求。音频/视觉具备帧→时间映射，故以之为主证据；
-3. 若走路线 1，需注意 768 维特征的分词器版本必须与特征生成方一致，否则对齐会失真（当前无法核验）。
+> **⚠️ 本节原结论已过期（2026-09-26 更正）**：早期阶段的判断是「无 word↔subword 对齐信息，故"第 $j$ 个文本 token"无法严格还原为原始英文片段，只能以音频/视觉为主证据」。**Phase T0 已实证该判断不成立**：`bert-base-uncased` 可完整复现 pkl 的文本特征（三 split 全量 re-tokenization **4870/4870 精确一致**；对 `(ids, attention_mask)` 重前向在**含 PAD 的全部 50 个位置**与 pkl `text` 逐位一致，`max|Δ|=5.3\times10^{-5}`、余弦 $1.0000$，见 §18.2–18.4）；Phase T1 进一步建立 **`raw phrase ↔ char span ↔ token span` 严格回溯**（`raw_phrase == raw_text[char_start:char_end]` 逐行成立，见 §19.3）。
 
-**实现**：当主要参考模态为文本（$m^\star=\text{text}$，实测占 78/727）时，证据模态回退到 a→t / v→t 中集中度更高者；文本侧仅输出 `raw_text` 全文与 `text_token_top3`（该 token 落在高重要帧上的注意力质量 Top-3 位置索引）。
+因此当前口径为：
+
+1. **文本局部证据已可直接给出**：以「删除完整 word / 2–3 word phrase → 用 bert-base-uncased 全局重编码 → 输入冻结 E0」定位候选片段（T1），并以**独立算子**（train-mean hidden replacement）做跨算子一致性验证（T2）。valid→test 复现一致（分类 median gain $0.0278\to0.0284$、median rank $0.727\to0.750$，bootstrap 95% CI 均不含 0），结论为"**稳定但幅度有限**的跨扰动算子一致性"（§19.6）。
+2. **主证据按 target-specific 主贡献模态分派**：Text-main → `raw phrase + char span + T2 跨算子状态`；Audio/Vision-main → D-L 直接局部时序扰动 + 时间区间 / 关键帧（§19.9/§19.10）。
+3. **注意力相关量一律降级为诊断**：cross-attention 图与文本 token Top-3 只作 diagnostic，不作关键证据。
+
+> **历史处置记录（保留）**：早期曾按赛题"三选一"口径以音/视为主证据，并在 $m^\star=\text{text}$ 时把证据模态回退到 a→t / v→t 中集中度更高者。该回退逻辑已于 Phase A 修正（A4：不再由注意力决定证据模态，改为显著度分布质量更高侧），并最终被上述 T1/T2 链取代。
 
 #### 11.9.4 决策阈值（赛题允许、当前未使用的自由度）
 
@@ -1065,7 +1071,7 @@ $$
 | 显著度集中度（`gradient_x_input`） | —— | 附件4 Top-5 质量 $0.030\sim0.135$（均匀基线 $0.035\!\sim\!0.043$） | 优于注意力但**仍偏弱**，须如实披露。**Phase C2 已改用 IG 并给出逐样本 lift 校正**（test 中位 $Top5Lift\approx1.40$，见 §15.4） |
 | **多头多样性** | 各头应有差异 | 头间标准差均值 $7.1\times10^{-4}$ | **未通过**（多头近同质，见 R2-5） |
 | 附件 4 时间映射覆盖 | 每条可定位 | $20/20$ 条解析出视频时长并给出时段 | 通过 |
-| `predictions_with_explanation.csv` 列齐备 | 赛题解释要素 | 阶段 5 版 **28 列**（含 `w_*`、`main_modality`、`ev*`、`attn_*`、`raw_text` 等）；Phase A 修复版 **33 列**（`attn_*`→`attn_diagnostic_*`，新增 `evidence_status`、分模态步长列、`text_evidence_verified`） | 通过 |
+| `predictions_with_explanation.csv` 列齐备 | 赛题解释要素 | **最终交付版 20 行 × 115 列**（`outputs/explain_phaseD/`，含 routing / 扰动式贡献 / joint 汇总 / 按任务分开的主证据定位含帧·秒·keyframe 与方向 / 文本候选证据与 T2 跨算子状态 / A/V 局部诊断与忠实性量 / 注意力诊断列）；历史版本仅作演进记录：阶段 5 版 28 列、Phase A 修复版 33 列 | 通过 |
 
 > 说明：以上数值由 `python experiments/baseline_cross_attn/explain.py --config .../default.yaml` 于 2026-09-25 实测产出，日志见 `outputs/default/logs/explain.log`。
 
@@ -1125,10 +1131,10 @@ $$
 | R1-1 | 模型须**同时输出**情感极性、情感强度 | 双头同源于 $\mathbf z_{\mathrm{fuse}}$：`pred`(B,) + `cls_logits`(B,3)；附件 4 实测 20 条两列齐备 | ✅ 满足 |
 | R1-2 | 输出**模态作用程度** | ✅ **已满足（阶段 5 落地）**：$\mathbf w\in\Delta^2$ 实测行和偏差 $\le2\times10^{-7}$；`explanations/modality_contribution.csv`（727 行）与 `predictions_with_explanation.csv`（20 行）均含 `w_text/w_audio/w_vision` | ✅ 满足 |
 | R1-3 | 输出**主要参考模态** | ✅ **已满足（含 Phase C1 定义升级）**：阶段 5 版 $m^\star=\arg\max_m w_m$ 已落盘（`main_modality` 列，附件 4 用中文标签；test 集计数 text 78 / audio 74 / vision 575）。**Phase C1 后该定义升级**：$w$ 仅作 routing weight，`outputs/attribution_v1/modality_contribution_*.csv` 另提供 `main_routing_modality` 与 attribution 口径的 `main_contributing_modality_reg` / `main_contributing_modality_cls`（test 计数 reg 525/34/168、cls 560/19/148），赛题「主要参考模态」按 §14 优先采用 **attribution 口径** | ✅ 满足 |
-| R1-4 | **关键证据定位**，且「可对应至原始文本片段、语音时段或视觉关键帧」 | ✅ **已满足（音频时段 + 视觉关键帧）**：证据时段 = 帧级归因 Top-5 帧合并，时间 $t_k=kT/l_m$ 由附件 4 配套 mp4 解析时长得到，实测 **20/20** 条可定位。**同时实测发现 cross-attention 图近均匀、不可用作定位依据**（见 11.9.3(b)、R2-13）；文本侧因附件无 tokenizer 对齐，按赛题"三选一"口径以音/视为主证据，文本给出 `raw_text` + token 索引。**Phase C2/C3 后措辞升级**：帧级归因由 `gradient_x_input` 升级为 IG（§15），并经 C3v2 等预算删除检验定级为**辅助定位线索**（§16），论文不得表述为强关键证据 | ✅ 满足（证据强度=auxiliary） |
-| R1-5 | 对**附件 4** 完成推理，提交「预测**与解释**结果 CSV」 | ✅ **已满足**：阶段 5 版 `outputs/default/predictions_with_explanation.csv` 20 行 × 28 列；**Phase A 修复版** `outputs/explain_fix_v1/predictions_with_explanation.csv` 20 行 × 33 列（新增 `evidence_status`、`audio_step_ms`、`vision_step_ms`、`text_token_top3_diagnostic`、`text_evidence_verified`，`attn_*` 更名 `attn_diagnostic_*`）；两版均含预测（`pred`/`cls_pred`）、模态权重、主要参考模态、证据模态、Top-2 证据时段（秒 + 帧索引 + 分数）、注意力备查量、`raw_text` | ✅ 满足 |
+| R1-4 | **关键证据定位**，且「可对应至原始文本片段、语音时段或视觉关键帧」 | ✅ **已满足（三选一→三者齐备，Phase T/D 后最终口径）**：**Text-main 样本** → raw phrase + char span + T2 跨算子一致性状态（§19.3/§19.6）；**Audio/Vision-main 样本** → Phase D-L 直接局部时序扰动给出的**时间区间 + 关键帧**（$t_s=sT/L_m$、$t_e=(s+r)T/L_m$、keyframe 取窗口中心；附件 4 实测 20/20 可定位，§19.10）。**证据强度分级明确**：文本证据经跨算子验证为 `candidate_*`（confidence 多为 weak，$K<19$ 时标 `insufficient_matched_pool`）；A/V 局部定位因 C3v2 删除检验未通过而统一为 **auxiliary 辅助线索**（§16.3、§19.11）；负 margin drop 的窗口另标 `suppressive`（反证/抑制性线索），不得读作"支持性关键证据" | ✅ 满足（文本=候选级、A/V=auxiliary 级） |
+| R1-5 | 对**附件 4** 完成推理，提交「预测**与解释**结果 CSV」 | ✅ **已满足**：**正式最终交付版 = `outputs/explain_phaseD/predictions_with_explanation.csv`（20 行 × 115 列）**，另附长表 `evidence_by_target.csv`（40 行，显式含 `evidence_target`∈{classification, regression}）。含预测（`pred`/`cls_pred`）、routing 权重、扰动式模态贡献、joint 汇总与 `main_reference_modality`、**按任务分开的主证据定位**（`primary_evidence_modality/type/location` + 帧/秒/keyframe + `primary_evidence_direction`）、文本候选证据与 T2 跨算子状态、A/V 局部诊断与忠实性量、注意力诊断列。历史 28 列（阶段 5）/ 33 列（Phase A）版本仅保留为**版本演进记录** | ✅ 满足 |
 | R1-6 | 论文 §4(1)：**建模原理、网络结构、目标函数、训练方案与关键参数** | 网络结构与关键参数在 §6/§7 齐备；**目标函数与建模原理此前仅有一行文字，缺数学推导** | ⚠️ 本轮补齐（第 11 节） |
-| R1-7 | 论文 §4(2)：**典型样本解释卡**（预测结果、三模态作用程度、主要参考模态、关键证据定位） | ✅ **已满足**：`figures/case_*.png` 共 5 张（正/负/中性各 1 例 + 附件 4 两例），每张含 a→t / v→t 注意力热力图、双模态局部片段重要性曲线、Top 证据时段阴影，标题栏给出预测值、极性、主要参考模态与三元 $\mathbf w$ | ✅ 满足 |
+| R1-7 | 论文 §4(2)：**典型样本解释卡**（预测结果、三模态作用程度、主要参考模态、关键证据定位） | ✅ **已满足（Phase D 升级）**：`outputs/explain_phaseD/cards/card_*.md` 共 **20 张**（附件 4 全量），分区为「名词速查 → 预测结果 → **关键证据定位（分类/回归分开，含坐标+效应+方向+验证状态）** → 报告层主要参考模态 → 支撑性诊断（routing/贡献/文本/IG/occlusion）→ 证据状态」；`figures/case_*.png` 5 张为图形式解释卡（attention 已标注 diagnostic）| ✅ 满足 |
 | R1-8 | 论文 §4(3)：**局部片段重要性分布可视化** + **三模态作用差异对比分析** | ✅ **已满足**：`figures/modality_contribution.png`（全局均值±std + 按情感类别分组对比）；局部片段重要性见各解释卡第 3 面板 | ✅ 满足 |
 | R1-9 | 论文 §4(4)：附件 4 **全量预测与解释结果汇总** | ✅ **已满足**：预测 20/20 + 解释 20/20（同一 CSV 内） | ✅ 满足 |
 | R1-10 | 论文 §4(5)：**验证集**上的基础性能评价、可视化分析、**错误归因结论** | ✅ **已满足（Phase B，§13）**：valid 四项主指标 + 逐类 P/R/F1 + 混淆矩阵（CSV/PNG）+ 728 条逐样本误差明细 + 四联误差分析图 + 误差定量统计（逐类回归 MAE、极值收缩比、$|e|$ 与序列长度/强度的 Pearson·Spearman）+ Top-20 回归错误 / Top-20 高置信分类错误 / Neutral→Positive / Neutral→Negative 四张错误表，共 12 项产物落盘 `outputs/valid_analysis/` | ✅ 满足 |
@@ -1137,7 +1143,7 @@ $$
 | R1-13 | 训练/验证/专项测试**保持同一特征版本与输入接口** | 全链路 unaligned（50/500/500），附件 4 取 `未对齐版本/`；aligned 缓存仅作 E4 对照 | ✅ 满足 |
 | R1-14 | 附件 ≤50 MB、无身份信息 | 模型 6.3 MB + CSV 为 KB 级；文件名与内容无单位/姓名/队号 | ✅ 满足 |
 
-**第一轮结论（2026-09-26 Phase B/C1 后复核）**：**14 项条款中 13 项已满足**（R1-1～5、R1-7～10、R1-12～14），R1-6 已由第 11 节补齐；**唯一剩余为"允许项未用"**——R1-11（决策阈值 / Neutral 偏置仅在 valid 上搜索，属 Phase F 可选项）。原判定为"整体短板"的可解释性交付侧（R1-2/3/4/5/7/8/9）与 valid 侧（R1-10）**已全部关闭**；R1-4 的措辞另受 §16 约束（证据强度=auxiliary）。
+**第一轮结论（2026-09-26 Phase T/D 后复核）**：**14 项条款中 13 项已满足**（R1-1～5、R1-7～10、R1-12～14），R1-6 已由第 11 节补齐；**唯一剩余为"允许项未用"**——R1-11（决策阈值 / Neutral 偏置仅在 valid 上搜索，属 Phase F 可选项）。原判定为"整体短板"的可解释性交付侧（R1-2/3/4/5/7/8/9）与 valid 侧（R1-10）**已全部关闭**；R1-4 的证据强度分级为：文本=**候选级**（跨算子验证）、A/V=**auxiliary 级**（删除检验未通过），措辞另受 §16.3 与 §19.11 约束。
 
 ### 12.2 第二轮：数学与实现正确性核验
 
@@ -1170,7 +1176,7 @@ $$
 | 模型参数文件 | ✅ `outputs/default/checkpoints/best.pt`（6.3 MB，含 config 快照） | 无 |
 | 配置文件 | ✅ `configs/default.yaml` | 无 |
 | 运行环境说明 | ✅ `environment.yml`、`requirements.txt`、§2 版本表 | 无 |
-| **附件 4「预测与解释结果 CSV」** | ✅ **已产出（两版口径）**：阶段 5 原始版 `outputs/default/predictions_with_explanation.csv`（20 行 × 28 列）；**Phase A 修复版** `outputs/explain_fix_v1/predictions_with_explanation.csv`（20 行 × 33 列，含 `evidence_status`、分模态步长列、`attn_diagnostic_*`、`text_evidence_verified`） | 无（`predictions.csv` 四列版保留为纯预测口径）；**最终交付哪一版由 Phase D 决定** |
+| **附件 4「预测与解释结果 CSV」** | ✅ **已产出，正式最终交付版 = `outputs/explain_phaseD/predictions_with_explanation.csv`（20 行 × 115 列）**，另附长表 `evidence_by_target.csv`（40 行，`evidence_target` 显式区分 classification / regression）、20 张解释卡、5 张解释卡图 | 无；历史 28 列（`outputs/default/`）与 33 列（`outputs/explain_fix_v1/`）版本仅作**版本演进记录**，`predictions.csv` 四列版保留为纯预测口径 |
 | 附件 3 结果（问题 2 范畴） | 不在本次范围 | **附件 3 已核实就位**：`problem2/data/test/{对齐版本,未对齐版本}/附件3_*.pkl` 各 30 条（原记录"未就位"已核销，见 9.3 节 E3） |
 
 **（2）论文正文 §4(1)–(5) 覆盖度**
@@ -1178,8 +1184,8 @@ $$
 | 条款 | 覆盖情况 |
 |---|---|
 | (1) 建模原理/网络结构/目标函数/训练方案/关键参数 | ✅ **已齐**：原理与目标函数见第 11 节；结构见 §6.2；训练方案见 §7.2 与 11.7；关键参数速查见 11.11 |
-| (2) 典型样本解释卡 | ✅ **已产出**：`figures/case_*.png` 5 张（3 例有标签 + 2 例附件 4） |
-| (3) 局部片段重要性分布可视化 + 三模态作用差异对比 | ✅ **已产出**：`figures/modality_contribution.png`（全局 + 按类分组）+ 各解释卡第 3 面板（双模态重要性曲线与证据时段） |
+| (2) 典型样本解释卡 | ✅ **已产出（Phase D 升级）**：`outputs/explain_phaseD/cards/card_*.md` **20 张**（附件 4 全量，含名词速查与 target-specific 主证据区块）+ `figures/case_*.png` 5 张图形式解释卡 |
+| (3) 局部片段重要性分布可视化 + 三模态作用差异对比 | ✅ **已产出**：`figures/modality_contribution.png`（全局 + 按类分组）+ 各解释卡第 3 面板（双模态重要性曲线与候选时段）+ 附件 4 的 A/V 局部时序定位（`local_occlusion_attach4.csv`，含时间区间与关键帧） |
 | (4) 附件 4 全量预测与解释汇总 | ✅ 预测 20/20 + 解释 20/20 |
 | (5) **验证集**上的基础性能评价、可视化与错误归因 | ✅ **已齐（Phase B，§13）**：valid 四项主指标、逐类 P/R/F1、混淆矩阵（CSV/PNG）、728 条误差明细与四联误差图、误差定量统计、Top-20 回归错误 / Top-20 高置信分类错误 / Neutral→Positive / Neutral→Negative 错误表，全部落盘 `outputs/valid_analysis/` |
 
@@ -1189,7 +1195,7 @@ $$
 |---|---|---|---|
 | R3-1 | 赛题原文**存在两份字节一致的副本**（冗余，非缺陷） | `problem3/reference/00_赛题原文_2026研赛E题.docx` 与根目录 `复杂场景下多模态情感识别的数学建模与算法设计.docx` 的 MD5 均为 `BDB4A52E0CB67227F8BE2E12DDF5870C`、大小均 1,004,454 B。**审查过程备注**：首轮曾因 `problem3/reference/` 被 `.gitignore` 排除、常规目录列举不可见而误判为"路径不存在"，复查哈希后更正——**原引用路径本来就是对的** | 已在 §1.4 更正说明；建议保留 `problem3/reference/` 一份，根目录副本择机删除 |
 | R3-2 | 方案 §2.3 预判的"Neutral 更依赖文本"与实测相反 | 实测 Neutral $\bar w_{\mathrm t}=0.1766$（三类中最低）、$\bar w_{\mathrm v}=0.5548$（最高） | 记录；在 R2-6 解决前不作为结论 |
-| R3-3 | ~~`predictions.csv` 无解释列~~ **已解决** | `predictions_with_explanation.csv` 已产出：阶段 5 版 20 × 28 列（`outputs/default/`）、Phase A 修复版 20 × 33 列（`outputs/explain_fix_v1/`） | 关闭（最终交付版本由 Phase D 决定） |
+| R3-3 | ~~`predictions.csv` 无解释列~~ **已解决** | `predictions_with_explanation.csv` 已产出：**最终交付版 20 × 115 列（`outputs/explain_phaseD/`）**；历史阶段 5 版 20 × 28 列（`outputs/default/`）、Phase A 修复版 20 × 33 列（`outputs/explain_fix_v1/`）仅作演进记录 | 关闭 |
 | R3-4 | 附件 4 视频已用于时间映射 | `probe_duration_sec()` 解析 20 个 mp4 的 `moov/mvhd`，$T\in[3.700,24.134]$ 秒 | 关闭（P1 完成） |
 | R3-5 | **审查过程自身的口径错误（新增）** | 原 R2-13 用 $\log 500$ 作集中度分母，得到虚高的 $0.227$ 并判"具备定位能力"；阶段 5 实测更正为逐样本 $\log l_m$，得 $0.012\!\sim\!0.036$ | 已在 11.9.3(b)、11.9.5、R2-13 更正；方法论文档化：**归一化指标的分母必须与被归一化的支撑集一致** |
 
@@ -1206,8 +1212,10 @@ $$
 | **P2** | 多头冗余：解释图改报头平均或补 `nhead=1` 对照 | R2-5 | ✅ 解释图已统一报头平均；`nhead=1` 对照未做 |
 | **P2** | 回归头 $3\tanh$ 约束对照；`Acc2` 边界口径注释 | R2-7/8 | ❌ 未做（完备性） |
 | **P2** | **关键证据定位的可信度提升**：遮挡/扰动（occlusion）或 Integrated Gradients 交叉验证显著度 | R2-13（显著度集中度仍偏弱）、11.9.3(a) | ✅ **已完成（Phase C2/C3，§15/§16）**：接入 IG 并以 completeness 交叉校验（PASS）；C3v2 等预算 Top-vs-Random deletion 判定 sensitivity 中位增益为负（CI<0）、supportive 弱正，**最终定级 auxiliary_only**；帧级证据的措辞红线见 §16.3 |
+| **P0** | **Text Local Evidence 缺口**：text 主导但缺可回溯的文本局部证据 | §16.4#3、§15.5 缺口 2 | ✅ **已完成（Phase T0–T3，§18/§19）**：T0 建立 `raw phrase ↔ char span ↔ token span` 严格回溯；T1 删除重编码定位候选；T2 以独立算子跨算子验证（防循环），valid→test 复现一致；T3 应用于附件 4 |
+| **P0** | **附件 4 最终解释产物**（含 A/V 关键证据的原始坐标） | R1-4/R1-5/R1-7 | ✅ **已完成（Phase D/D-L，§19.9/§19.10）**：`outputs/explain_phaseD/predictions_with_explanation.csv`（20×115）+ `evidence_by_target.csv`（40 行）+ 20 张解释卡；`local_occlusion_attach4.csv` 给出 A/V 时间区间与关键帧；`primary_evidence_direction` 区分 supportive/suppressive |
 
-**审查总判定（2026-09-26 Phase A–C3 后复核）**：赛题问题 3 的**可解释性交付链已打通并经可信度整改**——三、四两级的可解释输出（模态作用程度 / 主要参考模态 / 关键证据定位）均已量化并落盘，附件 4「预测与解释结果 CSV」（两版口径）、5 张解释卡、全局与分组贡献图齐备，14 项条款中 **13 项判为满足**（唯一剩余 R1-11 为可选未用项）。**原两处剩余风险均已闭环**：① R2-6（模态贡献语义）→ Phase C1 处置（§14）；② 关键证据定位强度 → Phase C2 给出数值自洽的 IG 归因、Phase C3v2 等预算删除检验给出定级（§15/§16），最终表述为**辅助定位线索**。**当前剩余仅为可选/待执行项**：Phase D（附件 4 最终交付版本 + 解释卡重做 + Text Local Evidence 方案）、Phase E/F/G、阶段 6 消融（E1–E5）、E4（文献 [3]）。
+**审查总判定（2026-09-26 Phase T/D 后复核）**：赛题问题 3 的**可解释性交付链已打通并经可信度整改，且文本/A-V 局部证据均已落到原始素材坐标**——三、四两级的可解释输出（模态作用程度 / 主要参考模态 / 关键证据定位）均已量化并落盘；附件 4「预测与解释结果 CSV」**最终交付版 20×115**、40 行长表、20 张解释卡、5 张解释卡图、全局与分组贡献图齐备；14 项条款中 **13 项判为满足**（唯一剩余 R1-11 为可选未用项）。**原三处缺口均已闭环**：① R2-6（模态贡献语义）→ Phase C1（§14）；② 关键证据定位强度 → Phase C2 数值自洽 IG + Phase C3v2 等预算删除检验（§15/§16），最终表述为**辅助定位线索**；③ Text Local Evidence → Phase T0–T3 完整闭环并落地附件 4（§18/§19）。**当前剩余仅为可选/待执行项**：Phase E（Text Mask Audit，只审计不改模型）、Phase F（Neutral bias 仅在 valid 搜索）、Phase G（消融）、阶段 6 消融（E1–E5）、E4（文献 [3]）、P2 中的多头 `nhead=1` 对照等可选完备性项。
 
 ### 12.5 阶段 5 交付物清单（`explain.py`，2026-09-25 实现并实测）
 
@@ -1773,6 +1781,315 @@ python experiments/baseline_cross_attn/audit_text_mapping.py
 
 ---
 
+## 19. Phase T1–T3 与 Phase D：文本局部证据链与附件 4 最终解释产物（2026-09-26）
+
+### 19.1 本节定位与产物
+
+§18（T0）打通了"原文 ↔ WordPiece ↔ token 位置 ↔ 768D 特征"的映射链；本节在此之上完成**文本局部证据的三步闭环**（T1 选择 → T2 独立算子验证 → T3 附件 4 应用），并落地 **Phase D 附件 4 最终解释产物**。
+
+| 阶段 | 脚本 | 产物目录 |
+|---|---|---|
+| T1 | [run_text_evidence.py](../problem3/experiments/baseline_cross_attn/run_text_evidence.py) | `outputs/text_evidence_v1/text_evidence_t1_{valid,test,attach4}.csv`（+ `_detail_`） |
+| T2 | [run_text_cross_validation.py](../problem3/experiments/baseline_cross_attn/run_text_cross_validation.py) | `outputs/text_evidence_v1/text_evidence_t2_{valid,test,attach4}.csv`（+ `_pool_` / `_summary` / `T2_impl_verify_`） |
+| D | [build_explain_report.py](../problem3/experiments/baseline_cross_attn/build_explain_report.py) | `outputs/explain_phaseD/` |
+
+全程 E0 冻结只读（`outputs/default/` SHA256 零改动），不重训练、不新增 text mask。
+
+### 19.2 T1 前置验收（两项只读，均 PASS）
+
+| 验收 | 口径 | 结果 |
+|---|---|---|
+| ① 全量 re-tokenization | `bert-base-uncased` 重编码 `raw_text` vs pkl token ids | train 3395/3395、valid 728/728、test 727/727、附4 20/20 = **4870/4870 exact** |
+| ② 全 50 位置重编码 | 含 PAD 的全部位置与 pkl `text` 比较 | **带 mask**：`max\|Δ\|=5.29e-5`、余弦 1.0；**不带 mask**：`max\|Δ\|=8.52`、PAD 位余弦 0.16 |
+
+由此实证原始特征生成协议为 $H=\mathrm{BERT}_{base\text{-}uncased}(\text{ids},\ \text{attention\_mask})_{\text{last hidden}}$，T1 重编码严格沿用该口径。
+
+### 19.3 T1 主方法：Word/Phrase Input Perturbation + BERT Re-encoding + Frozen E0
+
+- **干预在 token-id 层**：删除完整 word / 连续 2–3 word phrase（`##` 与 contraction 由 **raw-text 字符 offset** 判词，`start_j=end_{j-1}` 归同词，故 `don't` / `Ocean's` 不再被误拆）；
+- **BERT 全局重编码**得到完整 $50\times768$，再输入**完全不变**的 E0（不新增 text mask）；
+- 输出 regression $\Delta^{signed}=\hat y-\hat y_{\setminus B}$（signed/abs）与 classification 固定原 $c^*$ 的 margin drop（signed/abs）；
+- 记录 `char_start/char_end/raw_phrase`（与 `raw_text[cs:ce]` 逐行相等，100%）、`text_truncated`（严格定义为未截断 token 长度 > 50）、`truncation_boundary_partial`（词内截断的末端 unit 移出候选池）。
+
+### 19.4 T1 结果：候选文本证据（Candidate Text Evidence）
+
+| split | 样本 | unit 明细 | Top phrase margin drop 中位 | drop>0 | Top phrase \|Δreg\| 中位 / p90 |
+|---|---:|---:|---:|---:|---:|
+| valid | 728 | 39604 | 0.9802 | 98.9% | 0.4137 / 1.0419 |
+| test | 727 | 39288 | 1.0425 | 99.7% | 0.4336 / 1.2512 |
+
+**措辞边界**：Top 是按 $D^{del}$ 排序后的最大值，故"drop>0 比例≈99%"只说明*几乎每个样本都能找到一个删除后明显降低原预测 margin 的候选片段*，**不构成忠实性结论**，此阶段一律称**候选文本证据**。
+
+### 19.5 T2 设计：Cross-Operator Evidence Validation（避免选择/评价循环）
+
+原"Top-vs-Random deletion"存在循环：Top 由 $D^{del}$ 选出、又用 $D^{del}$ 评价。T2 改为**算子分离**：
+
+$$\text{选择算子: }D^{del}\ (\text{删除 raw phrase}\to\text{BERT 全局重编码})\ \longrightarrow\ \text{评价算子: }D^{mean}\ (\text{C1-style train-mean hidden replacement})$$
+
+- 匹配池为**枚举**而非随机采样：同 lexical-word 数 → exact token-budget 优先 → 否则最小 $|\Delta\text{token}|$ → 排除 Top；
+- $G_i^{cross}=D^{mean}_{B^*}-\overline{D^{mean}_{\mathcal R_i}}$；经验秩尾分数 $p_i^{rank}=\dfrac{1+\#\{D_B\ge D_{B^*}\}}{K_i+1}$；秩百分位 $R_i=1-\dfrac{\#\{D_B>D_{B^*}\}}{K_i}$；
+- $K\ge19$ 才可达到 5% 秩尾分辨率（$1/(K{+}1)\le0.05$）；bootstrap 1000 次、seed=42；**valid 先冻结协议，test 一次性评估**。
+
+### 19.6 T2 结果
+
+| split | 目标 | median $G^{cross}$ | 中位数 95% CI | $G>0$ | median $R$ |
+|---|---|---:|---|---:|---:|
+| valid | cls | **0.0278** | [0.0216, 0.0333] | 67.5% | 0.727 |
+| valid | reg | **0.0050** | [0.0029, 0.0076] | 59.5% | 0.667 |
+| test | cls | **0.0284** | [0.0233, 0.0395] | 66.4% | 0.750 |
+| test | reg | **0.0043** | [0.0015, 0.0068] | 57.3% | 0.667 |
+
+**论文结论（定稿口径）**：
+
+> T1 基于删除重编码定位的候选文本片段，在独立的均值替换扰动算子下仍表现出稳定的总体优势。分类任务在 test 上的 median cross-operator gain 为 0.0284，bootstrap 95% CI 为 [0.0233, 0.0395]，median rank percentile 为 0.750；回归任务对应 median gain 为 0.0043，95% CI 为 [0.0015, 0.0068]，median rank percentile 为 0.667。结果表明候选文本证据具有**稳定但幅度有限**的跨扰动算子一致性。
+
+valid→test 高度复现（median $G$：0.0278→0.0284；median $R$：0.727→0.750）说明该结果不是在 test 上偶然出现。
+
+### 19.7 状态字段语义（两概念解耦）
+
+| 字段 | 取值 | 含义 |
+|---|---|---|
+| `cross_operator_direction` | `maintained` / `reversed` / `not_applicable`(reg) | 独立算子下方向是否一致 |
+| `evidence_status` | `candidate_cross_operator_positive` / `candidate_direction_reversed` / `candidate_cross_operator_magnitude`(reg) / `not_evaluable` | 候选证据的方向/幅度类型 |
+| `evidence_confidence` | `rank_supported` / `weak` | 置信等级 |
+| `verification_resolution` | `rank_tail_supported` / `rank_tail_not_reached` / `insufficient_matched_pool` / `no_matched_pool` | 秩尾分辨率是否足够 |
+
+要点：① `p_rank` 是**经验秩尾分数**（empirical rank-tail score），**不是经典显著性 p 值**——Top 由相关算子选出，不满足置换检验的 exchangeability 假设；② `insufficient_matched_pool` 仅表示 $K<19$、无法达到 5% 秩尾分辨率，**不表示证据无效**（该样本仍有 $G^{cross}$ 与 $R_i$）；③ `cross_operator_direction` 与 $G$ 是**两个不同维度**——方向反转仍可能有 $G>0$（例如附4 样本 `100178$_$15` 上 $D_{top}<0$ 而 $G>0$）。
+
+### 19.8 T3：附件 4 文本证据（20 条）
+
+| 目标 | median $G^{cross}$ | 中位数 95% CI | $G>0$ | median $R$ | 方向（positive / reversed） | 秩尾分辨率 |
+|---|---|---:|---|---:|---|---|
+| cls | 0.0257 | [0.0067, 0.0838] | 75% | 0.683 | 13 / 7 | 18 条 insufficient、2 条 rank_tail_not_reached |
+| reg | 0.0037 | [-0.0084, 0.0201] | 50% | 0.603 | 全为 magnitude | 同上 |
+
+附件 4 仅 20 条、文本普遍较短，$K$ 大多 < 19，因此**绝大多数为 `insufficient_matched_pool`（分辨率不足）**；reg 的 CI 跨 0，不得声称正效应。附件 4 的文本证据因此一律以 `candidate_*` + `weak` 输出，并**如实标注方向为 `reversed` 的 7 条**（可复核，不回避）。
+
+### 19.9 Phase D：附件 4 最终解释 CSV 与解释卡
+
+产物目录 `outputs/explain_phaseD/`：
+
+| 文件 | 规模 | 说明 |
+|---|---|---|
+| `predictions_with_explanation.csv` | 20 行 × **115 列** | 样本级宽表：预测 + routing + 贡献 + joint 汇总 + **主证据定位** + 文本证据 + A/V 局部诊断 |
+| `evidence_by_target.csv` | 40 行 | 长表，含 `evidence_target`（`classification` / `regression`），两种解释不混用 |
+| `cards/card_{id}.md` | 20 张 | 解释卡：预测 → **关键证据定位（按任务分开）** → 报告层主要参考模态 → 支撑性诊断 → 证据状态，**首部附名词速查** |
+| `figures/case_*.png` | 5 张 | 解释卡图（attention 已标注 "Attention Diagnostic; NOT evidence"），逐图解读见 §20 |
+| `phaseD_report.json` | — | 字段覆盖自检（**无空列**）+ 七份来源 SHA256 + 红线 + joint 公式 valid 校验 |
+
+**字段设计（落实审阅意见 §1–§3、§5）**
+
+| 类别 | 字段 | 语义 |
+|---|---|---|
+| 主证据（每任务） | `primary_evidence_modality_{cls,reg}` | = `main_contributing_modality_{cls,reg}`（由扰动式贡献定义，**不是** routing） |
+| | `primary_evidence_type_*` | `text_phrase` / `primary_av_interval` / `not_evaluable` |
+| | `primary_evidence_location_*` | 人类可读坐标：文本→`"phrase" (char a-b)`；音/视→`2.072-2.22 s (frame 28-30, keyframe 2.146 s)` |
+| | `primary_frame_start/end_*`、`primary_time_start/end_sec_*`、`primary_keyframe_sec_*` | 结构化坐标（可机读） |
+| | `primary_effect{,_abs,_signed}_*` | 该主证据的局部扰动效应（$C$ 类量=幅度、signed=方向） |
+| | `primary_evidence_direction_*` | **效应方向（分类）**：`supportive` / `suppressive`（删除后原类 margin 上升，属**反证/抑制性**线索） / `near_zero`；回归为 `not_applicable`。阈值 $\varepsilon=10^{-3}$ 固定不调参 —— 防止负 margin drop 的最优窗口被误读为"支持性关键证据" |
+| 状态解耦 | `localization_role_*` | 方法角色：`primary_text_candidate` / `auxiliary_local_cue` |
+| | `faithfulness_eval_status_*` | 该样本能否做局部验证：`ok` / `short_sequence` / `not_applicable` |
+| A/V 局部诊断 | `av_local_evidence_modality_*`、`av_local_modality_is_primary_*` | 原 `evidence_modality` / `modality_is_primary` **改名**——它指的是"被展示的 A/V 诊断模态"，不再是"关键证据模态" |
+| 报告层汇总 | `joint_contrib_{text,audio,vision}`、`main_reference_modality` | $C_m^{joint}=\tfrac12(C_m^{reg}+C_m^{cls})$，**两任务等权、公式预定义**；仅用于结果文件的单一"主要参考模态"字段，不参与预测 |
+
+`joint` 的等权公式在 **validation** 上做一次**实现 sanity check** 并**冻结**（报告层 summary operator，**不是**训练或验证选优得到的参数；valid 上的模态占比不构成 $1/2:1/2$ 最优性的证明），随后原样应用于附件 4（不在附件 4 上调参）：valid 728 条的 `main_reference_modality` 分布为 text 544 / audio 24 / vision 160（74.7% 文本），与 §14 的文本主导结论一致。
+
+**附件 4 摘要（20 条）**：主要路由模态 vision 14 / text 5 / audio 1；主证据模态（分类）text 16 / vision 4、（回归）text 14 / vision 4 / audio 2；`main_reference_modality` text 14 / vision 5 / audio 1。与 §14「routing 视觉主导 vs 贡献文本主导」的分歧一致，故解释卡以**贡献**模块呈现"主要参考模态"，routing 仅作内部路由说明。
+
+**short_sequence 不再留空**（审阅意见 §3）：`faithfulness_eval_status` 分布为——分类 `{ok: 4, not_applicable: 16}`、回归 `{ok: 5, short_sequence: 1, not_applicable: 14}`。样本 ID 13/16 的 vision 有效长度 $L_v=1$，解释卡显式写明"`not_evaluable（vision valid_len=1，short_sequence）`"，并声明其 `top5_mass=1.0` 属退化值、**不解释为局部集中性**。
+
+### 19.10 Phase D-L：音频/视觉直接局部时序定位（补赛题"关键帧/时段"要求）
+
+**动因**：C3v2 已证明 L1-IG magnitude 排序在 A/V 上未通过删除检验，因此**不能**把"IG 最大帧"写成"视觉关键证据"。D-L 改用**与 C1/C3 同构的局部窗口参考替换**直接定义关键局部片段——排序依据即局部扰动效应本身，不依赖 IG。
+
+| 项 | 协议（沿用 C3v2 冻结口径，不引入新参数） |
+|---|---|
+| 窗口 | `occlusion_windows(L_m, 0.05)`：$r=\max(1,\lfloor0.05L_m\rfloor)$，固定 stride $=r$，严格位于 $[0,L_m)$ |
+| 扰动 | 窗口内特征置为该模态 reference（audio/vision z-score 后均值 = 0），其余帧与 mask 逐位不变 |
+| 定位 | 关键片段 $j^*=\arg\max_j O_j$；回归 $O_j=\|\hat y-\hat y_{-B_j}\|$（另存 signed），分类固定原 $c^*$ 的 signed margin drop |
+| 原素材映射 | $t_s=\dfrac{s}{L_m}T$，$t_e=\dfrac{s+r}{L_m}T$，keyframe $=\dfrac{s+r/2}{L_m}T$，$T$ 为视频时长 |
+| 状态 | `localization_role` 恒为 `auxiliary_local_cue`；`eval_status ∈ {ok, short_sequence(L<10), insufficient_window}` |
+| **方向语义** | `effect_direction`（仅分类有意义）：signed margin drop $>+\varepsilon$ → `supportive`（该窗口支持原预测类）；$<-\varepsilon$ → `suppressive`（**反证 / 抑制性局部线索**：删除后原类别 margin 反而上升）；$\|\cdot\|\le\varepsilon$ → `near_zero`。阈值 $\varepsilon=10^{-3}$ 为**固定报告阈值，不调参**；回归为幅度量，恒 `not_applicable` |
+
+产物：`local_occlusion_attach4.csv`（80 行 = 20 样本 × 2 模态 × 2 目标，**21 列**；**ok 76 / short_sequence 4**，时长为空者 0——20 条附件 4 样本均成功解析 mp4 时长）。方向分布：`{not_applicable: 38, supportive: 33, suppressive: 5, 空(short_sequence): 4}`。
+
+**示例（样本 02，分类与回归主证据均为 vision）**
+```
+分类 → vision 1.332-1.48 s（frame 18-20，keyframe 1.406 s），margin drop = -0.004512
+       方向 = suppressive：删除该窗口后原预测类（Positive）margin 反而上升 → 属反证/抑制性局部线索
+回归 → vision 2.072-2.22 s（frame 28-30，keyframe 2.146 s），|Δŷ| = 0.005356
+```
+即：赛题要求的"关键证据 → 原始语音时段 / 视觉关键帧"这一环，现已由局部扰动效应直接给出坐标为落点，且**证据等级仍为辅助线索**（不因给出坐标而升级）；同时通过 `effect_direction` 明确区分"支持性"与"抑制性"局部线索，避免负 margin drop 的最优窗口被误读为"支持当前类别的关键证据"。附件 4 分类主证据的方向分布为 `{supportive: 19, suppressive: 1}`（仅样本 02 为 suppressive），回归全部 `not_applicable`（附 4 中分类主证据模态为 vision 的 4 条样本：01/05/14 为 supportive、02 为 suppressive）。
+
+### 19.11 措辞红线（Phase T/D 不得越级）
+
+1. 不得称 $p_i^{rank}$ 为"显著性 p 值"；不得称 `rank_supported` 为"因果验证成功"；
+2. 音频/视觉局部证据不得表述为"关键证据"（§16 已定级为辅助定位线索）；
+3. 文本证据在 $K<19$ 时只能输出 `insufficient_matched_pool` + `weak`，**不得为凑候选池重复抽样或改动预算**；
+4. attention / 文本注意力 token Top-3 一律为 diagnostic，不得作为关键证据；
+5. 跨模态比较必须使用统一口径（模态级用 C1 的 $C_m$），**不得**用文本局部删除效应与音频/视觉窗口删除效应直接比较量级；
+6. A/V 局部定位降级理由须写全：**L1-sensitivity IG 未通过删除检验**；**positive-signed supportive IG 仅呈弱方向性信号**（median 为正、bootstrap CI 未跨 0，但效应量 ~$10^{-3}$、样本胜率约 55%）。**不得**简写为"gain ≤ 0"；
+7. **不得把 `suppressive` 方向的主证据写成"支持当前类别的关键证据"**——该窗口删除后原类别 margin 反而上升，属反证/抑制性局部线索；只有 `supportive` 才可表述为支持该预测。解释卡与论文均须以 `primary_evidence_direction_*` 为准。
+
+### 19.12 命令与复现
+
+```bash
+cd problem3
+conda activate multimodal
+python experiments/baseline_cross_attn/t1_precheck.py                      # T1 前置两项验收
+python experiments/baseline_cross_attn/run_text_evidence.py --splits valid,test,attach4      # T1 / T3
+python experiments/baseline_cross_attn/run_text_cross_validation.py --split test            # T2（valid/attach4 同理）
+python experiments/baseline_cross_attn/run_local_occlusion.py --split attach4               # D-L：A/V 局部时序定位
+python experiments/baseline_cross_attn/build_explain_report.py                                # Phase D
+python experiments/baseline_cross_attn/verify_baseline.py \
+    --config experiments/baseline_cross_attn/configs/default.yaml --compare-frozen           # 冻结回归验收
+```
+
+---
+
+## 20. 图表清单与逐图解读（全部图表）
+
+本节对 Problem 3 产出的**全部有结论意义的图表**给出逐图说明：生成位置、子图布局、坐标轴含义、读法、可得结论与局限。论文引用时可直接采用每图末尾的"论文引用建议"。
+
+### 20.1 图表总清单
+
+| # | 文件 | 生成位置 | 类型 | 是否进入论文 |
+|---|---|---|---|---|
+| 图 1 | `outputs/default/figures/loss_curve.png` | [train.py](../problem3/experiments/baseline_cross_attn/train.py) 训练尾部 | 训练曲线（2 子图） | ✅ 训练过程 |
+| 图 2 | `outputs/default/figures/modality_contribution.png`、`outputs/explain_fix_v1/figures/` 同名 | [explain.py](../problem3/experiments/baseline_cross_attn/explain.py) `plot_global` | 全局 routing weight（2 子图） | ✅ 但措辞须为 routing weight |
+| 图 3 | `outputs/explain_phaseD/figures/case_{02,15,198112-_-12,22689-_-1,AB1PbMaW03s-_-8}.png` | [explain.py](../problem3/experiments/baseline_cross_attn/explain.py) `plot_case`（Phase A 修复 + Phase D-L 措辞修正版 `explain_fix_v2`） | 样本解释卡图（3 行） | ✅ 样本级；attention 须标注 diagnostic |
+| 图 4 | `outputs/valid_analysis/valid_confusion_matrix.png` | [analyze_valid.py](../problem3/experiments/baseline_cross_attn/analyze_valid.py) | 混淆矩阵 | ✅ 分类诊断 |
+| 图 5 | `outputs/valid_analysis/valid_error_analysis.png` | [analyze_valid.py](../problem3/experiments/baseline_cross_attn/analyze_valid.py) | 回归误差四联图 | ✅ 误差归因 |
+
+**非结论性产物（不得引用）**：`outputs/smoke_test/figures/loss_curve.png`（1 轮冒烟测试，仅验证流水线可跑通）、`outputs/default_ovr/figures/loss_curve.png`（另一配置的独立运行，不属 E0 主线）。二者均不参与任何结论。
+
+---
+
+### 20.2 图 1：训练曲线 `loss_curve.png`
+
+**布局**：$1\times2$，横轴均为训练轮次 epoch。
+
+| 子图 | 曲线 | 坐标轴 | 含义 |
+|---|---|---|---|
+| 左 | `train` / `valid` | 纵轴 = loss（MSE + 0.3·CE 多任务损失） | 训练集与验证集损失随 epoch 变化 |
+| 右 | `valid MAE` / `valid Corr` | 纵轴 = 验证集指标（MAE 越小越好、Corr 越大越好） | 用于**早停与选模**（按 valid MAE 最优保存 `best.pt`） |
+
+**读法**：左图两条曲线若同步下降且不发散 → 无显著过拟合；右图两条曲线应在最优 epoch 附近达到各自极值（MAE 谷、Corr 峰）。E0 实际在 **epoch 5** 取得最优 valid MAE = 0.5913，故 `best.pt` 为第 5 轮权重（`outputs/default/checkpoints/best.pt`）。
+
+**结论**：训练过程稳定、收敛正常；选模依据为验证集 MAE，**测试集未参与任何训练或选模决策**。
+
+**局限**：单种子单次运行，未做多种子重复；曲线不能用于推断泛化间隙的统计显著性。
+
+> **论文引用建议**：用于"训练设置与收敛性"小节，配一句"验证集 MAE 于第 5 轮达到最优并据此保存模型"。
+
+---
+
+### 20.3 图 2：全局 routing weight `modality_contribution.png`
+
+**重要前提**：该图纵轴已被 Phase A 更正为 **gate routing weight $w$**（门控路由权重），**不是**模态贡献度。图名沿用历史文件名，图中标题为 "Global gate routing weight"。
+
+**布局**：$1\times2$，横轴均为三个模态（text / audio / vision）。
+
+| 子图 | 内容 | 坐标轴 | 含义 |
+|---|---|---|---|
+| 左 | 柱 = 全体样本的 $w$ 均值，误差棒 = 标准差 | 纵轴 $w\in[0,1]$ | 门控分支的全局平均分配 |
+| 右 | 按情感类别（Negative / Neutral / Positive）分组的 $w$ 均值±std，三组并排 | 纵轴 $w\in[0,1]$ | 路由是否随情感类别变化 |
+
+**读法**：左图给出"网络内部把多少权重分给哪个分支"；右图检查该分配是否与标签类别相关（若三组高度重合 → 路由与情感类别基本无关）。
+
+**结论（含关键的尺度提醒）**：E0 的 $w$ 均值约为 $(0.192, 0.270, 0.538)$，即**视觉分支获得最大路由权重**。但 §14 的扰动式归因给出 $\bar C^{reg}=(0.564,0.149,0.287)$，**文本主导**，且两者 Top-1 一致率仅 0.34/0.30（$\kappa\approx0.07\sim0.09$）。因此本图**只能**说明"门控分支的权重分配"，**不能**据此声称"视觉是主要参考模态"。
+
+**局限**：三个门控分支并非同构量（audio/vision 分支是 text-conditioned 跨模态分支 $z_{a|t},z_{v|t}$ 而非纯模态），且特征尺度不同，故 $w$ 与输入模态逐出敏感度不可直接比较。
+
+> **论文引用建议**：用于说明"内部路由权重分布"，并紧接着给出与扰动式贡献的分歧结论（§14.5 措辞红线）。
+
+---
+
+### 20.4 图 3：样本解释卡图 `case_*.png`（共 5 张）
+
+**布局**：$3\times1$ 竖排，顶部总标题为 `id=… pred=… cls=… main modality=… w=(t…,a…,v…)`。
+
+| 行 | 内容 | 横轴 | 纵轴 | 颜色 | 读法 |
+|---|---|---|---|---|---|
+| 第 1 行 | text→audio 跨模态注意力热力图 | 时间（s）；无视频时长时退化为帧索引 | 文本 token 序号 | viridis，亮 = 注意力权重大 | 文本 token 把注意力放到音频的哪些时刻 |
+| 第 2 行 | text→vision 跨模态注意力热力图 | 同上 | 文本 token 序号 | 同上 | 同上，对应视觉 |
+| 第 3 行 | 局部片段重要度曲线 | 时间（s）或帧索引 | 归一化重要度（每条曲线在有效帧上求和为 1） | 橙 = audio（grad×input）、绿 = vision（grad×input）；**红色阴影 = 候选片段** | 逐时刻的梯度×输入显著度分布 |
+
+**Phase A 的三处修正（本图相对初版的关键改进）**：
+
+1. 热力图先按**该模态有效长度**裁剪再映射到 $[0,T]$（初版把 500 的存储上限铺满总时长，导致有效内容被压缩到时间轴前段、约 33% 尺度偏差）；
+2. 热力图标题显式标注 **`[Cross-Modal Attention Diagnostic; NOT evidence]`**——注意力图**不作为关键证据**；
+3. 第 3 行曲线的有效长度与步长按模态分开计算，标题标注证据模态与 `status`。
+
+**结论**：本图用于**定性展示**单样本的三个层次——跨模态对齐（注意力的样子）、逐时刻敏感度分布（曲线的形状）、以及由显著度选出的候选片段（红影）。**不得**据此声称"模型依据红影区间的帧做决策"。
+
+**标注措辞已修正（Phase D-L 第 6 项）**：第 3 行图例原为 `evidence segment`、原图总标题写作 `main modality`，与 §16 删除检验结论（显著度定位仅达辅助级）及"routing ≠ contribution"红线冲突。现已在代码层更正为：
+
+- 图例 `candidate segment (auxiliary localization)`；
+- 子图标题 `Saliency-based candidate segment (auxiliary localization; …; candidate modality = …)`；
+- 总标题 `main routing modality=… [routing weight ≠ modality contribution]`。
+
+修正版产物目录为 `outputs/explain_fix_v2/`，并与 `explain_fix_v1` 的 `predictions_with_explanation.csv` 逐行比对**完全一致**（20 行 × 33 列，`v1 == v2` 为 True），即本次仅改动**展示层文字**，不涉及任何数值或模型行为。附件 4 的**正式**主证据坐标以 §19.9/§19.10 的 CSV 与解释卡字段（`primary_evidence_location_*`）为准，而非本图的红影。
+
+**局限**：显著度由 grad×input 得到、未做多模型/多种子稳定性检验；token 轴为 BERT 位置索引，需经 §18 的映射链才能回到原文词；红影区间为**辅助候选**，其正式坐标见 §19.10 的 D-L 输出。
+
+> **论文引用建议**：作为"样本级可解释性展示"，并明文标注 attention 为诊断量、红影为候选片段。
+
+---
+
+### 20.5 图 4：验证集混淆矩阵 `valid_confusion_matrix.png`
+
+**布局**：单图方形矩阵，横轴 = prediction，纵轴 = ground truth，格子内标注样本数；类别顺序固定为 Negative / Neutral / Positive（$n=728$）。
+
+**读法**：对角线为正确分类数，非对角线为误分类方向；行列归一后可直接读出各类的召回与误分去向。
+
+**结论**：Neutral 类召回最低（$R=0.310$），且误分呈**非对称泄漏**——Neutral→Positive 87 条、Neutral→Negative 40 条（见 §13.2）。同时 Neutral 的**回归 MAE 反而是三类中最低**（0.4015），说明短板在分类头的决策边界而非回归头。
+
+**局限**：仅验证集（728 条，Neutral 占 25%），类分布与测试集略有差异；矩阵为单次评估结果，未含置信区间。
+
+> **论文引用建议**：用于"分类头在 Neutral 上决策边界不足"的论断，与 §13 的逐类 P/R/F1 表并列。
+
+---
+
+### 20.6 图 5：验证集回归误差四联图 `valid_error_analysis.png`
+
+**布局**：$2\times2$，总标题 "Validation regression error analysis (n=728)"。
+
+| 位置 | 横轴 | 纵轴 | 内容 | 解读要点 |
+|---|---|---|---|---|
+| 左上 | 标签值 $y\in[-3,3]$ | 绝对误差 $\|e\|$ | 散点 | 用来看误差是否随情感强度变化 |
+| 右上 | audio 有效帧数 | $\|e\|$ | 散点 | 检验"序列长度是否是误差来源" |
+| 左下 | vision 有效帧数 | $\|e\|$ | 散点 | 同上 |
+| 右下 | 真实类别 | $\|e\|$ | 箱线图 | 三类误差分布对比 |
+
+**结论（各面板对应结论）**：
+
+- **左上**：$\mathrm{Corr}(|y|,|e|)=0.4568$、Spearman $=0.3702$ —— **情感强度绝对值越大，回归误差越大**；并伴随"极值向中心收缩"（真实 Negative 均值 $-1.074$、预测均值仅 $-0.461$；Positive 为 $+1.001 \to +0.578$），是 MSE 条件均值性质下的典型收缩现象；
+- **右上**：$\mathrm{Corr}(\text{audio\_len},|e|)=0.0658$、Spearman $=0.0395$ —— **几乎无关**；
+- **左下**：$\mathrm{Corr}(\text{vision\_len},|e|)=-0.0033$、Spearman $=-0.0096$ —— **几乎无关**；
+- **右下**：Neutral 的误差分布最低（对应 §13.2 的 MAE 0.4015）。
+
+**因此**：论文**不得**把"序列长度/有效帧数"列为误差来源；真正可讨论的误差来源是"强情绪样本的强度预测收缩"。
+
+**局限**：散点为单次评估；相关系数为线性/秩相关，未控制混杂；箱线图的离群点未做统计检验。
+
+> **论文引用建议**：用于"误差归因"小节，明确排除"序列长度"假说，并给出极值收缩的定量证据。
+
+---
+
+### 20.7 图表与正文结论的对应表
+
+| 结论 | 支撑图 | 支撑数据 |
+|---|---|---|
+| 训练收敛、按 valid MAE 选模 | 图 1 | `history.csv`、`best.pt`（epoch 5） |
+| routing 视觉主导 ≠ 贡献视觉主导 | 图 2 | §14 的 $w$ vs $C_m$ 对比、agreement/$\kappa$ |
+| 单样本三层解释（对齐/敏感度/候选片段） | 图 3 | `predictions_with_explanation.csv` |
+| 分类短板在 Neutral 决策边界 | 图 4 | §13.2 逐类 P/R/F1、Neutral→± 计数 |
+| 误差随情感强度上升、与序列长度无关 | 图 5 | §13.3 相关性与收缩比 |
+| A/V 局部定位坐标为辅助级 | 图 3 第 3 行 + §19.10 | `local_occlusion_attach4.csv`、§16 删除检验 |
+
+---
+
 ## 附录 A：关键命令
 
 ```bash
@@ -1877,3 +2194,4 @@ python experiments/baseline_cross_attn/run_attribution.py \
 | v1.12 | 2026-09-25 | **实现阶段 5（`explain.py`）并产出附件 4 预测与解释 CSV**。① 代码：新增 [explain.py](../problem3/experiments/baseline_cross_attn/explain.py)（≈430 行，CLI 同构 `--config/--checkpoint/--split`），实现模态贡献、主要参考模态、关键证据定位、可信度自检与全部产物落盘；`probe_duration_sec()` 以纯 Python 解析 mp4 的 `moov/mvhd` 获取时长（无新依赖）。② 产物：`predictions_with_explanation.csv`（20×28 列，附件 4）、`explanations/modality_contribution.csv`（727 行）、`figures/modality_contribution.png`、`figures/case_*.png`（5 张）、`logs/explain.log`。③ **关键实测发现（更正此前判据）**：cross-attention 在有效帧上**近乎均匀**——**原 R2-13 用 $\log500$ 作集中度分母得到 $0.227$ 属口径失真**，正确分母应为逐样本有效帧数 $\log l_m$，更正后 $\text{Conc}=0.0360$（test）/ $0.017$（附件4 a→t）/ $0.012$（v→t），Top-5 帧质量仅为均匀基线的约 1.6 倍，且 token 聚合 mean→max 无改善（$0.0048$）；**故 attention 不作定位依据**，改以输入×梯度显著度为主证据（其集中度亦仅弱到中等，已如实披露）。④ 文档：新增 §12.5 阶段 5 交付物清单；11.9.3 重写（主证据=显著度、备查=注意力、分母口径更正）；11.9.5 实测表更新（新增注意力集中度"未通过"、显著度集中度、时间映射覆盖 20/20、CSV 列齐备）；R1-2/3/4/5/7/8/9 判为满足、R2-13 改判未通过并说明绕过方案、12.3/12.4、9.5 阶段 5 行、1.2/1.3、第 10 节第 9 条、文档信息表、附录 A（explain 命令）、11.11（explain 三行）全部同步；`problem3/方案设计.md` 同步至 v1.3 | 阶段 5 + 问题3 专项 |
 | v1.13 | 2026-09-26 | **可解释性文献依据成章 + §13–§16 版本登记补录（仅文档改动，`problem3/` 代码与产物零改动）**。① **补录版本登记**：Phase B（第 13 节，valid 专项分析与误差归因）、C1（第 14 节，扰动式模态归因与 gate 一致性诊断）、C2（第 15 节，IG + completeness，含求积规则误差诊断与中点法选择）、C3（第 16 节，Top-vs-Random deletion，IG 定位降级为辅助线索）四章均于 2026-09-25 执行并成文，此前未写入本表，本次统一补录。② **新增第 17 节「可解释性文献依据与论文写作素材」**：建立三层引用结构（多模态情感解释背景 → 模态级贡献解释 → 局部证据与忠实性验证）；给出 10 篇文献的引用锚点表（§17.1）、本文 6 条实测结论 ↔ 文献支撑对照表（§17.2）、4 段可直接写入论文的段落建议（§17.3）、6 条引用纪律（§17.4）、本地文献核对记录（§17.5）与参考文献清单（§17.6）。③ **本地文献原文核对**：用 `pypdf 6.19.0`（conda `multimodal`）对本地就位的 4 篇抽取正文逐条核对——Zhang 2024（*ESWA* 237:121692，"global and local interpretation methods" 列为 Open issue）、Zadeh 2018（ACL pp. 2236–2246，DFG "easily interpretable through ... efficacies"）、Fang 2025（EMOE，router network "assesses the importance of each modality" 且需 router entropy loss "address modality dominance"）、Wan 2026（ACL pp. 43472–43489，缺 source attribution 则 "difficult to verify"）；另 6 篇（DIME / IG / Jain & Wallace / Adebayo / RISE / Yeh）本地 PDF 未就位，已标注"须补入后复核"并限定为无页码通用引用。④ **第 11.9、11.9.1、11.9.3(b)、14.1、15.1、16.1、16.3 插入「文献依据」锚点**，把 DFG 的动机、DIME 的 unimodal/multimodal 区分、EMOE 的路由主导证据、IG 三公理与 completeness 的解释边界、attention 降级的方法论出处、deletion 评价协议（RISE / Yeh / Adebayo）与"保留候选区间"的可追溯性依据（Wan 2026 + 赛题）逐条落到具体段落。⑤ 同步文档信息表「覆盖阶段 / 编写日期」、§1.2 范围说明、附录 C 交叉引用 | 问题3 专项（第 11.9/13/14/15/16/17 节）|
 | v1.14 | 2026-09-26 | **状态同步 + 第 16 节 C3v2 改版登记（仅文档改动）**。① **登记第 16 节改版**：C3 由 v1 协议（窗口误建在 padded 长度 500 上，单窗实占有效序列 18.5%~30.1%、Random 可抽到 padding 窗口）修正为 **v2 等预算协议**（窗口 ⊆ $[0,L_{\mathrm{eff}})$、Top/Random 同数量同长度、bootstrap 95% CI、排除 `short_sequence`），v1 产物重命名归档 `*_padded_length_invalid.*` 并标 `deprecated`；该改版于当日 02:14 落盘，本次补登记。② **按 Phase A–C3 实测结论同步全文状态**（核验方式：`outputs/` 产物清单 + CSV 表头实测 + 各 summary JSON + 文件 mtime + `git log` 时间线，三轮交叉核对）——§1.3#9、§9.3 引言（E2–E4 待处置 → 仅 E4）、§9.5（阶段 5 列改双口径 + 新增「阶段 5+ 可解释性整改」行）、§10#9、§11.1（$\mathcal E$ 术语更正）、§11.9.2（主要参考模态改 attribution 口径）、§11.9.3(a)（主证据升级 IG）、§11.9.4（"阶段 5 可选增强项"→Phase F 未执行）、§11.9.5（28/33 列双口径 + IG lift 指针）、§12.1（R1-3/4/5 证据补充；R1-10 改已满足；结论 11/14→**13/14**）、§12.2（R2-6 改判"已处置"、R2-13 补后续处置、第二轮结论）、§12.3（附件 4 双口径；覆盖度 (5) 改"已齐"；R3-3）、§12.4（P0 R2-6 与 P1 valid 行改已闭环、P2 occlusion/IG 行改已完成、总判定重写）、§12.5（`explain.py` ≈430→**634 行**、产物表双口径）、§15.4/§15.5（"C3 待补缺口"改已完成并写入 v2 结论）、§17.2/§17.3(4)（删除检验数字改为 C3v2 口径）、附录 A（补 `analyze_valid.py` / `verify_baseline.py` / `run_attribution.py` 命令）。③ 核验中确认**仍然正确、未作改动**者：§13 全部数字（valid 指标/逐类/混淆矩阵/相关系数）、§14 全部数字（agreement/$\kappa$/Spearman/均值贡献/主模态计数）、§15 全部数字（completeness/警告数/Top5Lift）、E0 四项主指标、Phase A 逐位一致（$\max\|\Delta\|=0$） | 问题3 专项（第 1/9/10/11/12/15/16/17 节 + 附录 A/D）|
+| v1.15 | 2026-09-26 | **Phase T1–T3 与 Phase D/D-L 成章 + 全文状态同步（承接 v1.14）**。① **新增第 19 节「文本局部证据链 T1–T3 与附件 4 最终解释产物」**：T1 前置两项只读验收（全量 re-tokenization 4870/4870 精确、全 50 位置重编码`max\|Δ\|`=5.29e-5）、T1 word/phrase 删除重编码方法、T2 防循环的跨算子验证设计（选择=deletion、评价=mean-replacement，枚举匹配池、经验秩尾分数、$K\ge19$ 分辨率）、valid→test 复现结果、状态字段四元语义（direction / status / confidence / resolution）、T3 附件 4 应用、Phase D 附件 4 最终产物（20×115 宽表 + 40 行长表 + 20 张解释卡）、**Phase D-L 音频/视觉直接局部时序定位**（窗口参考替换 argmax → 秒 / keyframe，80 行，ok 76 / short 4）。② **新增第 20 节「图表清单与逐图解读」**：全部 5 张有结论意义的图（训练曲线 / 全局 routing weight / 样本解释卡图 / valid 混淆矩阵 / valid 误差四联图）逐图给出布局、坐标轴、读法、结论、局限与论文引用建议，并明确排除 2 项非结论性产物（smoke_test、default_ovr）。③ **修正被新实验推翻的旧事实**：§11.9.3(d) 由"文本 token 无法严格还原原始片段、故以音/视为主证据"更正为"T0/T1 已建立 `raw phrase ↔ char span ↔ token span` 严格回溯"，并保留历史处置记录；§9.2 D2 的"帧→绝对时间换算待解决"标记为已由 Phase D-L 解决。④ **全文状态同步**：文档信息（覆盖阶段补 §19/§20、阶段状态改为 Phase D 完成）、§1.3（新增第 10 条文本证据链闭环）、§9.5（阶段 5 列补 `explain_fix_v2`、新增「阶段 5++ 文本证据链与附件 4 最终产物」行）、§10#9（风险清单重排 + 新增第 3 条方法论教训"数值实现正确 ≠ 证据强度"）、§11.9.5（列齐备行改 115 列）、§12.1（R1-4 改三选一→三者齐备并给出证据分级；R1-5 改最终交付 20×115；R1-7 改 20 张解释卡；第一轮结论改 Phase T/D 口径）、§12.3（附件 4 行、覆盖度 (2)(3)、R3-3 全部改最终版）、§12.4（新增 2 条 P0 已完成行、总判定重写并删除"Phase D 待办"）。⑤ **Phase D-L 第 2 项接口修正**：新增 `primary_evidence_direction_{cls,reg}`（supportive / suppressive / near_zero，阈值 $\varepsilon=10^{-3}$ 固定不调参），避免负 margin drop 的最优窗口被误读为"支持性关键证据"；附件 4 实测 cls 方向 `{supportive:19, suppressive:1}`（样本 02 即 suppressive：删除该 Vision 窗口后原预测类 margin 反而上升）、reg 全为 `not_applicable`。⑥ **Phase D 展示层措辞修正**：`explain.py` 图例 `evidence segment`→`candidate segment (auxiliary localization)`、总标题补 `main routing modality` 与 `[routing weight ≠ modality contribution]`，重导出至 `explain_fix_v2/` 并与 v1 的 CSV 逐行比对一致（仅展示层差异）。⑦ **joint 公式措辞更正**：由"在 valid 上校验 joint 公式"改为"在 valid 上做**实现 sanity check** 并**冻结预定义等权聚合公式**"（报告层 summary operator，valid 上的模态占比不构成 1/2:1/2 最优性证明） | 问题3 专项（第 1/9/10/11.9/12/19/20 节 + 附录 D）|

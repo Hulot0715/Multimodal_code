@@ -1,0 +1,83 @@
+{
+  "split": "test",
+  "protocol": "cross-operator: select=T1 deletion+reencode, evaluate=C1 train-mean replacement; matched pool enumerated (same word count, exact token budget else min |Δtoken|, Top excluded); frozen 2026-09-25",
+  "min_pool_verifiable": 19,
+  "bootstrap": {
+    "n": 1000,
+    "seed": 42
+  },
+  "impl_verify": {
+    "split": "test",
+    "n_checked": 1442,
+    "max_abs_diff_G_cross": 1.0909090852884162e-09,
+    "max_abs_diff_rank_R": 4.827586206623824e-07,
+    "max_abs_diff_p_rank": 4.864865177367506e-10,
+    "verdict": "PASS"
+  },
+  "note_p_rank": "p_rank 为经验秩尾分数（empirical rank-tail score），非经典显著性 p 值：Top 由相关算子 D^del 选出，不满足置换检验的 exchangeability 假设",
+  "note_insufficient": "insufficient_matched_pool 仅表示候选池 K<19、无法达到 5% 秩尾分辨率，不表示证据无效（该样本仍有 G_cross 与 rank_R）",
+  "cls": {
+    "n_with_pool": 721,
+    "G_cross": {
+      "median": 0.028435326,
+      "p25": -0.020592928,
+      "p75": 0.101042733,
+      "p90": 0.213855192,
+      "gt0_rate": 0.6643550624133149,
+      "median_ci95": [
+        0.023337686,
+        0.03948158
+      ]
+    },
+    "median_rank_R": 0.75,
+    "G_cross_rank_supported_only": {
+      "median": 0.15058992100000002,
+      "gt0_rate": 1.0,
+      "n": 12
+    },
+    "evidence_status_counts": {
+      "candidate_cross_operator_positive": 505,
+      "candidate_direction_reversed": 216,
+      "candidate_cross_operator_magnitude": 0,
+      "not_evaluable": 6
+    },
+    "verification_resolution_counts": {
+      "rank_tail_supported": 12,
+      "rank_tail_not_reached": 78,
+      "insufficient_matched_pool": 631,
+      "no_matched_pool": 6
+    }
+  },
+  "reg": {
+    "n_with_pool": 721,
+    "G_cross": {
+      "median": 0.004321839,
+      "p25": -0.011422484,
+      "p75": 0.029118392,
+      "p90": 0.07435447,
+      "gt0_rate": 0.5728155339805825,
+      "median_ci95": [
+        0.001544531,
+        0.006778344249999999
+      ]
+    },
+    "median_rank_R": 0.666667,
+    "G_cross_rank_supported_only": {
+      "median": 0.060263973,
+      "gt0_rate": 1.0,
+      "n": 17
+    },
+    "evidence_status_counts": {
+      "candidate_cross_operator_positive": 0,
+      "candidate_direction_reversed": 0,
+      "candidate_cross_operator_magnitude": 721,
+      "not_evaluable": 6
+    },
+    "verification_resolution_counts": {
+      "rank_tail_supported": 17,
+      "rank_tail_not_reached": 71,
+      "insufficient_matched_pool": 633,
+      "no_matched_pool": 6
+    }
+  }
+}

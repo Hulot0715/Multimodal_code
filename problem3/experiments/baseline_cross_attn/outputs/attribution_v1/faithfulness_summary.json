@@ -1,0 +1,398 @@
+{
+  "attach4_padded_length_invalid": {
+    "regression:audio": {
+      "n_ok": 20,
+      "n_insufficient": 0,
+      "primary": "faithfulness_gain_abs",
+      "median_primary_gain": -0.004175,
+      "pct_primary_gain_gt_0": 0.2,
+      "median_gain_signed": -0.007907,
+      "pct_gain_signed_gt_0": 0.1,
+      "median_gain_abs": -0.004175,
+      "pct_gain_abs_gt_0": 0.2,
+      "median_sel_ratio": 0.1,
+      "label": "auxiliary_only"
+    },
+    "regression:vision": {
+      "n_ok": 20,
+      "n_insufficient": 0,
+      "primary": "faithfulness_gain_abs",
+      "median_primary_gain": -0.001361,
+      "pct_primary_gain_gt_0": 0.35,
+      "median_gain_signed": 0.001425,
+      "pct_gain_signed_gt_0": 0.65,
+      "median_gain_abs": -0.001361,
+      "pct_gain_abs_gt_0": 0.35,
+      "median_sel_ratio": 0.1,
+      "label": "auxiliary_only"
+    },
+    "cls:audio": {
+      "n_ok": 20,
+      "n_insufficient": 0,
+      "primary": "faithfulness_gain_signed",
+      "median_primary_gain": -0.008447,
+      "pct_primary_gain_gt_0": 0.25,
+      "median_gain_signed": -0.008447,
+      "pct_gain_signed_gt_0": 0.25,
+      "median_gain_abs": -0.00718,
+      "pct_gain_abs_gt_0": 0.3,
+      "median_sel_ratio": 0.1,
+      "label": "auxiliary_only"
+    },
+    "cls:vision": {
+      "n_ok": 20,
+      "n_insufficient": 0,
+      "primary": "faithfulness_gain_signed",
+      "median_primary_gain": 0.001477,
+      "pct_primary_gain_gt_0": 0.55,
+      "median_gain_signed": 0.001477,
+      "pct_gain_signed_gt_0": 0.55,
+      "median_gain_abs": -0.003263,
+      "pct_gain_abs_gt_0": 0.35,
+      "median_sel_ratio": 0.1,
+      "label": "auxiliary_only"
+    },
+    "note": "主口径：classification=faithfulness_gain_signed（signed margin drop，修订5）；regression=faithfulness_gain_abs（|Δŷ|，方案§11）。窗口=等长连续、固定stride、Top与Random同数量同长度（修订6）；random≥20次。label=supportive 需主口径 gain>0 比例≥90% 且中位>0；auxiliary_only 的模态/目标只可表述为辅助定位线索",
+    "deprecated": true,
+    "deprecated_reason": "v1 窗口基于 padded 长度 500：单窗实占有效序列 18.5%~30.1%，Top 两窗删除有效帧 37%~60%，且 Random 可抽到 padding 窗口；协议严重偏离，仅留档"
+  },
+  "attach4": {
+    "regression:sensitivity:audio": {
+      "n_ok": 20,
+      "n_short_sequence": 0,
+      "n_insufficient": 0,
+      "primary": "faithfulness_gain_abs",
+      "gain_median": -0.000992,
+      "gain_p25": -0.002616,
+      "gain_p75": 0.001129,
+      "gain_p90": 0.003935,
+      "gain_gt0_rate": 0.35,
+      "gain_median_ci95": [
+        -0.00187,
+        0.000746
+      ],
+      "gain_gt0_rate_ci95": [
+        0.15,
+        0.55
+      ],
+      "median_deleted_valid_ratio_top": 0.0938,
+      "median_window_r": 8,
+      "median_n_windows": 21,
+      "label": "auxiliary_only"
+    },
+    "regression:sensitivity:vision": {
+      "n_ok": 18,
+      "n_short_sequence": 2,
+      "n_insufficient": 0,
+      "primary": "faithfulness_gain_abs",
+      "gain_median": -0.001112,
+      "gain_p25": -0.003782,
+      "gain_p75": -0.000439,
+      "gain_p90": 0.00467,
+      "gain_gt0_rate": 0.222222,
+      "gain_median_ci95": [
+        -0.003314,
+        -0.000472
+      ],
+      "gain_gt0_rate_ci95": [
+        0.0556,
+        0.4444
+      ],
+      "median_deleted_valid_ratio_top": 0.0936,
+      "median_window_r": 6,
+      "median_n_windows": 21,
+      "label": "auxiliary_only"
+    },
+    "cls:sensitivity:audio": {
+      "n_ok": 20,
+      "n_short_sequence": 0,
+      "n_insufficient": 0,
+      "primary": "faithfulness_gain_abs",
+      "gain_median": -0.000421,
+      "gain_p25": -0.005003,
+      "gain_p75": 0.002896,
+      "gain_p90": 0.007269,
+      "gain_gt0_rate": 0.45,
+      "gain_median_ci95": [
+        -0.003367,
+        0.002378
+      ],
+      "gain_gt0_rate_ci95": [
+        0.25,
+        0.65
+      ],
+      "median_deleted_valid_ratio_top": 0.0938,
+      "median_window_r": 8,
+      "median_n_windows": 21,
+      "label": "auxiliary_only"
+    },
+    "cls:sensitivity:vision": {
+      "n_ok": 18,
+      "n_short_sequence": 2,
+      "n_insufficient": 0,
+      "primary": "faithfulness_gain_abs",
+      "gain_median": -0.001091,
+      "gain_p25": -0.004877,
+      "gain_p75": 0.001508,
+      "gain_p90": 0.005387,
+      "gain_gt0_rate": 0.333333,
+      "gain_median_ci95": [
+        -0.004857,
+        0.001223
+      ],
+      "gain_gt0_rate_ci95": [
+        0.1111,
+        0.5556
+      ],
+      "median_deleted_valid_ratio_top": 0.0936,
+      "median_window_r": 6,
+      "median_n_windows": 21,
+      "label": "auxiliary_only"
+    },
+    "cls:supportive:audio": {
+      "n_ok": 20,
+      "n_short_sequence": 0,
+      "n_insufficient": 0,
+      "primary": "faithfulness_gain_signed",
+      "gain_median": 0.001189,
+      "gain_p25": -0.00258,
+      "gain_p75": 0.003893,
+      "gain_p90": 0.006676,
+      "gain_gt0_rate": 0.65,
+      "gain_median_ci95": [
+        -0.002511,
+        0.003383
+      ],
+      "gain_gt0_rate_ci95": [
+        0.45,
+        0.85
+      ],
+      "median_deleted_valid_ratio_top": 0.0938,
+      "median_window_r": 8,
+      "median_n_windows": 21,
+      "label": "auxiliary_only"
+    },
+    "cls:supportive:vision": {
+      "n_ok": 18,
+      "n_short_sequence": 2,
+      "n_insufficient": 0,
+      "primary": "faithfulness_gain_signed",
+      "gain_median": 0.003249,
+      "gain_p25": -0.001516,
+      "gain_p75": 0.008199,
+      "gain_p90": 0.012943,
+      "gain_gt0_rate": 0.611111,
+      "gain_median_ci95": [
+        -0.001206,
+        0.007524
+      ],
+      "gain_gt0_rate_ci95": [
+        0.3889,
+        0.8333
+      ],
+      "median_deleted_valid_ratio_top": 0.0936,
+      "median_window_r": 6,
+      "median_n_windows": 21,
+      "label": "auxiliary_only"
+    },
+    "note": "v2（P0 修正）：窗口严格基于 L_eff=mask.sum()，Top/Random 同一有效窗口集合、同数量同长度；variant——regression:sensitivity=L1 ranking+|Δŷ|；cls:sensitivity=L1+|Δmargin|；cls:supportive=positive-signed ranking+signed margin drop（修订5）。short_sequence(valid_len<10) 与 insufficient 已从统计排除（另计 n_*）。CI=bootstrap 1000 次百分位法。v1 结果见 *_padded_length_invalid，不得作为论文 faithfulness 结论"
+  },
+  "test_padded_length_invalid": {
+    "regression:audio": {
+      "n_ok": 727,
+      "n_insufficient": 0,
+      "primary": "faithfulness_gain_abs",
+      "median_primary_gain": -0.004335,
+      "pct_primary_gain_gt_0": 0.253095,
+      "median_gain_signed": -0.00496,
+      "pct_gain_signed_gt_0": 0.229711,
+      "median_gain_abs": -0.004335,
+      "pct_gain_abs_gt_0": 0.253095,
+      "median_sel_ratio": 0.1,
+      "label": "auxiliary_only"
+    },
+    "regression:vision": {
+      "n_ok": 727,
+      "n_insufficient": 0,
+      "primary": "faithfulness_gain_abs",
+      "median_primary_gain": -0.002551,
+      "pct_primary_gain_gt_0": 0.408528,
+      "median_gain_signed": 0.001806,
+      "pct_gain_signed_gt_0": 0.56121,
+      "median_gain_abs": -0.002551,
+      "pct_gain_abs_gt_0": 0.408528,
+      "median_sel_ratio": 0.1,
+      "label": "auxiliary_only"
+    },
+    "cls:audio": {
+      "n_ok": 727,
+      "n_insufficient": 0,
+      "primary": "faithfulness_gain_signed",
+      "median_primary_gain": -0.002349,
+      "pct_primary_gain_gt_0": 0.419532,
+      "median_gain_signed": -0.002349,
+      "pct_gain_signed_gt_0": 0.419532,
+      "median_gain_abs": -0.006344,
+      "pct_gain_abs_gt_0": 0.275103,
+      "median_sel_ratio": 0.1,
+      "label": "auxiliary_only"
+    },
+    "cls:vision": {
+      "n_ok": 727,
+      "n_insufficient": 0,
+      "primary": "faithfulness_gain_signed",
+      "median_primary_gain": -0.002458,
+      "pct_primary_gain_gt_0": 0.467675,
+      "median_gain_signed": -0.002458,
+      "pct_gain_signed_gt_0": 0.467675,
+      "median_gain_abs": -0.004791,
+      "pct_gain_abs_gt_0": 0.396149,
+      "median_sel_ratio": 0.1,
+      "label": "auxiliary_only"
+    },
+    "note": "主口径：classification=faithfulness_gain_signed（signed margin drop，修订5）；regression=faithfulness_gain_abs（|Δŷ|，方案§11）。窗口=等长连续、固定stride、Top与Random同数量同长度（修订6）；random≥20次。label=supportive 需主口径 gain>0 比例≥90% 且中位>0；auxiliary_only 的模态/目标只可表述为辅助定位线索",
+    "deprecated": true,
+    "deprecated_reason": "v1 窗口基于 padded 长度 500：单窗实占有效序列 18.5%~30.1%，Top 两窗删除有效帧 37%~60%，且 Random 可抽到 padding 窗口；协议严重偏离，仅留档"
+  },
+  "test": {
+    "regression:sensitivity:audio": {
+      "n_ok": 727,
+      "n_short_sequence": 0,
+      "n_insufficient": 0,
+      "primary": "faithfulness_gain_abs",
+      "gain_median": -0.000477,
+      "gain_p25": -0.003163,
+      "gain_p75": 0.00209,
+      "gain_p90": 0.006211,
+      "gain_gt0_rate": 0.422283,
+      "gain_median_ci95": [
+        -0.000795,
+        -0.000331
+      ],
+      "gain_gt0_rate_ci95": [
+        0.3879,
+        0.4581
+      ],
+      "median_deleted_valid_ratio_top": 0.094,
+      "median_window_r": 6,
+      "median_n_windows": 21,
+      "label": "auxiliary_only"
+    },
+    "regression:sensitivity:vision": {
+      "n_ok": 666,
+      "n_short_sequence": 61,
+      "n_insufficient": 0,
+      "primary": "faithfulness_gain_abs",
+      "gain_median": -0.000463,
+      "gain_p25": -0.003623,
+      "gain_p75": 0.002238,
+      "gain_p90": 0.006535,
+      "gain_gt0_rate": 0.427928,
+      "gain_median_ci95": [
+        -0.000758,
+        -0.000225
+      ],
+      "gain_gt0_rate_ci95": [
+        0.3919,
+        0.4655
+      ],
+      "median_deleted_valid_ratio_top": 0.0942,
+      "median_window_r": 4,
+      "median_n_windows": 21,
+      "label": "auxiliary_only"
+    },
+    "cls:sensitivity:audio": {
+      "n_ok": 727,
+      "n_short_sequence": 0,
+      "n_insufficient": 0,
+      "primary": "faithfulness_gain_abs",
+      "gain_median": -0.000948,
+      "gain_p25": -0.005577,
+      "gain_p75": 0.003182,
+      "gain_p90": 0.011944,
+      "gain_gt0_rate": 0.434663,
+      "gain_median_ci95": [
+        -0.001447,
+        -0.000376
+      ],
+      "gain_gt0_rate_ci95": [
+        0.3989,
+        0.4718
+      ],
+      "median_deleted_valid_ratio_top": 0.094,
+      "median_window_r": 6,
+      "median_n_windows": 21,
+      "label": "auxiliary_only"
+    },
+    "cls:sensitivity:vision": {
+      "n_ok": 666,
+      "n_short_sequence": 61,
+      "n_insufficient": 0,
+      "primary": "faithfulness_gain_abs",
+      "gain_median": -0.000971,
+      "gain_p25": -0.006578,
+      "gain_p75": 0.003647,
+      "gain_p90": 0.011979,
+      "gain_gt0_rate": 0.435435,
+      "gain_median_ci95": [
+        -0.001444,
+        -0.00025
+      ],
+      "gain_gt0_rate_ci95": [
+        0.3979,
+        0.4715
+      ],
+      "median_deleted_valid_ratio_top": 0.0942,
+      "median_window_r": 4,
+      "median_n_windows": 21,
+      "label": "auxiliary_only"
+    },
+    "cls:supportive:audio": {
+      "n_ok": 727,
+      "n_short_sequence": 0,
+      "n_insufficient": 0,
+      "primary": "faithfulness_gain_signed",
+      "gain_median": 0.000469,
+      "gain_p25": -0.004771,
+      "gain_p75": 0.006346,
+      "gain_p90": 0.015885,
+      "gain_gt0_rate": 0.529574,
+      "gain_median_ci95": [
+        -5.6e-05,
+        0.000961
+      ],
+      "gain_gt0_rate_ci95": [
+        0.4966,
+        0.5626
+      ],
+      "median_deleted_valid_ratio_top": 0.094,
+      "median_window_r": 6,
+      "median_n_windows": 21,
+      "label": "auxiliary_only"
+    },
+    "cls:supportive:vision": {
+      "n_ok": 666,
+      "n_short_sequence": 61,
+      "n_insufficient": 0,
+      "primary": "faithfulness_gain_signed",
+      "gain_median": 0.00084,
+      "gain_p25": -0.00457,
+      "gain_p75": 0.008059,
+      "gain_p90": 0.025565,
+      "gain_gt0_rate": 0.546547,
+      "gain_median_ci95": [
+        0.000177,
+        0.001385
+      ],
+      "gain_gt0_rate_ci95": [
+        0.5075,
+        0.5856
+      ],
+      "median_deleted_valid_ratio_top": 0.0942,
+      "median_window_r": 4,
+      "median_n_windows": 21,
+      "label": "auxiliary_only"
+    },
+    "note": "v2（P0 修正）：窗口严格基于 L_eff=mask.sum()，Top/Random 同一有效窗口集合、同数量同长度；variant——regression:sensitivity=L1 ranking+|Δŷ|；cls:sensitivity=L1+|Δmargin|；cls:supportive=positive-signed ranking+signed margin drop（修订5）。short_sequence(valid_len<10) 与 insufficient 已从统计排除（另计 n_*）。CI=bootstrap 1000 次百分位法。v1 结果见 *_padded_length_invalid，不得作为论文 faithfulness 结论"
+  }
+}

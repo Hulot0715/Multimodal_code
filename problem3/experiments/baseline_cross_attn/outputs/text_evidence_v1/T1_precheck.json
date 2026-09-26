@@ -1,0 +1,53 @@
+{
+  "retokenize_full": {
+    "train": {
+      "n": 3395,
+      "exact": 3395,
+      "rate": 1.0,
+      "examples_mismatch": []
+    },
+    "valid": {
+      "n": 728,
+      "exact": 728,
+      "rate": 1.0,
+      "examples_mismatch": []
+    },
+    "test": {
+      "n": 727,
+      "exact": 727,
+      "rate": 1.0,
+      "examples_mismatch": []
+    },
+    "attach4": {
+      "n": 20,
+      "exact": 20,
+      "rate": 1.0,
+      "mismatch_files": []
+    }
+  },
+  "full_position_check": {
+    "with_mask": {
+      "max_abs_diff_all50": 5.2928924560546875e-05,
+      "mean_cosine_all50": 1.0,
+      "mean_cosine_valid_positions": 1.0,
+      "mean_cosine_pad_positions": 1.0,
+      "max_abs_diff_valid": 5.2928924560546875e-05,
+      "max_abs_diff_pad": 7.180497050285339e-06
+    },
+    "no_mask": {
+      "max_abs_diff_all50": 8.518148422241211,
+      "mean_cosine_all50": 0.5514014959335327,
+      "mean_cosine_valid_positions": 0.8959105014801025,
+      "mean_cosine_pad_positions": 0.16485697031021118,
+      "max_abs_diff_valid": 8.518148422241211,
+      "max_abs_diff_pad": 7.026869297027588
+    }
+  },
+  "n_checked": 32,
+  "original_encoding_protocol": "attention_mask_used（带 mask 重编码在含 PAD 的全部 50 位逐位一致）",
+  "verdicts": {
+    "precheck_1_full_exact_match": "PASS",
+    "precheck_2_position_fidelity": "attention_mask_used（带 mask 重编码在含 PAD 的全部 50 位逐位一致）",
+    "t1_reencode_protocol": "BERT(ids, attention_mask=prefix_mask) last_hidden_state"
+  }
+}

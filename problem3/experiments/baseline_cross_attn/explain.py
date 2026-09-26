@@ -475,17 +475,19 @@ def plot_case(maps, out_path: Path):
     for i, g in enumerate(maps["segs"][:2]):
         if g["start"] != "":
             ax[2].axvspan(g["start"], g["end"], color="red", alpha=0.25,
-                          label="evidence segment" if i == 0 else None)
+                          label="candidate segment (auxiliary localization)" if i == 0 else None)
     ax[2].set_xlabel(xlabel)
     ax[2].set_ylabel("importance")
     ax[2].legend(fontsize=8)
-    ax[2].set_title(f"Local segment importance (each curve sums to 1; evidence modality = "
-                    f"{maps['ev_mod']}, status={maps['ev_status']})")
+    # §16 措辞红线：显著度定位未通过删除检验，只能称「候选/辅助」，不得称 evidence
+    ax[2].set_title(f"Saliency-based candidate segment (auxiliary localization; each curve sums to 1; "
+                    f"candidate modality = {maps['ev_mod']}, status={maps['ev_status']})")
 
     wt, wa, wv = maps["w"]
     sid = str(maps.get("id", "")).replace("$", "")   # 去掉 "$"，否则被 matplotlib 当 mathtext
     fig.suptitle(f"id={sid}  pred={maps['pred']:+.4f}  cls={maps['cls']}  "
-                 f"main modality={maps['m_star']}  w=(t {wt:.3f}, a {wa:.3f}, v {wv:.3f})",
+                 f"main routing modality={maps['m_star']}  w=(t {wt:.3f}, a {wa:.3f}, v {wv:.3f})  "
+                 f"[routing weight ≠ modality contribution]",
                  fontsize=10)
     fig.tight_layout(rect=[0, 0, 1, 0.96])
     out_path.parent.mkdir(parents=True, exist_ok=True)

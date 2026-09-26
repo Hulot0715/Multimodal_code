@@ -42,7 +42,8 @@ class TrainConfig:
     early_stop_patience: int = 8
     grad_clip: float = 5.0
     amp: bool = True  # bf16 混合精度（40 系原生支持，无需 GradScaler）
-    num_workers: int = 0  # 缓存为 .npy + 惰性 mmap（worker 间共享不复制）；数据侧已足够快，默认单进程
+    num_workers: int = 0  # 必须保持 0：实测 Windows spawn 下 4 worker 使 epoch 耗时 5.6s→41s
+    # （.npy mmap 多进程随机读页 + IPC 开销），单进程最快，勿开
 
 
 @dataclass

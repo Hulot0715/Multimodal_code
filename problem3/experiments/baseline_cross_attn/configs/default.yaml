@@ -24,8 +24,8 @@ train:
   early_stop_patience: 8
   grad_clip: 5.0
   amp: true                  # bf16 混合精度（40 系原生支持，无需 GradScaler）
-  num_workers: 0             # 缓存为 .npy + 惰性 mmap（worker 间共享，不复制数据集）；
-                             # 数据侧已足够快，默认单进程读取
+  num_workers: 0             # 必须保持 0：实测 4 worker 使 epoch 5.6s→41s（Windows spawn +
+                             # .npy mmap 多进程读页争用），单进程读取最快
 explain:
   num_case_samples: 5        # 导出 attention map 的案例数
   saliency_eps: 1.0e-10      # A3：显著度总量低于该值 → evidence_status=insufficient
