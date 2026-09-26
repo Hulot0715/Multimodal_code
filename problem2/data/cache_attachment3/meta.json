@@ -1,0 +1,37 @@
+{
+  "env": {
+    "python": "3.11.15",
+    "torch": "2.5.1+cu124",
+    "transformers": "4.48.3",
+    "numpy": "1.26.4",
+    "model": "bert-base-uncased",
+    "local_files_only": true
+  },
+  "recipe": {
+    "tokenizer": "max_length=50, padding='max_length', truncation=True （附件3 直接使用存储的 input_ids/attention_mask）",
+    "feature": "BertModel(...).last_hidden_state（padding 位置保留 BERT 原值，下游按 attention_mask 置 0）",
+    "attention_mask_passed": true
+  },
+  "output": {
+    "text_npy": "D:\\Study\\Project\\math_modeling_E\\Multimodal_code\\problem2\\data\\cache_attachment3\\text.npy",
+    "shape": [
+      30,
+      50,
+      768
+    ],
+    "dtype": "float32",
+    "ids_json": "D:\\Study\\Project\\math_modeling_E\\Multimodal_code\\problem2\\data\\cache_attachment3\\ids.json",
+    "n_ids": 30,
+    "finite": true,
+    "abs_mean": 0.34683488922394956
+  },
+  "verify": {
+    "pkl": "data/train/aligned_50.pkl",
+    "n_checked": 16,
+    "seed": 42,
+    "cos_valid_median": 0.9999999999823781,
+    "cos_valid_min": 0.999999998452232,
+    "rel_l2_valid": 1.6292607125015602e-06,
+    "frac_samples_median_ge_0.999": 1.0
+  }
+}

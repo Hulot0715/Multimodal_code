@@ -1,0 +1,55 @@
+# 问题二 · 复杂场景下多模态情感识别的数学建模与算法设计
+# 阶段1（数据与 mask）与后续训练共用的默认配置。
+# 加载入口：src/config.py 的 load_config()（未知键会报错，缺失键取 dataclass 默认值）。
+# 掩码字段的含义与红线见 src/masks.py 模块 docstring。
+
+seed: 42                      # 全局随机种子（在线掩码 = (seed, epoch, index) 派生）
+
+data:
+  pkl_path: data/train/aligned_50.pkl                                  # 训练/验证/测试主数据（948 MB，进程内只加载一次）
+  static_mask_pkl: 随机掩码后的数据集/aligned_50_static_shared_mask.pkl # 静态 shared 掩码副本（固定 benchmark）
+  static_mask_csv: 随机掩码后的数据集/static_shared_mask_records.csv     # 静态掩码记录（重建 q 并做一致性断言）
+  attachment3_dir: data/test/对齐版本                                   # 附件3 逐样本 pkl（30 个，无 text 特征/无标签）
+  stats_split: train                                                   # μ/σ 只由该 split 的 clean 有效帧估计
+
+normalize:
+  standardize_text: false     # text 不标准化（与 problem3 规范一致）；音频/视觉在有效帧上做 z-score
+  std_eps: 1.0e-6             # σ 下限，避免除零
+
+mask:
+  modalities: [text, audio, vision]  # 模态顺序固定，不得改动（掩码行序与它绑定）
+  t_len: 50                   # 对齐后的时序长度
+  k_min: 1                    # 缺失模态数 K ~ U{k_min..k_max}
+  k_max: 3
+  p_lomo: 0.0                 # 整模态缺失极端样本概率（该分支强制 r=1，区间覆盖整个 [0, L_hat)）。
+                              # 主协议取 0：题面只规定"部分连续时间段不可用"，并未要求整模态消失
+                              # （方案设计.md §4.2）；整模态缺失降级为单独 robustness stress test
+                              # （§4.2 末条 / §6.4），产物不进主表。原值 0.05（旧 F0）已不符合修订后
+                              # 的主协议。注意：all-missing 分支（§3.2/§3.5）仍必须保留——原始数据
+                              # 本身有天然全零模态（clean valid 15 / test 28 条 vision 全零），且它
+                              # 是 attention 全掩码的数值安全措施；置 0 的只是"人工制造 r=1 样本"。
+  p_shared: 0.5               # 以该概率令缺失模态共享同一区间，否则各模态独立采样区间
+  r_min: 0.10                 # 缺失率 r ~ U(r_min, r_max)，区间长度 L = min(L_hat, max(1, round(r·L_hat)))
+  r_max: 0.50
+  position_modes: [front, middle, back, random]  # 等概率位置模式（middle 令区间中心对准 L_hat/2）
+  l_min: 2                    # 附件3 零游程推断阈值：连续零游程长度 >= l_min 判为缺失
+                              # 主口径 2（过滤音频位置0/视觉位置0 等长度1的伪影零帧）；敏感性分析取 1/2/3
+  mask_prob: 0.5              # 每样本进入在线掩码的概率（≈50% 干净 + 50% 掩码，干净样本 a≡b）
+  use_modality_support: true  # 把"模态自身支持区间之外、但仍在 b 内"的位置视为不可用
+                              # （text: attention_mask；音/视: 最后一个非零位置）；置 false 即退回
+                              # 严格冻结公式 a = b & ~q（代价：训练与附件3推理语义不一致）
+
+train:                        # 阶段1 不使用，占位供后续训练脚本读取（方案设计.md §3.8/§5.1）
+  batch_size: 32
+  epochs: 50
+  lr: 1.0e-4
+  weight_decay: 1.0e-4
+  lambda_cls: 0.3             # 分类损失权重
+  lambda_rec: 0.2             # 掩码帧重建损失权重（q=1 位置）
+  lambda_con: 0.0             # clean-masked 表示一致性权重（方案设计 §3.7/§3.8：默认 0，仅作消融；
+                              # 阶段2 冻结口径 = 首版 F0 主线只开 λ_c/λ_r，原值 0.2 已按冻结口径改回 0）
+  lambda_pc: 0.0              # 回归-分类极性一致性（仅消融，默认关闭）
+  early_stop_patience: 8
+  grad_clip: 5.0
+  amp: true                   # bf16 混合精度
+  num_workers: 0              # Windows spawn 下必须为 0（problem3 实测 4 worker 使 epoch 5.6s→41s）

@@ -1,0 +1,92 @@
+# aligned_50 零结构审计（2026-09-26）
+# 脚本：/tmp/audit_zeros.py（train 400 样本, seed=0）与 /tmp/audit_runs.py（train 400 + 附件3 30 文件）
+
+## A. train 抽样 400 的零统计
+== audio == {'samples': 400, 'samples_with_interior_zeros': 400, 'interior_zero_frames_total': 400, 'mean_interior_zero_pct_of_valid': 5.627211315994284, 'longest_interior_run_median': 1.0, 'longest_interior_run_p90': 1.0}
+== vision == {'samples': 400, 'samples_with_interior_zeros': 381, 'interior_zero_frames_total': 610, 'mean_interior_zero_pct_of_valid': 8.17699467341295, 'longest_interior_run_median': 1.0, 'longest_interior_run_p90': 1.0}
+
+-- 零模式示例（1=非零, 0=零）--
+audio  sample=8      01111111111111111111111111111000000000000000000000
+audio  sample=16     01111111111111111111111111111100000000000000000000
+audio  sample=21     01111111111100000000000000000000000000000000000000
+audio  sample=25     01111111100000000000000000000000000000000000000000
+audio  sample=26     01111111111100000000000000000000000000000000000000
+audio  sample=32     01111111111111100000000000000000000000000000000000
+vision sample=8      01111111111111111111111111111000000000000000000000
+vision sample=16     01111111111111111111111111111100000000000000000000
+vision sample=21     01111111111100000000000000000000000000000000000000
+vision sample=25     01111111100000000000000000000000000000000000000000
+vision sample=26     01111111111100000000000000000000000000000000000000
+vision sample=32     01111111111111100000000000000000000000000000000000
+
+-- text --
+L_text: median=22 p5=8 p95=50 max=50
+sample 8: pad rows n=20, norm mean=10.718, 行间余弦均值=0.6602
+sample 8 与 16 的首个 pad 行逐维最大差=1.270222
+
+-- 附件3（30 个文件）--
+  L_text: median=22 min=8 max=50
+  L_audio: median=20 min=7 max=48
+  L_vision: median=20 min=7 max=48
+  audio_interior_zero: 30/30 个文件
+  vision_interior_zero: 30/30 个文件
+
+## B. 内部零游程分布（train 400）与附件3 明细
+=== 训练集 aligned_50（400 样本）内部零游程 ===
+audio: 位置0 为零的样本 400/400
+   内部零游程总数=400，长度分布={'1': 400}
+   每样本最长内部游程: median=1 p90=1 max=1；最长>=3 的样本 0/400
+vision: 位置0 为零的样本 381/400
+   内部零游程总数=410，长度分布={'1': 381, '>10': 7, '3-5': 9, '6-10': 7, '2': 6}
+   每样本最长内部游程: median=1 p90=1 max=23；最长>=3 的样本 22/400
+
+=== 附件3（30 个文件）官方缺失区间 ===
+id   modal  L_text L_modal int0runs n_runs top_run_start top_run_len int0frac all0frac
+01   audio      8      7        1      1            0           1     0.14     0.88
+01   vision     8      7        1      1            0           1     0.14     0.88
+02   audio     30     29        6      5            9           2     0.21     0.54
+02   vision    30     29        6      5            9           2     0.21     0.54
+03   audio     34     33        6      6            0           1     0.18     0.46
+03   vision    34     33       10      6           23           4     0.30     0.54
+04   audio     33     32        3      3            0           1     0.09     0.42
+04   vision    33     32        3      3            0           1     0.09     0.42
+05   audio     14     13        1      1            0           1     0.08     0.76
+05   vision    14     13        1      1            0           1     0.08     0.76
+06   audio     27     25        3      3            0           1     0.12     0.56
+06   vision    27     25        3      3            0           1     0.12     0.56
+07   audio     23     22        4      4            0           1     0.18     0.64
+07   vision    23     22        4      4            0           1     0.18     0.64
+08   audio     17     16        3      2            9           2     0.19     0.74
+08   vision    17     16        3      2            9           2     0.19     0.74
+09   audio     16     15        3      2            3           2     0.20     0.76
+09   vision    16     15        3      2            3           2     0.20     0.76
+10   audio      8      7        1      1            0           1     0.14     0.88
+10   vision     8      7        1      1            0           1     0.14     0.88
+11   audio     16     14        4      3            4           2     0.29     0.80
+11   vision    16     14        4      3            4           2     0.29     0.80
+12   audio     15     13        2      2            0           1     0.15     0.78
+12   vision    15     13        2      2            0           1     0.15     0.78
+13   audio     21     20        3      3            0           1     0.15     0.66
+13   vision    21     20        3      3            0           1     0.15     0.66
+14   audio     25     24        3      2           21           2     0.12     0.58
+14   vision    25     24        3      2           21           2     0.12     0.58
+15   audio     29     28        4      4            0           1     0.14     0.52
+15   vision    29     28        4      4            0           1     0.14     0.52
+16   audio     36     35        5      5            0           1     0.14     0.40
+16   vision    36     35        5      5            0           1     0.14     0.40
+17   audio     24     23        9      6            0           4     0.39     0.72
+17   vision    24     23        9      6            0           4     0.39     0.72
+18   audio     19     18        4      3            2           2     0.22     0.72
+18   vision    19     18        4      3            2           2     0.22     0.72
+19   audio     26     25        8      6            3           2     0.32     0.66
+19   vision    26     25        8      6            3           2     0.32     0.66
+20   audio     50     48       14      9           38           4     0.29     0.32
+20   vision    50     48       14      9           38           4     0.29     0.32
+
+汇总（60 条模态级记录）:
+  有效区间内零帧数       median=  4.00  min=  1.00  max= 14.00
+  内部零游程数         median=  3.50  min=  1.00  max=  9.00
+  最长游程起点         median=  0.00  min=  0.00  max= 38.00
+  最长游程长度         median=  2.00  min=  1.00  max=  4.00
+  有效区间零占比        median=  0.22  min=  0.08  max=  0.52
+  全长零占比          median=  0.73  min=  0.32  max=  0.88

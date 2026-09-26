@@ -1,0 +1,117 @@
+[
+  {
+    "name": "C1 整模态缺失：输出有限、token/pooled 表示 = e_null、w_m=0、attention 无 NaN",
+    "pass": true,
+    "detail": "n_all_missing(text)=2/4，h==e_null=True, z==e_null=True, w_不可用==0=True, masked_mean 全缺失行==0=True"
+  },
+  {
+    "name": "C1b 整模态缺失下 backward 不产生 NaN/Inf 梯度（含重建分支）",
+    "pass": true,
+    "detail": "loss=0.5493, 有梯度的参数张量 138 个，全部有限=True"
+  },
+  {
+    "name": "C2 不可用模态权重严格为 0、可用行 Σw=1、三模态全缺失行 w≡0",
+    "pass": true,
+    "detail": "8 种组合：w[不可用]==0 True；Σw==1 True（全缺失行 1 个 → w≡0 True）；示例 w[0]=[0.0, 0.0, 0.0]"
+  },
+  {
+    "name": "C2b 三状态嵌入互不相同（e_valid ≠ e_missing ≠ e_pad）",
+    "pass": true,
+    "detail": "e_missing 与 e_valid 的 L2 距离=0.14244"
+  },
+  {
+    "name": "C3 训练路径回归输出可越界（raw 未被 clamp），评价路径才 clip 到 [-3,3]",
+    "pass": true,
+    "detail": "raw ∈ [9.935, 10.004]（>3 成立=True），forward 输出 == 回归头原始输出=True，clip 后 ∈ [3.000, 3.000]，raw≠clip=True"
+  },
+  {
+    "name": "C3b raw < -3 侧同样不被 clamp",
+    "pass": true,
+    "detail": "raw min=-10.065"
+  },
+  {
+    "name": "C4 三模态全缺失 safeguard：输出全局先验、融合被跳过、计数正确、无异常",
+    "pass": true,
+    "detail": "y_mean+prior_bias=0.5000（pred 逐位相等=True），logits==cls_prior=True，safeguard 计数=3/3，w≡0=True，输出有限=True"
+  },
+  {
+    "name": "C4b 混合 batch：仅全缺失行取先验，其余行仍由融合决定",
+    "pass": true,
+    "detail": "pred=[-0.0479, 0.5] (先验=0.5000)"
+  },
+  {
+    "name": "C5 Corr=NaN 时 S_val 有限、有界且按 0 计（corr_nan=True）",
+    "pass": true,
+    "detail": "S_val=0.558333（期望 0.558333）, corr_nan=True"
+  },
+  {
+    "name": "C5b 端到端：常数预测使 Corr=NaN，S_val 仍有限且 ∈ [0,1]",
+    "pass": true,
+    "detail": "Corr=nan, MAE=1.5000, S_val=0.645833"
+  },
+  {
+    "name": "C5c 越界输入（MAE>6 / Corr=±Inf / MAE<0）下 S_val 仍 ∈ [0,1]",
+    "pass": true,
+    "detail": "S(MAE=6.5,Corr=Inf)=0.125000, S(MAE=-1,Corr=-1.5)=0.750000"
+  },
+  {
+    "name": "C6 fusion_query：输出有限、硬屏蔽语义不变（F0-b / F4 开关可用）",
+    "pass": true,
+    "detail": "pred[:2]=[-0.1074, -0.0132]"
+  },
+  {
+    "name": "C6 no_cross：输出有限、硬屏蔽语义不变（F0-b / F4 开关可用）",
+    "pass": true,
+    "detail": "pred[:2]=[-0.0601, -0.0461]"
+  },
+  {
+    "name": "C6 both_off：输出有限、硬屏蔽语义不变（F0-b / F4 开关可用）",
+    "pass": true,
+    "detail": "pred[:2]=[-0.043, -0.164]"
+  },
+  {
+    "name": "C7 L_rec 只在 q=1 位置、按命中元素数归一（与维度无关）、q≡0 时为 0",
+    "pass": true,
+    "detail": "L_rec=1.295193（手算参照 1.295193），命中位置 9，非 q 位置改动后 Δ=0.00e+00，q≡0 → 0.000000"
+  },
+  {
+    "name": "C7d L_rec 与特征维无关（逐位置标量对特征维取均值）",
+    "pass": true,
+    "detail": "d=16/8/6 且逐元素误差均为 1 时 L_rec=1.500000（期望 1.500000）"
+  },
+  {
+    "name": "C7b 配对模态全不可用时 H̃_m == H_m（逐位）；x_hat 形状与输入一致",
+    "pass": true,
+    "detail": "H̃_text[:1]==H_text[:1]=True，可用行的 H̃_audio≠H_audio=True，skip 计数={'text': 1, 'audio': 0, 'vision': 0}，x_hat 形状={'text': (2, 8, 16), 'audio': (2, 8, 8), 'vision': (2, 8, 6)}"
+  },
+  {
+    "name": "C7c e_null 经重建分支获得非零有限梯度（无死参数）",
+    "pass": true,
+    "detail": "|∂L/∂e_null|₁=6.313e-03"
+  },
+  {
+    "name": "C8 e_pad ≡ 0 且不占可训练参数（padding 位置无梯度通路，故不做可学习向量）",
+    "pass": true,
+    "detail": "e_pad 全零=True，可训练参数中含 e_pad=False"
+  },
+  {
+    "name": "C8b padding 位置不进入 pooled 表示：改动 pad 特征后 z / pred / w 逐位不变",
+    "pass": true,
+    "detail": "Δz=0.00e+00，Δpred=0.00e+00，z_vision == masked_mean 手算=True"
+  },
+  {
+    "name": "C9 端到端合成拟合：12 步 AdamW 后总损失显著下降且梯度全部有限",
+    "pass": true,
+    "detail": "loss: 0.8224 -> 0.2525（末/首=0.307）；末步分解 loss_reg=0.0272, loss_cls=0.3917, loss_rec=0.5387, loss_con=0.0000, loss_pc=0.0000"
+  },
+  {
+    "name": "C9c Agreement / 极性映射 / global_b 辅助函数正确",
+    "pass": true,
+    "detail": "极性=[0, 1, 2]，全对时 Agreement=1.0000，错两例时=0.3333"
+  },
+  {
+    "name": "C10 附件3 文本缓存：形状 (30,50,768) float32、id 有序且有限",
+    "pass": true,
+    "detail": "shape=(30, 50, 768), dtype=float32, n_ids=30, 首尾=附件3_01/附件3_30"
+  }
+]

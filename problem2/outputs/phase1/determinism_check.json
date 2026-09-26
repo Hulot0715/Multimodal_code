@@ -1,0 +1,73 @@
+{
+  "mask_source": "static",
+  "checkpoint": "D:\\Study\\Project\\math_modeling_E\\Multimodal_code\\problem2\\outputs\\f0\\checkpoints\\best.pt",
+  "arrays_valid_clean": {
+    "bitwise_equal": true,
+    "shape": [
+      728,
+      11
+    ],
+    "md5_a": "fe23f18e96e99094d7137b797b0f81c6",
+    "md5_b": "fe23f18e96e99094d7137b797b0f81c6"
+  },
+  "arrays_valid_masked": {
+    "bitwise_equal": true,
+    "shape": [
+      728,
+      11
+    ],
+    "md5_a": "0b35a063eb95955a776d6c67c8bf8fb0",
+    "md5_b": "0b35a063eb95955a776d6c67c8bf8fb0"
+  },
+  "arrays_test_clean": {
+    "bitwise_equal": true,
+    "shape": [
+      727,
+      11
+    ],
+    "md5_a": "4404250b0bde3eba39d06a1d134ae943",
+    "md5_b": "4404250b0bde3eba39d06a1d134ae943"
+  },
+  "arrays_test_masked": {
+    "bitwise_equal": true,
+    "shape": [
+      727,
+      11
+    ],
+    "md5_a": "0d90a006b83801e459c2fdc1a2e1e747",
+    "md5_b": "0d90a006b83801e459c2fdc1a2e1e747"
+  },
+  "predictions.csv": {
+    "byte_equal": true,
+    "bytes": 237694
+  },
+  "valid_metrics.json": {
+    "byte_equal": true,
+    "bytes": 1509
+  },
+  "test_metrics.json": {
+    "byte_equal": true,
+    "bytes": 3015
+  },
+  "all_equal": true,
+  "max_abs_diff": 0.0,
+  "generated_at": "2026-09-26 14:54:49",
+  "test_masked_four": {
+    "MAE": 0.650938,
+    "Corr": 0.66256,
+    "Acc3": 0.657497,
+    "F1_macro": 0.595006
+  },
+  "test_masked_mask_source": "static",
+  "test_masked_q_md5": "469a4a6f",
+  "lines": [
+    "valid/clean: arrays(float64 (728, 11)) 逐位相等=True | md5_a=fe23f18e96e9 md5_b=fe23f18e96e9",
+    "valid/masked: arrays(float64 (728, 11)) 逐位相等=True | md5_a=0b35a063eb95 md5_b=0b35a063eb95",
+    "test/clean: arrays(float64 (727, 11)) 逐位相等=True | md5_a=4404250b0bde md5_b=4404250b0bde",
+    "test/masked: arrays(float64 (727, 11)) 逐位相等=True | md5_a=0d90a006b838 md5_b=0d90a006b838",
+    "predictions.csv: 逐字节相等=True（237694 B）",
+    "valid_metrics.json: 逐字节相等=True（1509 B）",
+    "test_metrics.json: 逐字节相等=True（3015 B）",
+    "结论：全精度 float64 predictions 逐位相等（max|Δ|=0.0e+00 ≤1e-12），四项指标 JSON 与 predictions.csv 逐字节相等 → 评测确定性 PASS（mask-source=static，q_md5=469a4a6f，test/masked 四项={'MAE': 0.650938, 'Corr': 0.66256, 'Acc3': 0.657497, 'F1_macro': 0.595006}）"
+  ]
+}

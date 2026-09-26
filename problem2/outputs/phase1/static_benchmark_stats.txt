@@ -1,0 +1,126 @@
+# 静态掩码 benchmark 统计（v2：逐模态支撑口径）
+生成时间：2026-09-26 13:32:13；脚本：outputs/phase1/audit_static_benchmark.py
+benchmark：随机掩码后的数据集/aligned_50_static_shared_mask.pkl (993,843,713 B) + static_shared_mask_records.csv (4850 条记录)
+clean 源：data/train/aligned_50.pkl；L_* 全部在 clean 视图上计算
+
+口径：L_text = attention_mask 非零个数；L_audio/L_vision = 最后一个非零帧 + 1；
+L_hat = max(L_text, L_audio, L_vision)（仅记录用）；
+L_shared = min{L_m : m ∈ S}（共享区间抽取基准，missing_rate = 区间长度 / L_shared）；
+区间 [start, end_exclusive) ⊆ [0, L_shared)；选定模态置零，其余逐位不动。
+
+## 1. v2 分划分统计
+
+### train：样本数 3395
+- 缺失 1/2/3 模态数：1123 / 1165 / 1107
+- 模态组合计数：audio=377、audio+vision=335、text=396、text+audio=460、text+audio+vision=1107、text+vision=370、vision=350
+- 前/中/后位置计数：891 / 1581 / 923
+- 平均缺失率（区间长度 / L_shared）：0.2990；范围 0.0714–0.5000；下四分位=0.2000，上四分位=0.4000
+- 缺失率分布（5% 分箱）：[0.05,0.10)=37、[0.10,0.15)=411、[0.15,0.20)=376、[0.20,0.25)=425、[0.25,0.30)=437、[0.30,0.35)=462、[0.35,0.40)=353、[0.40,0.45)=441、[0.45,0.50)=307、[0.50,0.55)=146
+- 缺失率 < 10.00% 的样本：37 条 （max(1, round(r·L_shared)) 的 1 帧保底在小 L_shared 上触发）
+- L_shared：min=2, p25=15, 中位=21, p75=30, max=50, 均值=23.58
+- 被选中的模态样本数（边际）：text=2333、audio=2279、vision=2162
+
+### valid：样本数 728
+- 缺失 1/2/3 模态数：248 / 246 / 234
+- 模态组合计数：audio=76、audio+vision=71、text=87、text+audio=98、text+audio+vision=234、text+vision=77、vision=85
+- 前/中/后位置计数：185 / 347 / 196
+- 平均缺失率（区间长度 / L_shared）：0.2982；范围 0.0870–0.5000；下四分位=0.1944，上四分位=0.4000
+- 缺失率分布（5% 分箱）：[0.05,0.10)=7、[0.10,0.15)=85、[0.15,0.20)=92、[0.20,0.25)=85、[0.25,0.30)=95、[0.30,0.35)=95、[0.35,0.40)=82、[0.40,0.45)=91、[0.45,0.50)=65、[0.50,0.55)=31
+- 缺失率 < 10.00% 的样本：7 条 （max(1, round(r·L_shared)) 的 1 帧保底在小 L_shared 上触发）
+- L_shared：min=2, p25=16, 中位=22, p75=32, max=50, 均值=24.44
+- 被选中的模态样本数（边际）：text=496、audio=479、vision=467
+
+### test：样本数 727
+- 缺失 1/2/3 模态数：248 / 240 / 239
+- 模态组合计数：audio=82、audio+vision=71、text=94、text+audio=100、text+audio+vision=239、text+vision=69、vision=72
+- 前/中/后位置计数：191 / 331 / 205
+- 平均缺失率（区间长度 / L_shared）：0.2926；范围 0.0714–0.5000；下四分位=0.1923，上四分位=0.3953
+- 缺失率分布（5% 分箱）：[0.05,0.10)=4、[0.10,0.15)=96、[0.15,0.20)=88、[0.20,0.25)=101、[0.25,0.30)=92、[0.30,0.35)=94、[0.35,0.40)=72、[0.40,0.45)=93、[0.45,0.50)=57、[0.50,0.55)=30
+- 缺失率 < 10.00% 的样本：4 条 （max(1, round(r·L_shared)) 的 1 帧保底在小 L_shared 上触发）
+- L_shared：min=3, p25=15, 中位=22, p75=31, max=50, 均值=24.02
+- 被选中的模态样本数（边际）：text=502、audio=492、vision=451
+
+## 2. v2 逐模态 L_* 分布（clean 视图，全样本）
+
+- L_text：min=3, p25=16, 中位=23, p75=32, max=50, 均值=24.87；取 0 的样本数=0（train/valid/test = 0/0/0）
+- L_audio：min=2, p25=15, 中位=22, p75=31, max=49, 均值=23.87；取 0 的样本数=0（train/valid/test = 0/0/0）
+- L_vision：min=0, p25=14, 中位=21, p75=30, max=49, 均值=23.06；取 0 的样本数=153（train/valid/test = 110/15/28）
+- L_hat：min=3, p25=16, 中位=23, p75=32, max=50, 均值=24.87；L_hat == L_text 的样本数=4850/4850（逐划分：train=3395/3395/valid=728/728/test=727/727）
+- L_shared：min=2, p25=15, 中位=22, p75=31, max=50, 均值=23.78
+
+## 3. 与 v1 对照（v1 = 三模态非零并集作 valid_len，本数据集恒为 50）
+
+v1 副本：aligned_50_static_shared_mask_v1_validlen50.pkl (993,843,149 B) + static_shared_mask_records_v1_validlen50.csv (4850 条记录)
+
+| 口径 | 记录数 | 平均缺失率 | 缺失率范围 | 前/中/后位置 | 末端超出 L_hat | 完全落在 [0,L_hat) 之外 | 部分越界 | 掩码为 no-op |
+|---|---:|---:|---|---|---:|---:|---:|---:|
+| v1 (validlen=50) | 4850 | 0.2974 | 0.1000–0.5000 | 1254/2330/1266 | 3303 (68.1%) | 1702 (35.1%) | 1601 | 563 (11.6%) |
+| v2 (逐模态支撑) | 4850 | 0.2979 | 0.0714–0.5000 | 1267/2259/1324 | 0 (0.0%) | 0 (0.0%) | 0 | 20 (0.4%) |
+
+- train：v1 中区间末端超出 L_hat 的 2325 条（68.5%），完全落在 [0,L_hat) 之外的 1185 条（34.9%），部分越界的 1140 条（33.6%）；v2 三者均为 0 条。
+- valid：v1 中区间末端超出 L_hat 的 490 条（67.3%），完全落在 [0,L_hat) 之外的 261 条（35.9%），部分越界的 229 条（31.5%）；v2 三者均为 0 条。
+- test：v1 中区间末端超出 L_hat 的 488 条（67.1%），完全落在 [0,L_hat) 之外的 256 条（35.2%），部分越界的 232 条（31.9%）；v2 三者均为 0 条。
+
+### 3.1 「掩码为 no-op（等价于干净样本）」统计
+
+- 定义：区间 ``[start, end_exclusive)`` 内**所有被选模态在 clean 视图中本来就全零**，即掩码不改变任何数值、该样本等价于干净样本。
+- 全量：v1 **563 条 / 4850**（11.61%）→ v2 **20 条 / 4850**（0.41%）。
+  - train：v1 391/3395（11.52%）→ v2 14/3395（0.41%）
+  - valid：v1 81/728（11.13%）→ v2 4/728（0.55%）
+  - test：v1 91/727（12.52%）→ v2 2/727（0.28%）
+- v1 的成因：起点/终点在 ``[0,50)`` 上抽取，区间整体落在音/视尾部零填充区；v2 剩余条目的成因是支撑区间**内部**的自然零帧，并非 padding。
+  - v2 这 20 条的构成：位置 0 的单帧伪影零帧 12 条（各区音频/视觉首帧天然为零，见 C3.8），纯中段内部零游程 8 条（均为仅选 vision 的样本，长度为 1–6 帧）。
+- 与「区间与 [0,L_hat) 交集为空」（v1 全量 35.09%）的区别：后者只要求区间落在文本有效长度之外，而文本 padding 行非零（见 C4.5），故不等于 no-op。
+
+- valid_len 字段：v1 三个划分恒为 50；v2 记 L_shared，train min=2, mean=23；valid min=2, mean=24；test min=3, mean=24。
+- v1 行数与 v2 相同（4850 条），样本顺序一致；两版可逐行对照。
+
+## 4. 全量一致性审计（v2）
+
+- train：src.dataset.verify_static_consistency 逐样本逐模态检查 （选中模态区间全零、区间外逐位等于 clean、未选模态逐位不变）：PASS（3395 条）
+- valid：src.dataset.verify_static_consistency 逐样本逐模态检查 （选中模态区间全零、区间外逐位等于 clean、未选模态逐位不变）：PASS（728 条）
+- test：src.dataset.verify_static_consistency 逐样本逐模态检查 （选中模态区间全零、区间外逐位等于 clean、未选模态逐位不变）：PASS（727 条）
+
+### 4.1 v2 记录字段的区间合法性（全量 4850 条）
+
+- s >= 0 的违规条数：**0**（PASS）
+- e <= L_shared 的违规条数：**0**（PASS）
+- e <= L_m (∀ m ∈ S) 的违规条数：**0**（PASS）
+- valid_len == L_shared 的违规条数：**0**（PASS）
+- missing_len == e - s 的违规条数：**0**（PASS）
+- missing_rate == missing_len / L_shared 的违规条数：**0**（PASS）
+- L_hat == max(L_text, L_audio, L_vision) 的违规条数：**0**（PASS）
+- L_shared == min{L_m : m ∈ S} 的违规条数：**0**（PASS）
+- 区间与 [0, L_hat) 交集为空 的违规条数：**0**（PASS）
+- 末端超出 L_hat 的违规条数：**0**（PASS）
+
+### 4.2 标签与元数据未改动（v2 pkl vs clean pkl）
+
+- train：id / text_bert / raw_text / classification_labels / regression_labels 逐位一致：PASS
+- valid：id / text_bert / raw_text / classification_labels / regression_labels 逐位一致：PASS
+- test：id / text_bert / raw_text / classification_labels / regression_labels 逐位一致：PASS
+
+### 4.3 pkl 内嵌 mask_config（复现性元数据）
+
+- train：base_seed=42、split_seed_index=0、mask_type=static_shared_contiguous_interval、valid_length_mode=per_modality_support、missing_rate_denominator=L_shared → PASS
+- valid：base_seed=42、split_seed_index=1、mask_type=static_shared_contiguous_interval、valid_length_mode=per_modality_support、missing_rate_denominator=L_shared → PASS
+- test：base_seed=42、split_seed_index=2、mask_type=static_shared_contiguous_interval、valid_length_mode=per_modality_support、missing_rate_denominator=L_shared → PASS
+- 完整 mask_config（train）：`{'base_seed': 42, 'split_seed_index': 0, 'mask_type': 'static_shared_contiguous_interval', 'modality_count_sampling': 'uniform_over_1_2_3', 'combination_sampling': 'uniform_within_modality_count', 'min_missing_rate': 0.1, 'max_missing_rate': 0.5, 'zero_value': 0.0, 'generator_version': 'v2_validlen_per_modality_support', 'valid_length_mode': 'per_modality_support', 'interval_baseline': 'L_shared = min{L_m : m in S}', 'missing_rate_denominator': 'L_shared', 'text_support_definition': 'attention_mask 非零个数', 'audio_vision_support_definition': '最后一个非零帧 + 1', 'records_extra_columns': ['L_text', 'L_audio', 'L_vision', 'L_hat', 'L_shared']}`
+
+## 5. 独立抽样核验（300 条，seed=42）
+- end <= L_shared：PASS（违规 0 条 / 抽样 300 条）
+- end <= L_m (∀ m ∈ S)：PASS（违规 0 条 / 抽样 300 条）
+- 选中模态区间全零：PASS（违规 0 条 / 抽样 300 条）
+- 区间外逐位未改：PASS（违规 0 条 / 抽样 300 条）
+- 未选模态逐位未改：PASS（违规 0 条 / 抽样 300 条）
+- 标签未改：PASS（违规 0 条 / 抽样 300 条）
+- 被改动帧集合 ⊆ 区间（q 口径）：PASS（违规 0 条 / 抽样 300 条）
+- 区间与 [0, L_hat) 交集为空的样本数：**0** 条 / 抽样 300 条
+- 同款 300 条抽样在 **v1** 记录上的对照：末端超出 L_hat 208/300（69.3%）；区间与 [0,L_hat) 交集为空 106/300（35.3%）；掩码为 no-op 32/300（10.7%）。v2 三者均为 0。
+
+## 6. 结论
+
+- 全量审计 + 抽样核验结论：**PASS**
+- v2 的区间完全落在每个被选模态的真实支撑内，「区间全部或部分落在 padding 区」的样本数为 0（v1 见 §3）。
+- 记录字段口径：valid_len = L_shared，missing_rate = 区间长度 / L_shared；L_text/L_audio/L_vision/L_hat/L_shared 为追加的审计列。
+

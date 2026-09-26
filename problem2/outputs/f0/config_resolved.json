@@ -1,0 +1,77 @@
+{
+  "config": {
+    "seed": 42,
+    "data": {
+      "pkl_path": "data/train/aligned_50.pkl",
+      "static_mask_pkl": "随机掩码后的数据集/aligned_50_static_shared_mask.pkl",
+      "static_mask_csv": "随机掩码后的数据集/static_shared_mask_records.csv",
+      "attachment3_dir": "data/test/对齐版本",
+      "stats_split": "train"
+    },
+    "normalize": {
+      "standardize_text": false,
+      "std_eps": 1e-06
+    },
+    "mask": {
+      "k_min": 1,
+      "k_max": 3,
+      "p_lomo": 0.05,
+      "p_shared": 0.5,
+      "r_min": 0.1,
+      "r_max": 0.5,
+      "position_modes": [
+        "front",
+        "middle",
+        "back",
+        "random"
+      ],
+      "l_min": 2,
+      "mask_prob": 0.5,
+      "use_modality_support": true,
+      "t_len": 50,
+      "modalities": [
+        "text",
+        "audio",
+        "vision"
+      ]
+    },
+    "train": {
+      "batch_size": 32,
+      "epochs": 50,
+      "lr": 0.0001,
+      "weight_decay": 0.0001,
+      "lambda_cls": 0.3,
+      "lambda_rec": 0.2,
+      "lambda_con": 0.0,
+      "lambda_pc": 0.0,
+      "early_stop_patience": 8,
+      "grad_clip": 5.0,
+      "amp": true,
+      "num_workers": 0
+    }
+  },
+  "model_config": {
+    "modalities": [
+      "text",
+      "audio",
+      "vision"
+    ],
+    "text_dim": 768,
+    "audio_dim": 74,
+    "vision_dim": 35,
+    "t_len": 50,
+    "d_model": 128,
+    "nhead": 4,
+    "enc_layers": 2,
+    "cross_layers": 1,
+    "dropout": 0.1,
+    "learnable_pad_embedding": false,
+    "use_cross": true,
+    "use_fusion_query": false,
+    "recon_hidden": 256,
+    "soft_polarity_k": 2.0,
+    "soft_polarity_tau": 0.5
+  },
+  "overridden": false,
+  "run_dir": "D:\\Study\\Project\\math_modeling_E\\Multimodal_code\\problem2\\outputs\\f0"
+}

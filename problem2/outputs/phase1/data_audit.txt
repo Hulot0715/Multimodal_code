@@ -1,0 +1,75 @@
+## 0. 结论摘要（12 次三模态全缺失的根因 / 数据事实 / 裁定项）
+1) 根因（实测复现，非推测）：**masked 视图用的是在线增广 q，不是冻结 benchmark 的 records 真值**。
+   evaluate.py 的 build_eval_dataset()（改动前 evaluate.py:139、189-193）构造 MissingDataset(mask_prob=1.0) + set_epoch(EVAL_MASK_EPOCH)。
+   在线协议 masks.py:361 有 p_lomo=0.05 分支：命中后 r=1.0, start=0, length=L_hat （masks.py:386-396），q 覆盖整段 [0,L_hat)，K=3 时三模态同时被整段置零 → a 全空。
+2) 12 的来源：实测 #{is_lomo ∧ K=3} = valid 12 / test 12，与'三模态 a 全空'样本集合**逐样本相等**（valid=True, test=True）；与 test_metrics.json 的 12 完全一致。
+3) 41/52 的构成：vision a 全空 = LOMO 命中 vision ∪ 原始 L_vision=0 − 交集 + 区间恰好覆盖支撑。
+   valid 41 = 25 ∪ 15（交集 0） + 1；test 52 = 25 ∪ 28（交集 1）+ 0。text/audio 侧全部来自 LOMO（L=0 的样本数为 0）。
+4) 28 条 vision 全零是**原始数据事实**：原始 pkl 中 test 有 28 条 vision 整块全零（valid 15、train 110），与 L_vision=0 的计数逐划分一致；clean 视图的 n_all_missing_vision 就是它。原始三模态同时整块全零（train/valid/test）= 0/0/0（无天然三模态全缺失样本，故 clean 视图 n_all_modalities_missing=0）。
+5) b/cache/collate/模型侧无污染：用 clean 的 L_hat 复算 a 后，clean/masked 四组计数与 outputs/f0/*.json 逐项一致（clean 0/0/15 与 0/0/28；masked 22/23/41 与 22/23/52；三模态 0 与 12）。
+6) 修复：evaluate.py 新增 --mask-source {static,online}（默认 static = records 真值 q），并在日志/JSON 记录来源、q 的 md5 与全精度预测 md5。
+7) 扰动强度（冻结 benchmark 全量）：requested 缺失率中位=0.2963，实际帧删除率中位(R_frame)=0.2857，能量删除率中位(R_energy)=0.2048；energy/frame=0.7168 < 1 ⇒ 掩码偏命中低能量帧（另有 20 条 no-op 掩码）。
+8) 确定性：同一 checkpoint × 同一 mask-source 连跑两次，predictions 全精度 float64 矩阵逐位相等、metrics/predictions.csv 逐字节相等 → PASS。
+9) 数据健康：N=3395/728/727（train/valid/test）、split 内 0 重复、跨 split 0 重叠、NaN=0、Inf=0。
+10) 需人工裁定：(a) masked 评测的官方口径用 static（冻结 benchmark、无三模态全空）还是 online（保留 p_lomo 极端样本）；(b) 28 条 L_vision=0 样本的 vision 分支永远走 e_null，是否在 vision 侧报告有效样本数或在消融中单独列出；(c) static 的 R_frame/R_energy 明显低于 online，跨口径比较指标时应同时给出两套 masked 数字。
+
+## 1. 样本结构（原始 data/train/aligned_50.pkl）
+train N=3395 | audio (3395, 50, 74) float64 | vision (3395, 50, 35) float64 | text (3395, 50, 768) float32 | text_bert (3395, 3, 50) int64 | raw_text list[str]
+valid N=728 | audio (728, 50, 74) float64 | vision (728, 50, 35) float64 | text (728, 50, 768) float32 | text_bert (728, 3, 50) int64 | raw_text list[str]
+ test N=727 | audio (727, 50, 74) float64 | vision (727, 50, 35) float64 | text (727, 50, 768) float32 | text_bert (727, 3, 50) int64 | raw_text list[str]
+## 2. ID（split 内唯一 / 跨 split 重叠）
+唯一/重复: train=3395/0, valid=728/0, test=727/0
+跨 split 重叠: train∩valid=0, train∩test=0, valid∩test=0（全 0 = 无样本泄漏）
+## 3. 数值 NaN/Inf 计数（应为 0）
+train audio nan=0 inf=0 | vision nan=0 inf=0 | text nan=0 inf=0
+valid audio nan=0 inf=0 | vision nan=0 inf=0 | text nan=0 inf=0
+ test audio nan=0 inf=0 | vision nan=0 inf=0 | text nan=0 inf=0
+## 4. 标签（三分类计数 / 回归分布 / 分类↔回归一致性）
+train class0/1/2=967/758/1670 | reg min=-3.0000 med=0.0000 max=3.0000 | 方向冲突(class0→reg>0 或 class2→reg<0)=0 | 中性位非零(class1 且 reg≠0)=0 | 严格符号不一致(要求 class1⇔reg==0)=0（reg==0 样本 758 条，严格口径天然偏大）
+valid class0/1/2=206/184/338 | reg min=-3.0000 med=0.0000 max=3.0000 | 方向冲突(class0→reg>0 或 class2→reg<0)=0 | 中性位非零(class1 且 reg≠0)=0 | 严格符号不一致(要求 class1⇔reg==0)=0（reg==0 样本 184 条，严格口径天然偏大）
+ test class0/1/2=207/158/362 | reg min=-3.0000 med=0.0000 max=3.0000 | 方向冲突(class0→reg>0 或 class2→reg<0)=0 | 中性位非零(class1 且 reg≠0)=0 | 严格符号不一致(要求 class1⇔reg==0)=0（reg==0 样本 158 条，严格口径天然偏大）
+## 5. support 长度 L_m（clean 视图，min/p1/med/p99/max）与 L=0 样本数
+train N=3395 L_text(3/6/22/50/50) L_audio(2/5/21/49/49) L_vision(0/0/21/49/49) | L=0 样本数 text/audio/vision=0/0/110 | L_hat==L_text 3395/3395
+valid N=728 L_text(3/5/24/50/50) L_audio(2/4/22/49/49) L_vision(0/0/22/49/49) | L=0 样本数 text/audio/vision=0/0/15 | L_hat==L_text 728/728
+ test N=727 L_text(4/7/23/50/50) L_audio(3/6/22/49/49) L_vision(0/0/21/49/49) | L=0 样本数 text/audio/vision=0/0/28 | L_hat==L_text 727/727
+## 6. 原始全零模态块（np.abs(x).sum(axis=(1,2))==0，**原始 pkl**）
+train 整块全零样本数 text=0 / audio=0 / vision=110
+valid 整块全零样本数 text=0 / audio=0 / vision=15
+ test 整块全零样本数 text=0 / audio=0 / vision=28
+test 全零 vision 的 id（28 条，最多列 30 条）: -s9qJ7ATP7w#6, 136196#0, 23656#1, 23656#9, 23656#15, 273207#0, 53609#10, 88791#15, AB1PbMaW03s#13, AB1PbMaW03s#3, AB1PbMaW03s#8, AHiA9hohKr8#0, EyoMU2yoJPY#7, UjqA6KVW2m8#3, VDkBM0ZG4q8#7, XKyumlBmix8#2, Y8dI1GTWCk4#6, ZznoGQVwTtw#4, a4PHWxILDp0#15, cW-aX4dPVfk#30, eFV7iFPYZB4#12, kg-W6-hP2Do#3, lYwgLa4R5XQ#1, lkIe41StoGI#10, lkIe41StoGI#3, lkIe41StoGI#2, lwL4hjhkid4#1, wznRBN1fWj4#6
+原始三模态**同时**整块全零样本数 train/valid/test = 0/0/0
+## 7. 自然零游程长度分布（帧级，仅在 [0, L_m) 内计数）
+train audio 游程数=3395 长度1=3391 2=0 3-5=0 6-10=1 >10=3 最长=23 || vision 游程数=3495 长度1=3260 2=47 3-5=84 6-10=55 >10=49 最长=46
+valid audio 游程数=728 长度1=727 2=0 3-5=0 6-10=0 >10=1 最长=47 || vision 游程数=781 长度1=717 2=17 3-5=25 6-10=14 >10=8 最长=45
+ test audio 游程数=727 长度1=727 2=0 3-5=0 6-10=0 >10=0 最长=1 || vision 游程数=755 长度1=700 2=12 3-5=22 6-10=13 >10=8 最长=35
+## 8. 冻结 benchmark v2 一致性（records.csv 真值 q vs 静态掩码 pkl）
+train N=3395 | q⊄b 违规=0 | q 外被改动帧（≡元素，全 0 = 区间外逐位完全一致）=0 | q 内非零元素=0 | q 命中位置数 text/audio/vision=16410/16110/15509 | 三模态全空样本数=0
+      Σb(1-q) min/med: text=2/18 audio=2/18 vision=2/18 | 支持门控 Σb·support(1-q) min/med: text=2/18 audio=1/17 vision=0/16
+valid N=728 | q⊄b 违规=0 | q 外被改动帧（≡元素，全 0 = 区间外逐位完全一致）=0 | q 内非零元素=0 | q 命中位置数 text/audio/vision=3593/3366/3350 | 三模态全空样本数=0
+      Σb(1-q) min/med: text=2/18 audio=2/19 vision=2/19 | 支持门控 Σb·support(1-q) min/med: text=2/18 audio=1/18 vision=0/17
+ test N=727 | q⊄b 违规=0 | q 外被改动帧（≡元素，全 0 = 区间外逐位完全一致）=0 | q 内非零元素=0 | q 命中位置数 text/audio/vision=3545/3386/3148 | 三模态全空样本数=0
+      Σb(1-q) min/med: text=2/18 audio=3/18 vision=3/18 | 支持门控 Σb·support(1-q) min/med: text=2/18 audio=2/17 vision=0/16
+## 9. 实际扰动强度（冻结 benchmark 全量；帧级删帧率与删能量率）
+R_frame  = Σ_{m,t}1[X_clean≠X_masked] / Σ_{m∈S}L_m : min=0.0000 p10=0.1304 med=0.2857 mean=0.2858 p90=0.4517 max=0.5000
+R_energy = Σ_{m,t:q=1}||X_clean||² / (Σ_{m,t:b=1}||X_clean||²+ε) : min=0.1577 p10=0.1679 med=0.2048 mean=0.2006 p90=0.2212 max=0.2591
+records missing_rate（requested = 区间长/L_shared）: min=0.0714 p10=0.1429 med=0.2963 mean=0.2979 p90=0.4615 max=0.5000
+中位对照: requested=0.2963 > frame-removed=0.2857 > energy-removed=0.2048 | energy/frame 中位比=0.7168（<1 ⇒ 被删帧的平均能量低于同支持区平均，掩码偏命中低能量帧）
+区间内原本全零（no-op 掩码，R_frame=0）的样本数=20/4850（0.4124%）
+## 10. 评测确定性（同一 checkpoint、同一 mask-source 连续两次 evaluate）
+（复用 determinism_check.json，生成于 2026-09-26 14:54:49；重跑请加 --determinism）
+valid/clean: arrays(float64 (728, 11)) 逐位相等=True | md5_a=fe23f18e96e9 md5_b=fe23f18e96e9
+valid/masked: arrays(float64 (728, 11)) 逐位相等=True | md5_a=0b35a063eb95 md5_b=0b35a063eb95
+test/clean: arrays(float64 (727, 11)) 逐位相等=True | md5_a=4404250b0bde md5_b=4404250b0bde
+test/masked: arrays(float64 (727, 11)) 逐位相等=True | md5_a=0d90a006b838 md5_b=0d90a006b838
+predictions.csv: 逐字节相等=True（237694 B）
+valid_metrics.json: 逐字节相等=True（1509 B）
+test_metrics.json: 逐字节相等=True（3015 B）
+结论：全精度 float64 predictions 逐位相等（max|Δ|=0.0e+00 ≤1e-12），四项指标 JSON 与 predictions.csv 逐字节相等 → 评测确定性 PASS（mask-source=static，q_md5=469a4a6f，test/masked 四项={'MAE': 0.650938, 'Corr': 0.66256, 'Acc3': 0.657497, 'F1_macro': 0.595006}）
+## 11. 根因复现：masked 视图的实际掩码来源 = **在线增广**，不是 records 真值
+代码位置: `evaluate.py` 的 `build_eval_dataset()`（改动前为 evaluate.py:139 与 evaluate.py:189-193）→ `MissingDataset(mask_prob=1.0)` + `set_epoch(EVAL_MASK_EPOCH)`；整模态缺失分支 `masks.py:361-397`（`is_lomo` → `r=1.0, start=0, length=_interval_length(L_hat, 1.0)=L_hat`，`q` 覆盖整个 `[0,L_hat)`）
+valid online q @ (seed=42, epoch=100000, mask_prob=1.0), N=728: a 全空模态计数 text/audio/vision=[22, 23, 41] | **三模态全缺失=12** | #{is_lomo∧K=3}=12 | 两集合逐样本相等=True
+      vision a 全空 41 = LOMO 命中 vision 25 + 原始 L_vision=0 15 − 交集 0 + 非 LOMO 区间恰好覆盖 [0,L_vision) 1
+ test online q @ (seed=42, epoch=100000, mask_prob=1.0), N=727: a 全空模态计数 text/audio/vision=[22, 23, 52] | **三模态全缺失=12** | #{is_lomo∧K=3}=12 | 两集合逐样本相等=True
+      vision a 全空 52 = LOMO 命中 vision 25 + 原始 L_vision=0 28 − 交集 1 + 非 LOMO 区间恰好覆盖 [0,L_vision) 0
+（对照：static 协议下三模态全空样本数 = 0/0/0，即按冻结协议为 0）
+## 耗时 14.1s | 抽样=全量 | numpy=2.2.6
