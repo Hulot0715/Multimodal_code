@@ -1,0 +1,9 @@
+# 复制为 configs/problem1.local.yaml，再按本机安装位置修改。
+# 该文件只允许覆盖 tools 段，避免不同电脑意外改变实验参数。
+
+tools:
+  ffmpeg: ffmpeg
+  ffprobe: ffprobe
+  matlab: matlab
+  openface_executable: C:/tools/OpenFace_2.2.0/FeatureExtraction.exe
+  covarep_root: C:/tools/covarep

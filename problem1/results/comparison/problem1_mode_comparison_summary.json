@@ -1,0 +1,82 @@
+{
+  "automatic": {
+    "file": "problem1_features_all100_automatic.pkl",
+    "sha256": "6ad5bb4e2248adc5a5a577eca865d1e8ff5544abdc61d695d69060f07f7ad1fa",
+    "created_at": "2026-09-25T20:11:28.224257+08:00",
+    "sample_count": 100,
+    "valid_sample_count": 80,
+    "invalid_source_sample_count": 20,
+    "alignment_unusable_sample_count": 0,
+    "total_word_count": 1931,
+    "audio_valid_position_count": 1640,
+    "vision_valid_position_count": 1610,
+    "aligned_word_position_count": 1640,
+    "audio_word_coverage": 1.0,
+    "vision_word_coverage": 0.9817073170731707,
+    "source_reason_counts": {
+      "audio_text_mismatch": 18,
+      "no_speech": 2
+    },
+    "source_decision_source_counts": {
+      "automatic_fallback": 37,
+      "automatic_rule": 63
+    },
+    "alignment_status_counts": {
+      "aligned": 60,
+      "aligned_with_warning": 20,
+      "not_applicable": 20
+    },
+    "schema_ok": true,
+    "schema_error_count": 0,
+    "schema_warning_count": 0
+  },
+  "human_assisted": {
+    "file": "problem1_features_all100_human_assisted.pkl",
+    "sha256": "f3d383a289700a91025a3bd23db08b6207639ad1e09ef07300a9c605cd5ed3f0",
+    "created_at": "2026-09-25T17:59:41.334029+08:00",
+    "sample_count": 100,
+    "valid_sample_count": 80,
+    "invalid_source_sample_count": 20,
+    "alignment_unusable_sample_count": 0,
+    "total_word_count": 1931,
+    "audio_valid_position_count": 1636,
+    "vision_valid_position_count": 1609,
+    "aligned_word_position_count": 1636,
+    "audio_word_coverage": 1.0,
+    "vision_word_coverage": 0.9834963325183375,
+    "source_reason_counts": {
+      "audio_text_mismatch": 15,
+      "language_mismatch": 3,
+      "no_speech": 2
+    },
+    "source_decision_source_counts": {
+      "automatic_rule": 63,
+      "human_confirmation": 35,
+      "human_override": 2
+    },
+    "alignment_status_counts": {
+      "aligned": 80,
+      "not_applicable": 20
+    },
+    "schema_ok": true,
+    "schema_error_count": 0,
+    "schema_warning_count": 0
+  },
+  "comparison": {
+    "sample_count": 100,
+    "agreement_count": 98,
+    "disagreement_count": 2,
+    "agreement_rate": 0.98,
+    "cohen_kappa": 0.9374999999999999,
+    "decision_confusion": {
+      "automatic_exclude__human_exclude": 19,
+      "automatic_exclude__human_keep": 1,
+      "automatic_keep__human_exclude": 1,
+      "automatic_keep__human_keep": 79
+    },
+    "changed_sample_ids": [
+      "-hnBHBN8p5A$_$6",
+      "-s9qJ7ATP7w$_$4"
+    ]
+  }
+}
