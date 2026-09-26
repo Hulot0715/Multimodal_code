@@ -7,12 +7,12 @@
 | 项目 | 内容 |
 |---|---|
 | 报告名称 | 问题三实验报告 |
-| 覆盖阶段 | 阶段 0（基础设施）、阶段 1（公共代码）、阶段 2（Baseline 模型）、阶段 3（训练 + E0）、阶段 4（评测）、**阶段 5（可解释性导出）**；第 11 节（模型数学底层逻辑）、第 12 节（赛题问题3符合性三轮审查）、**第 13 节（Validation 专项分析与误差归因，Phase B/B+）、第 14 节（扰动式模态归因与诊断性一致性，Phase C1）、第 15 节（IG 与 completeness，Phase C2）、第 16 节（Top-vs-Random deletion 忠实性验证，Phase C3）、第 17 节（可解释性文献依据与论文写作素材）** |
-| 阶段状态 | 阶段 0–5 已完成；**E0 主结果（test，赛题四项）：MAE 0.6348 / Corr 0.6639 / Accuracy 0.6836 / F1_macro 0.6163**；**附件 4「预测与解释结果 CSV」已产出**；**可解释性整改：阶段 1 冻结 + Phase A + B/B+ + C1 + C2（completeness PASS）+ C3（删除检验：IG 定位降级为辅助线索）已完成**；待办：Phase D（附件4 CSV 重做 + Text Local Evidence 方案）、E/F/G；阶段 6（消融）未执行 |
+| 覆盖阶段 | 阶段 0（基础设施）、阶段 1（公共代码）、阶段 2（Baseline 模型）、阶段 3（训练 + E0）、阶段 4（评测）、**阶段 5（可解释性导出）**；第 11 节（模型数学底层逻辑）、第 12 节（赛题问题3符合性三轮审查）、**第 13 节（Validation 专项分析与误差归因，Phase B/B+）、第 14 节（扰动式模态归因与诊断性一致性，Phase C1）、第 15 节（IG 与 completeness，Phase C2）、第 16 节（Top-vs-Random deletion 忠实性验证，Phase C3）、第 17 节（可解释性文献依据与论文写作素材）、第 18 节（文本证据映射审计与文本特征接口复现，Phase T0）** |
+| 阶段状态 | 阶段 0–5 已完成；**E0 主结果（test，赛题四项）：MAE 0.6348 / Corr 0.6639 / Accuracy 0.6836 / F1_macro 0.6163**；**附件 4「预测与解释结果 CSV」已产出**；**可解释性整改：阶段 1 冻结 + Phase A + B/B+ + C1 + C2（completeness PASS）+ C3（删除检验：IG 定位降级为辅助线索）+ Phase T0（文本证据映射审计，§18）已完成**；待办：Phase D（附件4 CSV 重做 + Text Local Evidence 方案）、E/F/G；阶段 6（消融）未执行 |
 | 依据优先级 | 赛题原文（仓库根目录 `复杂场景下多模态情感识别的数学建模与算法设计.docx`）＞ `problem3/方案设计.md` ＞ reference 文献 |
 | 缓存格式 | 分目录 `.npy`（真 mmap）+ `meta.npz`（含 `raw_text` / `seq_lens`）；unaligned 与 aligned 两套 |
 | 实验环境 | conda `multimodal` / Python 3.10.21 / RTX 4060 Laptop 8GB |
-| 编写日期 | 2026-09-24（2026-09-25 增补第 13–16 节；2026-09-26 增补第 17 节、第 11.9/14/15/16 节文献依据，并按 Phase A–C3 实测结论同步第 1.3/9.3/9.5/10/11.1/11.9.2/11.9.3/11.9.4/11.9.5/12.1–12.5 节的状态与口径） |
+| 编写日期 | 2026-09-24（2026-09-25 增补第 13–16 节；2026-09-26 增补第 17 节与**第 18 节 Phase T0**、第 11.9/14/15/16 节文献依据，并按 Phase A–C3 实测结论同步第 1.3/9.3/9.5/10/11.1/11.9.2/11.9.3/11.9.4/11.9.5/12.1–12.5 节的状态与口径） |
 
 ---
 
@@ -1499,7 +1499,7 @@ test 集结果：$Median(Top5Lift_{reg})=1.396$、$Median(Top5Lift_{cls})=1.397$
 **当前待补缺口（C3 于 2026-09-26 完成后更新）**：
 
 1. ~~**C3 Faithfulness**~~ **已完成（§16，v2 等预算协议）**：窗口严格基于有效长度 $L_{\text{eff}}$，Top 与 Random 同数量同长度，输出 `faithfulness_gain` 与 bootstrap 95% CI；六变体全部 `auxiliary_only`（sensitivity 中位增益为负、CI<0；cls:supportive 弱正但胜率 $53\%\sim55\%$）。**该未通过结论已按"辅助定位线索"口径写入 §16.3 措辞红线**；
-2. **Text Local Evidence（仍未决，Phase D 前必须决策）**：C1 已显示扰动归因下"主要参考模态"大量为 text（test 525/727 reg、560/727 cls），而赛题要求给出**主要参考模态内**的局部片段重要性——若主模态为 text，则必须给出可信的文本片段证据，**不能继续以已降级为 diagnostic 的 cross-attention token Top-3 代替**。候选方案（token 级 IG/occlusion + 与 `raw_text` 的近似对齐，或明确声明文本证据以模态级贡献 + 全文呈现并说明局限）须在 Phase D 重做附件 4 CSV/解释卡之前决策。
+2. **Text Local Evidence（仍未决，Phase D 前必须决策）**：C1 已显示扰动归因下"主要参考模态"大量为 text（test 525/727 reg、560/727 cls），而赛题要求给出**主要参考模态内**的局部片段重要性——若主模态为 text，则必须给出可信的文本片段证据，**不能继续以已降级为 diagnostic 的 cross-attention token Top-3 代替**。候选方案（token 级 IG/occlusion + 与 `raw_text` 的近似对齐，或明确声明文本证据以模态级贡献 + 全文呈现并说明局限）须在 Phase D 重做附件 4 CSV/解释卡之前决策。**前置已就绪（Phase T0，§18）**："原始文本 ↔ token ↔ 特征位置"映射已由 T0 审计确认（tokenizer = `bert-base-uncased`、`text[:,j,:]` = BERT 第 12 层隐状态、有效位置集合 $V_t$ 已定义），上述候选方案可直接建立在该映射之上；但 T0 只证明映射成立，**不改变文本局部证据的证据等级**（仍受 §16.3 措辞链条约束）。
 
 其他边界：text 未接入 IG（理由见 15.1，其模态级贡献由 C1 覆盖）；$K{=}32$ 为固定第一版，16/64/128 稳定性对照列为可选（15.2 的右端点对照已表明误差随 $K$ 按收敛阶缩减）；全程冻结 E0——模型、checkpoint、预测结果零改动（`--compare-frozen` 逐位一致）。
 
@@ -1682,6 +1682,94 @@ text = "\n".join((p.extract_text() or "") for p in r.pages)   # 之后按关键�
 | [L10] | Wan, J., Gong, C., & Fu, G. (2026). Locate and Explain: Joint Multimodal Emotion Cause Extraction and Summarization in Conversation. *ACL 2026* (Vol. 1: Long Papers), 43472–43489. | ✅ `08_Wan_2026_Locate_and_Explain.pdf` |
 
 > **篇幅受限时的最小引用集（建议保留 7 篇）**：[L1] [L2] [L3] [L4] [L5] [L6] [L7]（即 DFG / 综述 / DIME / IG / Attention-is-not-Explanation / Sanity Checks / RISE），它们已足以把 §17.1 的三层链条与 §17.2 的六条结论完整覆盖；[L8] [L9] [L10] 视篇幅取舍。
+
+---
+
+## 18. Phase T0：文本证据映射审计与文本特征接口复现（2026-09-26 增补）
+
+### 18.1 本节定位与实测依据
+
+本节回应 §15.5 待补缺口 2（Text Local Evidence）与 §16.4 第 3 条（text 主导但缺局部证据）。要给出"主要参考模态内可回溯的文本片段证据"，前提是**先把"特征位置 ↔ token ↔ 原始文本"这条链打通**。Phase T0 即为此做的**离线审计**：
+
+- **只审计，不改 E0、不把 mask 接入模型**，`outputs/default/` 冻结产物零改动；
+- 脚本：[audit_text_mapping.py](../problem3/experiments/baseline_cross_attn/audit_text_mapping.py)（`problem3/`）；
+- 产物：`problem3/experiments/baseline_cross_attn/outputs/text_evidence_v1/`（`T0_mapping_audit.json`、`T0_extract_{train,valid,test}.npz`、`T0_audit.log`）。
+
+审计回答三个问题：① `text[:,j,:]` 与 `text_bert` 的 token 位置 j 是否一一对应；② 用的是哪个 tokenizer；③ `text` 是否等于某个预训练模型在给定输入下的隐状态。
+
+### 18.2 结论一：结构不变量（`text_bert` 三通道语义确认）
+
+`text_bert` 形状 `(N,3,50)`、dtype `int64`；实测确认为 `[input_ids, attention_mask, token_type_ids]`：
+
+| 不变量 | train | valid | test |
+|---|---|---|---|
+| `pad_id == 0` 一致 | 1.000 | 1.000 | 1.000 |
+| `CLS` 位于位置 0 | 1.000 | 1.000 | 1.000 |
+| `SEP` 位于最后一个有效位 | 1.000 | 1.000 | 1.000 |
+| `token_type_ids` 全 0 | 1.000 | 1.000 | 1.000 |
+| `attention_mask` 为连续前缀 | 1.000 | 1.000 | 1.000 |
+| `raw_text` 存在 | ✅ | ✅ | ✅ |
+
+有效长度 $L_t=\sum_j\text{mask}[j]$ 实测：train 中位 22（min 3 / max 50）、valid 中位 23.5、test 中位 23；**截断到 $L_{\max}=50$ 的样本** train 253/3395（7.45%）、valid 47/728（6.46%）、test 52/727（7.15%）。
+
+由此确定**有效 token 位置集合**（供本节与 §11.9.3 的文本证据定位使用）：
+
+$$\boxed{\ V_t=\{j:\text{mask}[j]=1,\ \text{token\_id}[j]\notin\{101,102,0\}\}\ }$$
+
+即从有效前缀中再排除 `[CLS]`(101)、`[SEP]`(102)、`[PAD]`(0)，只保留真正的词/WordPiece 位置。
+
+### 18.3 结论二：tokenizer 判定为 `bert-base-uncased`
+
+用 `bert-base-uncased` 对 `raw_text` 重新 tokenize，与 pkl 存储的 token ids 逐位比较：
+
+| split | 抽查条数 | exact-match 率 | 前缀匹配率 | 判定 |
+|---|---|---|---|---|
+| train | 200 | 1.000 | 1.000 | `bert-base-uncased` |
+| valid | 200 | 1.000 | 1.000 | `bert-base-uncased` |
+| test | 200 | 1.000 | 1.000 | `bert-base-uncased` |
+
+### 18.4 结论三：`text[:,j,:]` 即 BERT 最后一层隐状态
+
+用冻结 `bert-base-uncased` 对 `text_bert` 重新前向，抽样 64 条训练样本，在有效 token 位置上统计与 pkl `text` 的逐层平均余弦：
+
+| 层 | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | **12** |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 平均余弦 | 0.2014 | 0.2742 | 0.3169 | 0.3485 | 0.3890 | 0.4283 | 0.4647 | 0.5054 | 0.5603 | 0.6288 | 0.7451 | 0.8285 | **1.0000** |
+
+$$\boxed{\ \operatorname{CosSim}\big(\text{text}[j],\ \text{BERT}^{(12)}_j\big)=1.0000\quad(j\in V_t)\ },\qquad \text{verdict}=\texttt{feature\_pos\_matches\_bert\_hidden}$$
+
+即：赛题 pkl 中的 `text (50×768)` 可用同一个 `bert-base-uncased` 在本地重新算出，且与存储值数值一致。这条链由此闭合：
+
+$$\boxed{\ \text{raw text}\ \leftrightarrow\ \text{WordPiece}\ \leftrightarrow\ \text{token position}\ \leftrightarrow\ 768\text{D feature}\ }$$
+
+### 18.5 结论四：padding 位置隐状态非零（对文本证据定位的影响）
+
+BERT 的 attention mask 只阻止 `[PAD]` 作为有效 key/value 被使用，**不强制** `[PAD]` 位置输出为零。实测存在非零 padding 行的样本：train 3142/3395（92.5%）、valid 681/728（93.5%）、test 675/727（92.8%）；padding 行范数上界约 15.9–16.4，与有效位置范数均值（≈14.7）同量级。附件 4 的 20 条专项样本中 18 条亦存在非零 padding 行。
+
+**对 Problem 3 的直接后果**：
+
+1. 文本证据定位**不得以"对应 `text[j]` 是否为零"判断位置有效性**，必须用 `attention_mask`（§18.2 的 $V_t$）；
+2. 与 §12.2 R2-2（文本无掩码池化是否有隐患）的关系需**更正口径**：R2-2 原判据为"`text.npy` 是否存在全零 token 行"（实测 0 行，故判 ✅ 当前不成立）；T0 表明 padding 行**本就非零**，因此"没有全零行"并不能证明没有 padding 泄漏——R2-2 的判据不充分，仅可保留"当前数据未触发崩溃"这一有限结论。E0 后端 Transformer 未再给 text 加 mask，padding 行隐状态会进入池化/注意力，属需单独审计的口径问题（**本轮不改模型**，仅登记）。
+
+### 18.6 对问题三的用途与边界
+
+| 用途 | 说明 |
+|---|---|
+| 证据可追溯 | 关键证据落回到 `text[j]` 后，可经 tokenizer 映射回 `raw_text` 的具体词/WordPiece 片段，再据 §18.2 的 $V_t$ 排除 `[CLS]/[SEP]/[PAD]`，从而支持"删除该 phrase → 重新 BERT 编码 → 重新预测"的扰动验证（Problem 3 的"可追溯"要求） |
+| 为 §15.5 缺口 2 提供前置 | 明确了文本侧的"位置 ↔ 原文"映射与掩码口径，Text Local Evidence 方案（token 级 IG / occlusion + 与 `raw_text` 对齐）可直接建立在此之上 |
+| **边界（不得越级）** | T0 只证明"赛题已有 `50×768` 的生成方式可复现"，**不构成任何证据强度结论**；文本局部证据的**证据等级仍受 §16.3 措辞链条约束**（候选/辅助线索级别），不得因映射关系成立而升级为"关键证据" |
+
+### 18.7 命令与复现
+
+```bash
+cd problem3
+conda activate multimodal
+# 产出：experiments/baseline_cross_attn/outputs/text_evidence_v1/
+#       T0_mapping_audit.json / T0_extract_{train,valid,test}.npz / T0_audit.log
+python experiments/baseline_cross_attn/audit_text_mapping.py
+```
+
+> **跨问题引用**：T0 同时补强了问题一的文本分支（特征提取流程的定义与复现），角度相同、落点不同，记录见 [problem1_实验报告.md](problem1_实验报告.md) 第 2–4 节。
 
 ---
 
