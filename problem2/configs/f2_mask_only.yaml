@@ -1,0 +1,71 @@
+# 问题二 · 消融 F2：仅随机连续缺失、无缺失感知/无动态门控的普通模型
+# 由 configs/default.yaml 拷贝，改动仅两处：
+#   (1) mask.mask_prob 保持 0.5（在线随机连续缺失增强与 F0v2 **完全一致**）；
+#   (2) 新增 model 节：四项结构开关全部置 false（默认值均为 true = F0v2 行为，见
+#       src/models/model.py::MRNetConfig 与 src/config.py::ModelConfig 的 docstring）。
+# p_lomo=0（主协议）、seed 42、早停准则 S_val^masked、全部超参（含 λ_r=0.2）与 F0v2 相同，
+# 因此 F1 → F2 → F0v2 是"同一训练数据协议下逐层加回机制"的三级对比：
+#   F1  = 普通结构 + 无缺失增强（mask_prob=0）
+#   F2  = 无缺失感知结构 + 随机连续置零增强（本文件）
+#   F0v2= 完整 MR-Net（缺失感知编码器 + mask-aware cross-attn + 可用性门控 + 重建）+ 同样的增强
+#
+# 四项开关的语义：
+#   missing_aware_embed=false   编码器 h = W·x + pos，不加 e_valid/e_missing/e_pad
+#                               （即"直接把标准化后的 x 送 encoder"）
+#   mask_key_padding=false      encoder self-attn / 主路径 cross-attn / 重建分支 cross-attn
+#                               都不传 key_padding_mask（缺失位置不再被屏蔽）
+#   gate_use_availability=false 门控输入只用 [z_t;z_a;z_v]，不含 u_m / r_L
+#   hard_mask=false             门控不做 -inf 硬屏蔽，退化为普通 softmax
+# **不受这四项影响的数值兜底（必须保留）**：逐模态 all-missing 仍跳过 attention 并取 e_null；
+# 三模态全缺失仍跳过融合、输出全局先验 —— 它们防 NaN，不是"机制增益"。
+#
+# 用法（problem2/ 下，conda multimodal）：
+#   python -m src.train --config configs/f2_mask_only.yaml --run-name f2
+#   python -m src.evaluate --config configs/f2_mask_only.yaml --run-name f2   # 默认 static
+
+seed: 42                      # 全局随机种子（在线掩码 = (seed, epoch, index) 派生）
+
+data:
+  pkl_path: data/train/aligned_50.pkl                                  # 训练/验证/测试主数据（948 MB，进程内只加载一次）
+  static_mask_pkl: 随机掩码后的数据集/aligned_50_static_shared_mask.pkl # 静态 shared 掩码副本（固定 benchmark）
+  static_mask_csv: 随机掩码后的数据集/static_shared_mask_records.csv     # 静态掩码记录（重建 q 并做一致性断言）
+  attachment3_dir: data/test/对齐版本                                   # 附件3 逐样本 pkl（30 个，无 text 特征/无标签）
+  stats_split: train                                                   # μ/σ 只由该 split 的 clean 有效帧估计
+
+normalize:
+  standardize_text: false     # text 不标准化（与 problem3 规范一致）；音频/视觉在有效帧上做 z-score
+  std_eps: 1.0e-6             # σ 下限，避免除零
+
+mask:
+  modalities: [text, audio, vision]  # 模态顺序固定，不得改动（掩码行序与它绑定）
+  t_len: 50                   # 对齐后的时序长度
+  k_min: 1                    # 缺失模态数 K ~ U{k_min..k_max}
+  k_max: 3
+  p_lomo: 0.0                 # 整模态缺失极端样本概率（主协议 0；见 default.yaml 同字段注释）
+  p_shared: 0.5               # 以该概率令缺失模态共享同一区间，否则各模态独立采样区间
+  r_min: 0.10                 # 缺失率 r ~ U(r_min, r_max)，区间长度 L = min(L_hat, max(1, round(r·L_hat)))
+  r_max: 0.50
+  position_modes: [front, middle, back, random]  # 等概率位置模式（middle 令区间中心对准 L_hat/2）
+  l_min: 2                    # 附件3 零游程推断阈值（主口径 2）
+  mask_prob: 0.5              # 与 F0v2 相同的在线掩码增强（≈50% 干净 + 50% 掩码）
+  use_modality_support: true  # 支撑门控（text: attention_mask；音/视: 最后一个非零位置）
+
+model:                        # ★ F2 新增节：四项结构开关全部关闭（默认均为 true = F0v2）
+  missing_aware_embed: false
+  mask_key_padding: false
+  gate_use_availability: false
+  hard_mask: false
+
+train:                        # 与 F0v2 完全一致的冻结超参
+  batch_size: 32
+  epochs: 50
+  lr: 1.0e-4
+  weight_decay: 1.0e-4
+  lambda_cls: 0.3             # 分类损失权重
+  lambda_rec: 0.2             # 掩码帧重建损失权重（保持与 F0v2 一致，不去掉重建项）
+  lambda_con: 0.0             # clean-masked 表示一致性权重（默认 0，仅作消融）
+  lambda_pc: 0.0              # 回归-分类极性一致性（仅消融，默认关闭）
+  early_stop_patience: 8
+  grad_clip: 5.0
+  amp: true                   # bf16 混合精度
+  num_workers: 0              # Windows spawn 下必须为 0

@@ -1,0 +1,30 @@
+{
+  "n_samples": 30,
+  "n_unique_ids": 30,
+  "n_all_missing": {
+    "text": 0,
+    "audio": 0,
+    "vision": 0
+  },
+  "n_all_modalities_missing": 0,
+  "class_counts": {
+    "Negative": 3,
+    "Neutral": 12,
+    "Positive": 15
+  },
+  "strength_min": -1.1386,
+  "strength_max": 1.4711,
+  "strength_mean": 0.29538333333333333,
+  "strength_bins": {
+    "[-3,-2)": 0,
+    "[-2,-1)": 2,
+    "[-1,0)": 4,
+    "[0,1)": 22,
+    "[1,2)": 2,
+    "[2,3]": 0
+  },
+  "checkpoint": "D:\\Study\\Project\\math_modeling_E\\Multimodal_code\\problem2\\outputs\\f0v2\\checkpoints\\best.pt",
+  "checkpoint_epoch": 6,
+  "l_min": 2,
+  "cache_dir": "D:\\Study\\Project\\math_modeling_E\\Multimodal_code\\problem2\\data\\cache_attachment3"
+}

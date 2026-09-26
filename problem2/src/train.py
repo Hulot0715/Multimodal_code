@@ -250,6 +250,9 @@ def main(argv=None) -> int:
     model_cfg = MRNetConfig(t_len=int(cfg.mask.t_len))
     model_cfg.use_fusion_query = bool(args.use_fusion_query)
     model_cfg.use_cross = not bool(args.no_cross)
+    # F2 结构消融开关（config 的 model 节；默认全 True = F0v2 行为，见 configs/f2_mask_only.yaml）
+    for _k in ("missing_aware_embed", "mask_key_padding", "gate_use_availability", "hard_mask"):
+        setattr(model_cfg, _k, bool(getattr(cfg.model, _k)))
 
     logger.info("run_dir=%s (config=%s, overridden=%s)", run_dir, cfg_path, overridden)
     logger.info("device=%s | 冻结口径 d=%d h=%d enc=%d cross=%d | fusion_query=%s cross=%s | "
@@ -258,6 +261,10 @@ def main(argv=None) -> int:
                 model_cfg.cross_layers, model_cfg.use_fusion_query, model_cfg.use_cross,
                 cfg.train.lambda_cls, cfg.train.lambda_rec, cfg.train.lambda_con,
                 cfg.train.lambda_pc, cfg.mask.mask_prob, cfg.train.early_stop_patience)
+    logger.info("结构开关（F2）：missing_aware_embed=%s mask_key_padding=%s "
+                "gate_use_availability=%s hard_mask=%s",
+                model_cfg.missing_aware_embed, model_cfg.mask_key_padding,
+                model_cfg.gate_use_availability, model_cfg.hard_mask)
 
     # ---- 数据：train（在线掩码混合）+ 固定掩码 valid + clean valid -------------------------
     stats = build_train_stats(cfg.data.pkl_path, cfg.data.stats_split, cfg.normalize.std_eps)

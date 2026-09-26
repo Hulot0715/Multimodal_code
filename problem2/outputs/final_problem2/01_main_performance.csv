@@ -1,0 +1,8 @@
+split,view,n,MAE,Corr,Acc3,F1_macro,Agreement,S_val,Gap_MAE,Gap_Corr,Gap_Acc,Gap_F1
+valid,clean,728,0.6015,0.632819,0.611264,0.5789,0.778846,0.726581,,,,
+valid,masked_static,728,0.610864,0.621292,0.625,0.592564,0.774725,0.731600,0.0094,0.0115,-0.0137,-0.0137
+test,clean,727,0.645594,0.668035,0.664374,0.604384,0.836314,0.748794,,,,
+test,masked_static,727,0.657176,0.657214,0.653370,0.595083,0.829436,0.741883,0.0116,0.0108,0.0110,0.0093
+"# 主模型 F0v2；aligned_50；seed=42；mask_source=static；p_lomo=0；checkpoint=outputs/f0v2/checkpoints/best.pt（best epoch 6/14, md5 d8c5581ac4329746037a78d7cb1ab8f3）",,,,,,,,,,,,
+"# Gap_MAE=MAE_masked-MAE_clean；Gap_Corr=Corr_clean-Corr_masked；Gap_Acc=Acc_clean-Acc_masked；Gap_F1=F1_clean-F1_masked（正数=退化，越小越好）",,,,,,,,,,,,
+"# S_val = 0.25*[(1-MAE/6)+(Corr+1)/2+Acc3+F1_macro]；Agreement=回归符号(评价口径clip(-3,3))与三分类预测一致率",,,,,,,,,,,,

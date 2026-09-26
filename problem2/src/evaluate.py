@@ -22,8 +22,11 @@
   ``static`` = 冻结 benchmark（``随机掩码后的数据集/aligned_50_static_shared_mask.pkl`` +
   ``static_shared_mask_records.csv`` 重建的 ``q`` 真值，跨模型完全一致的评测集）；
   ``online`` = 固定在线掩码（``mask_prob=1.0`` + 固定 ``EVAL_MASK_EPOCH``），保留用于对照。
-  两者的差别是**协议级**的：在线协议含 ``p_lomo=0.05`` 的整模态缺失分支（``r=1, s=0``，
-  ``q`` 覆盖整个 ``[0, L_hat)``），在 ``K=3`` 时会把三个模态同时整段置零；
+  两者的差别是**协议级**的：在线协议含整模态缺失分支（``r=1, s=0``，``q`` 覆盖整个
+  ``[0, L_hat)``），在 ``K=3`` 时会把三个模态同时整段置零；该分支由 ``mask.p_lomo`` 控制，
+  **主协议已置 0**（题面只要求"部分连续时段不可用"，整模态缺失降级为 §6.4 的单独 stress
+  test），故当前 online 口径不产生三模态全空；旧 F0（``outputs/f0``）的 ``p_lomo=0.05`` 口径
+  含 12 条三模态全空样本，仅作历史对照；
   static 协议的区间恒为共享区间 ``[s, s+L) ⊆ [0, L_shared)`` 且 ``r ≤ r_max``，
   不产生三模态同时全空。clean 视图两组共用（``mask_prob=0.0``，不含任何人工遮蔽）；
 - 实际使用的来源与 ``q`` 指纹（``md5(q.tobytes())`` 前 8 位）写入日志与 metrics JSON。
@@ -105,7 +108,8 @@ def build_eval_dataset(cfg, split: str, view: str, stats: dict, mask_source: str
 
     - ``static``：``StaticBenchmarkDatasetWithClean``（冻结 benchmark pkl + records.csv 真值 q）；
     - ``online``：``MissingDataset(mask_prob=1.0)`` + ``set_epoch(EVAL_MASK_EPOCH)``
-      （固定在线增广，同一 ``(seed, epoch, index)`` 派生同一 ``q``；含 ``p_lomo`` 分支）。
+      （固定在线增广，同一 ``(seed, epoch, index)`` 派生同一 ``q``；整模态缺失分支由
+      ``mask.p_lomo`` 控制，主协议为 0）。
     """
     if view == "clean":
         return MissingDataset(cfg.data.pkl_path, split, stats, cfg=cfg.mask, seed=cfg.seed,
@@ -142,7 +146,8 @@ def parse_args(argv=None):
     p.add_argument("--splits", default="valid,test", help="逗号分隔，可选 valid/test")
     p.add_argument("--mask-source", default="static", choices=("static", "online"),
                    help="masked 视图的掩码来源：static=冻结 benchmark 的 records.csv 真值 q（默认）；"
-                        "online=固定在线增广（mask_prob=1.0 + EVAL_MASK_EPOCH，含 p_lomo 整模态缺失分支）")
+                        "online=固定在线增广（mask_prob=1.0 + EVAL_MASK_EPOCH，整模态缺失分支由 "
+                        "mask.p_lomo 控制，主协议为 0）")
     p.add_argument("--dump-arrays", action="store_true",
                    help="额外写 <run>/arrays_<split>_<view>.npy（float64，列顺序 pred_raw, pred_clip, "
                         "label, cls_label, logits[0..2], safeguard, w[0..2]），供确定性逐位比对")
@@ -188,7 +193,8 @@ def main(argv=None) -> int:
     mask_source = str(args.mask_source)
     logger.info("masked 视图掩码来源 mask_source=%s（%s）", mask_source,
                 "冻结 benchmark 的 records.csv 真值 q，默认口径" if mask_source == "static"
-                else "固定在线增广 mask_prob=1.0 + EVAL_MASK_EPOCH（对照口径，含 p_lomo 分支）")
+                else "固定在线增广 mask_prob=1.0 + EVAL_MASK_EPOCH（对照口径，"
+                     f"p_lomo={cfg.mask.p_lomo}）")
     out: dict[str, dict] = {}
     lb_rows: list[dict] = []
     pred_rows: list[dict] = []

@@ -1,0 +1,87 @@
+{
+  "before": {
+    "valid/clean": {
+      "pred_md5": "6fd7b91d467ab5d218ace58f2bddcc99",
+      "MAE": 0.6015,
+      "Corr": 0.632819,
+      "Acc3": 0.611264,
+      "F1_macro": 0.5789,
+      "n": 728,
+      "epoch": 6,
+      "q_md5": "clean"
+    },
+    "valid/masked": {
+      "pred_md5": "9b6e4cd7f112895c4446c4ba1fcc715a",
+      "MAE": 0.610864,
+      "Corr": 0.621292,
+      "Acc3": 0.625,
+      "F1_macro": 0.592564,
+      "n": 728,
+      "epoch": 6,
+      "q_md5": "99f9fcef"
+    },
+    "test/clean": {
+      "pred_md5": "c9880e9e0c5619fbce64ee331e70f481",
+      "MAE": 0.645594,
+      "Corr": 0.668035,
+      "Acc3": 0.664374,
+      "F1_macro": 0.604384,
+      "n": 727,
+      "epoch": 6,
+      "q_md5": "clean"
+    },
+    "test/masked": {
+      "pred_md5": "fd3fec19290f9427c3cd16975557979b",
+      "MAE": 0.657176,
+      "Corr": 0.657214,
+      "Acc3": 0.65337,
+      "F1_macro": 0.595083,
+      "n": 727,
+      "epoch": 6,
+      "q_md5": "469a4a6f"
+    }
+  },
+  "after": {
+    "valid/clean": {
+      "pred_md5": "6fd7b91d467ab5d218ace58f2bddcc99",
+      "MAE": 0.6015,
+      "Corr": 0.632819,
+      "Acc3": 0.611264,
+      "F1_macro": 0.5789,
+      "n": 728,
+      "epoch": 6,
+      "q_md5": "clean"
+    },
+    "valid/masked": {
+      "pred_md5": "9b6e4cd7f112895c4446c4ba1fcc715a",
+      "MAE": 0.610864,
+      "Corr": 0.621292,
+      "Acc3": 0.625,
+      "F1_macro": 0.592564,
+      "n": 728,
+      "epoch": 6,
+      "q_md5": "99f9fcef"
+    },
+    "test/clean": {
+      "pred_md5": "c9880e9e0c5619fbce64ee331e70f481",
+      "MAE": 0.645594,
+      "Corr": 0.668035,
+      "Acc3": 0.664374,
+      "F1_macro": 0.604384,
+      "n": 727,
+      "epoch": 6,
+      "q_md5": "clean"
+    },
+    "test/masked": {
+      "pred_md5": "fd3fec19290f9427c3cd16975557979b",
+      "MAE": 0.657176,
+      "Corr": 0.657214,
+      "Acc3": 0.65337,
+      "F1_macro": 0.595083,
+      "n": 727,
+      "epoch": 6,
+      "q_md5": "469a4a6f"
+    }
+  },
+  "identical": true
+}

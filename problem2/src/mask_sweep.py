@@ -10,6 +10,10 @@
   于是每个模态至少保留 50%，**完全是"局部连续缺失"**，不含任何整模态擦除。
 - 位置：``middle``（主结果，区间中心对准 ``L_shared/2``）、``front``（起点 0）、
   ``back``（起点 ``L_shared - L_miss``）各跑一遍，front/back 只作附录表格。
+- **施加掩码的模态**：``--modalities {all,text,audio,vision}``（默认 ``all`` = 三模态共享同一区间
+  全部置零，即原有行为）。取单个模态时只有该模态的 q 行置 1、其余模态完全干净
+  （用于"缺失模态类型"对照）；区间长度/位置协议不变，故不同模态的缺失**帧数不同**
+  （各自 q 落在同一 ``[start, start+L_miss)`` 区间内）。
 - 预处理只走唯一入口 :func:`dataset.normalize_with_avail`（clean 统计量先算好，
   ``q`` 由本脚本给出、``l_hat`` 与 ``support_lengths`` 取自 clean 视图），
   掩码置零后送模型；``a_{m,t} = b_{m,t}·(1-q_{m,t})``，``b_{m,t} = 1[t < L_m]``
@@ -50,10 +54,22 @@
 
 产物：``outputs/f0/mask_sweep.csv``、``outputs/f0/mask_sweep.json``，并在终端打印 Markdown 表。
 
+"缺失规律"模式（``--regularity-dir``，可选，默认关闭 = 上面全部行为不变）
+------------------------------------------------------------------------
+给 ``--regularity-dir DIR`` 时进入"缺失规律"三组受控实验（同一 checkpoint、同一区间协议），
+只写 ``DIR/{rate.csv, modality.csv, position.csv, regularity.json}``，不写 ``mask_sweep.*``：
+
+1. ``rate``：``position=middle``、三模态全遮，``r ∈ {0.0, 0.1, 0.3, 0.5}``（r=0 为参照点）；
+2. ``modality``：``position=middle``、``r=0.3``，分别只遮 ``text`` / ``audio`` / ``vision``；
+3. ``position``：``r=0.3``、三模态全遮，``position ∈ {front, middle, back}``。
+
 用法（在 ``problem2/`` 下、conda ``multimodal`` 环境）::
 
     python -m src.mask_sweep --config configs/default.yaml \
         --checkpoint outputs/f0/checkpoints/best.pt --split valid
+    python -m src.mask_sweep --config configs/default.yaml \
+        --checkpoint outputs/f0v2/checkpoints/best.pt --split valid \
+        --regularity-dir outputs/f0v2/regularity
 """
 from __future__ import annotations
 
@@ -142,14 +158,21 @@ def clean_sample_arrays(split_data: dict, i: int):
 # --------------------------------------------------------------------------------------
 def build_chunk(split_data: dict, stats: dict, idxs, position: str, r: float, *,
                 use_modality_support: bool, standardize_text: bool, std_eps: float,
-                x_ref: dict | None = None) -> dict:
+                x_ref: dict | None = None, q_modalities: tuple = MODALITIES) -> dict:
     """构造一个 chunk 的掩码视图/掩码，并统计"输入确实被改了"的量。
 
     ``x_ref``：r=0 的模型输入视图（全 split 堆叠后的 ``{m: (N,T,d_m)}``）。
     为 ``None`` 时表示本次就是 r=0 参考跑（``n_changed_frames`` 恒为 0）。
+    ``q_modalities``：区间内被置零的模态子集（默认全部三个 = 原有行为）。
     """
     if x_ref is None and float(r) != 0.0:
         raise ValueError("x_ref=None 只允许用于 r=0 的参考跑")
+    q_mods = tuple(q_modalities)
+    for m in q_mods:
+        if m not in MODALITIES:
+            raise ValueError(f"q_modalities 含未知模态 {m!r}（允许 {MODALITIES}）")
+    if not q_mods:
+        raise ValueError("q_modalities 不能为空")
     x_masked = {m: [] for m in MODALITIES}
     a_list, sup_list = [], []
     n_changed = 0
@@ -176,7 +199,9 @@ def build_chunk(split_data: dict, stats: dict, idxs, position: str, r: float, *,
         t_len = int(audio.shape[0])
         q = np.zeros((len(MODALITIES), t_len), dtype=bool)
         if l_miss > 0:
-            q[:, start:start + l_miss] = True
+            for j, m in enumerate(MODALITIES):
+                if m in q_mods:
+                    q[j, start:start + l_miss] = True
 
         out = normalize_with_avail(
             text, audio, vision, tb, stats, q=q, l_hat=int(max(lens)),
@@ -198,7 +223,7 @@ def build_chunk(split_data: dict, stats: dict, idxs, position: str, r: float, *,
             if l_miss > 0:
                 seg = xc[q[j]]
                 n_changed_q_nonzero += int(np.count_nonzero(np.any(seg != 0.0, axis=-1)))
-            n_expected += int(l_miss)
+            n_expected += int(l_miss) if (l_miss > 0 and m in q_mods) else 0
             # 结构性证据：a 的零位置（a 不为全 1）、x 在 a=0 处必须严格为 0、a ∩ q = ∅
             n_a_zero += int(np.count_nonzero(~a[j]))
             n_x_zero += int(np.count_nonzero(np.all(xm == 0.0, axis=-1)))
@@ -211,7 +236,7 @@ def build_chunk(split_data: dict, stats: dict, idxs, position: str, r: float, *,
             if l_m > 0:                                        # b_{m,t} = 1[t < L_m]
                 seg = xc64[:l_m]
                 e_support += float(np.sum(seg * seg, dtype=np.float64))
-            if l_miss > 0:                                     # q 帧（q ⊆ [0, L_shared) ⊆ support）
+            if l_miss > 0 and m in q_mods:                     # q 帧（q ⊆ [0, L_shared) ⊆ support）
                 seg = xc64[start:start + l_miss]
                 e_missing += float(np.sum(seg * seg, dtype=np.float64))
             if not bool(a[j].any()):
@@ -264,8 +289,12 @@ def _tensors(chunk: dict, device):
 def run_combo(model, split_data: dict, stats: dict, labels: np.ndarray, cls_labels: np.ndarray,
               position: str, r: float, device, batch_size: int, n: int, *,
               use_modality_support: bool, standardize_text: bool, std_eps: float,
-              x_ref: dict | None = None, return_inputs: bool = False) -> dict:
-    """返回该组合的完整结果（四项指标 + 逐样本预测 + "输入被改了"的统计量）。"""
+              x_ref: dict | None = None, return_inputs: bool = False,
+              q_modalities: tuple = MODALITIES) -> dict:
+    """返回该组合的完整结果（四项指标 + 逐样本预测 + "输入被改了"的统计量）。
+
+    ``q_modalities``：区间内被置零的模态子集（默认三个全遮 = 原有行为）。
+    """
     preds, logits_all, ws, safes = [], [], [], []
     n_changed = n_changed_clean = n_changed_q_nonzero = n_expected = 0
     n_a_zero = n_x_zero = 0
@@ -281,7 +310,8 @@ def run_combo(model, split_data: dict, stats: dict, labels: np.ndarray, cls_labe
         idxs = np.arange(s, min(int(n), s + int(batch_size)))
         chunk = build_chunk(split_data, stats, idxs, position, r,
                             use_modality_support=use_modality_support,
-                            standardize_text=standardize_text, std_eps=std_eps, x_ref=x_ref)
+                            standardize_text=standardize_text, std_eps=std_eps, x_ref=x_ref,
+                            q_modalities=q_modalities)
         x, a, sup = _tensors(chunk, device)
         with torch.no_grad():
             fwd = model(x, a, sup, compute_recon=False)
@@ -331,6 +361,7 @@ def run_combo(model, split_data: dict, stats: dict, labels: np.ndarray, cls_labe
         "logits": logits,
         "w": w,
         "safeguard": int(np.count_nonzero(safeguard)),
+        "safeguard_arr": safeguard,
         "raw_absmax": float(np.max(np.abs(pred_raw))) if pred_raw.size else float("nan"),
         "n_changed_frames": int(n_changed),
         "n_changed_vs_dataset_clean_view": int(n_changed_clean),
@@ -347,6 +378,7 @@ def run_combo(model, split_data: dict, stats: dict, labels: np.ndarray, cls_labe
         "sum_l_m": int(sum_l_m),
         "l_shared_median": float(np.median(l_shared)),
         "l_shared_min": int(l_shared.min()),
+        "l_shared_max": int(l_shared.max()),
         "l_miss_median": float(np.median(l_miss)),
         "n_samples_l_shared_zero": int(np.count_nonzero(l_shared == 0)),
         "n_all_missing": {m: int(v) for m, v in n_all_missing.items()},
@@ -496,6 +528,225 @@ def print_paired_table(rows: list[dict]) -> None:
 
 
 # --------------------------------------------------------------------------------------
+# "缺失规律"三组受控实验（--regularity-dir；协议与主 sweep 完全一致，只按组切分维度）
+# --------------------------------------------------------------------------------------
+REG_RS = (0.0, 0.1, 0.3, 0.5)          # 规律1：缺失率/时长（含 r=0 参照点）
+REG_R_MAIN = 0.3                       # 规律2/3 固定缺失率
+REG_POSITIONS = ("front", "middle", "back")   # 规律3：缺失位置
+REG_CSV_FIELDS = ["group", "position", "r", "modalities", "l_shared_median", "l_miss_median",
+                  "n_changed_frames", "n_missing_frames_expected", "R_frame", "R_energy",
+                  "MAE", "Corr", "Acc3", "F1_macro",
+                  "d_pred_median", "d_pred_mean",
+                  "w_text_mean", "w_audio_mean", "w_vision_mean",
+                  "safeguard", "n_all_modalities_missing", "determinism_identical"]
+
+
+def _reg_row(group: str, position: str, r: float, mods: tuple, res: dict,
+             delta: dict) -> dict:
+    row = {"group": group, "position": position, "r": float(r),
+           "modalities": "+".join(mods) if len(mods) > 1 else mods[0],
+           "l_shared_median": res["l_shared_median"], "l_miss_median": res["l_miss_median"],
+           "n_changed_frames": res["n_changed_frames"],
+           "n_missing_frames_expected": res["n_missing_frames_expected"],
+           "R_frame": round(res["R_frame"], 10), "R_energy": round(res["R_energy"], 10),
+           "d_pred_median": delta["median"], "d_pred_mean": delta["mean"],
+           "safeguard": res["safeguard"],
+           "n_all_modalities_missing": res["n_all_modalities_missing"],
+           "determinism_identical": bool(res.get("det_identical", True))}
+    row.update({k: res["metrics"][k] for k in FOUR})
+    for j, m in enumerate(MODALITIES):
+        row[f"w_{m}_mean"] = round(float(np.mean(res["w"][:, j])), 10)
+    return row
+
+
+def _print_reg_table(title: str, rows: list[dict]) -> None:
+    print(f"\n#### {title}\n")
+    print("| position | r | 缺失模态 | L_miss中位 | n_changed | R_frame | R_energy | MAE | Corr | "
+          "Acc3 | F1_macro | Δpred中位 | w_text | w_audio | w_vision |")
+    print("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+    for row in rows:
+        print(f"| {row['position']} | {row['r']:.1f} | {row['modalities']} | "
+              f"{fmt(row['l_miss_median'], 1)} | {row['n_changed_frames']} | "
+              f"{fmt(row['R_frame'], 6)} | {fmt(row['R_energy'], 6)} | {fmt(row['MAE'])} | "
+              f"{fmt(row['Corr'])} | {fmt(row['Acc3'])} | {fmt(row['F1_macro'])} | "
+              f"{fmt(row['d_pred_median'], 5)} | {fmt(row['w_text_mean'])} | "
+              f"{fmt(row['w_audio_mean'])} | {fmt(row['w_vision_mean'])} |")
+
+
+def run_regularity(one, *, out_dir: Path, split: str, n: int, seed: int, device: str,
+                   ckpt_path: Path, ckpt: dict, mc: dict, cfg, det_records: list,
+                   ckpt_dir: Path | None, ids: list | None = None) -> int:
+    """三组"缺失规律"实验：率/时长、缺失模态类型、缺失位置（同一 checkpoint，不重训）。
+
+    只写 ``out_dir/{rate.csv, modality.csv, position.csv, regularity.json, preds.csv}``；协议与主
+    sweep 逐项一致（共享连续区间 ⊆ [0, L_shared)、每模态至少保留 50%、指标用 problem3 metrics）。
+    每个 (position, r, 模态子集) 组合仍做双跑一致性断言（由 ``one`` 负责）。``preds.csv`` 为逐样本
+    预测（含与 clean 参照的 Δ_pred），供错误案例分析与复核，不是新的评测口径。
+    """
+    out_dir.mkdir(parents=True, exist_ok=True)
+    print(f"\n=== 缺失规律实验模式：checkpoint={ckpt_path} | split={split} | n={n} | "
+          f"产物目录={out_dir} ===")
+
+    ref, x_ref = one("middle", 0.0, x_ref=None, want_inputs=True)
+    print(f"  [clean 参照 middle/r=0.00/三模态不遮] n_changed={ref['n_changed_frames']} | "
+          f"MAE={ref['metrics']['MAE']:.4f} Corr={ref['metrics']['Corr']:.4f} "
+          f"Acc3={ref['metrics']['Acc3']:.4f} F1={ref['metrics']['F1_macro']:.4f}")
+
+    groups: dict[str, list[tuple]] = {
+        "rate": [("middle", float(r), MODALITIES) for r in REG_RS],
+        "modality": [("middle", float(REG_R_MAIN), (m,)) for m in MODALITIES],
+        "position": [(p, float(REG_R_MAIN), MODALITIES) for p in REG_POSITIONS],
+    }
+    cache: dict[tuple, dict] = {("middle", 0.0, MODALITIES): ref}
+    tables: dict[str, list[dict]] = {}
+    for group, combos in groups.items():
+        rows = []
+        for (position, r, mods) in combos:
+            key = (position, float(r), tuple(mods))
+            if key not in cache:
+                res, _ = one(position, float(r), x_ref=x_ref, q_mods=tuple(mods))
+                cache[key] = res
+                print(f"  [{group:8s} {position:6s} r={r:.2f} {key[2]}] "
+                      f"n_changed={res['n_changed_frames']:6d} R_frame={res['R_frame']:.6f} "
+                      f"| MAE={res['metrics']['MAE']:.4f} Corr={res['metrics']['Corr']:.4f} "
+                      f"Acc3={res['metrics']['Acc3']:.4f} F1={res['metrics']['F1_macro']:.4f}")
+            res = cache[key]
+            delta = _delta_stats(res["pred_clip"], ref["pred_clip"])
+            rows.append(_reg_row(group, position, float(r), tuple(mods), res, delta))
+        tables[group] = rows
+        with open(out_dir / f"{group}.csv", "w", newline="", encoding="utf-8") as fh:
+            w = csv.DictWriter(fh, fieldnames=REG_CSV_FIELDS)
+            w.writeheader()
+            for row in rows:
+                w.writerow({k: (round(v, 10) if isinstance(v, float) else v)
+                            for k, v in row.items()})
+        _print_reg_table(f"规律 {group}（rate=缺失率/时长，modality=缺失模态类型，"
+                         f"position=缺失位置）", rows)
+
+    # ---- 逐样本预测（含 Δ_pred vs clean 参照），供错误案例分析与复核 ------------------------
+    ref_clip = ref["pred_clip"]
+    pred_rows: list[dict] = []
+    for key in sorted(cache, key=lambda k: (k[0], k[1], k[2])):
+        res = cache[key]
+        position, r, mods = key
+        for i in range(n):
+            pred_rows.append({
+                "position": position, "r": float(r),
+                "modalities": "+".join(mods) if len(mods) > 1 else mods[0],
+                "id": str(ids[i]) if ids is not None else str(i),
+                "pred_raw": round(float(res["pred_raw"][i]), 6),
+                "pred_clip": round(float(res["pred_clip"][i]), 6),
+                "cls_pred": int(np.argmax(res["logits"][i])),
+                "safeguard": int(bool(res["safeguard_arr"][i])),
+                "delta_pred_vs_clean": round(float(abs(res["pred_clip"][i] - ref_clip[i])), 6),
+                "w_text": round(float(res["w"][i, 0]), 6),
+                "w_audio": round(float(res["w"][i, 1]), 6),
+                "w_vision": round(float(res["w"][i, 2]), 6),
+            })
+    with open(out_dir / "preds.csv", "w", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, fieldnames=list(pred_rows[0].keys()))
+        w.writeheader()
+        w.writerows(pred_rows)
+    print(f"  逐样本预测写出 {len(pred_rows)} 行 -> {out_dir / 'preds.csv'}")
+
+    # ---- 自检与外校 ---------------------------------------------------------------------
+    assert all(row["determinism_identical"] for rows in tables.values() for row in rows), \
+        "确定性断言失败：同一组合两次计算的预测/指标不逐位一致"
+    for group, combos in groups.items():
+        for (position, r, mods) in combos:
+            if float(r) == 0.0:
+                continue
+            res = cache[(position, float(r), tuple(mods))]
+            if res["n_changed_frames"] <= 0:
+                raise RuntimeError(f"{group}/{position}/r={r}/{mods} 的 n_changed_frames=0，"
+                                   f"掩码未生效，结论不可信")
+    l_shared = ref  # ref 内已含 l_shared_min / l_shared_median / l_shared_max / n_samples_l_shared_zero
+    baseline_ref = None
+    if ckpt_dir is not None and (ckpt_dir / f"{split}_metrics.json").exists():
+        with open(ckpt_dir / f"{split}_metrics.json", encoding="utf-8") as fh:
+            entry = json.load(fh).get(f"{split}/clean")
+        if entry:
+            baseline_ref = {k: round(float(entry[k]), 6) for k in FOUR}
+    clean_metrics = {k: ref["metrics"][k] for k in FOUR}
+
+    protocol = {
+        "scope": "缺失规律三组受控实验（rate / modality / position）；受控扰动 = 同一样本重复测量",
+        "rate": {"rs": list(REG_RS), "position": "middle",
+                 "modalities": "text+audio+vision（三模态共享同一区间全遮）",
+                 "note": "r=0 为参照点（clean 视图，X_ref 即模型输入视图）"},
+        "modality": {"r": float(REG_R_MAIN), "position": "middle",
+                     "modalities": list(MODALITIES),
+                     "note": "每次只遮一个模态，其余两个模态完全干净；区间长度/位置协议不变，"
+                             "故不同模态的 n_changed_frames 不同（各自 q 落在同一区间内）"},
+        "position": {"r": float(REG_R_MAIN), "positions": list(REG_POSITIONS),
+                     "modalities": "text+audio+vision（全遮）"},
+        "L_shared": "min(L_text, L_audio, L_vision)；L_text = text_bert[:,1].sum()，"
+                    "L_audio/L_vision = 最后一个非零位置 + 1（均为 clean 视图）",
+        "L_miss": "0（r=0）或 min(L_shared, max(1, round(r·L_shared)))",
+        "interval_start": "front→0；back→L_shared-L_miss；"
+                          "middle→clip(round(L_shared/2 - L_miss/2), 0, L_shared-L_miss)",
+        "q": "被选模态共享同一连续区间 [start, start+L_miss)，完全落在 [0, L_shared) 内"
+             "（每模态至少保留 50%）",
+        "a": "a_{m,t} = b_{m,t}·(1-q_{m,t})，b_{m,t} = 1[t<L_m]（逐模态）；"
+             f"normalize_with_avail(use_modality_support={cfg.mask.use_modality_support})",
+        "metrics": "problem3/src/metrics.py::compute_all（MAE/Corr/Acc3/F1_macro，"
+                   "回归预测按评价口径 clip(-3,3)）",
+        "delta_pred": "|ŷ_masked,i − ŷ_clean,i|（clean 参照 = middle/r=0，评价口径 clip(-3,3)）",
+        "n_changed_frames": "Σ_{m 属于被遮模态,t} 1[X_ref ≠ X_masked]，X_ref = middle/r=0 的模型输入视图",
+        "R_frame": "n_changed_frames / Σ_m L_m（全体样本逐模态支撑长度之和）",
+        "R_energy": "Σ_{q=1}||X_clean||² / (Σ_{b=1}||X_clean||² + 1e-12)，显式规约求和",
+        "determinism": "model.eval() + torch.no_grad()，同一 (position, r, 模态子集) 连算两次并要求"
+                       "四项指标与预测数组逐位一致",
+        "no_retraining": "F0v2 checkpoint 只读加载，未做任何梯度更新",
+        "excluded": "不做 MixedLM / Holm 校正 / 多层 bootstrap（按任务要求）",
+    }
+    payload = {
+        "mode": "regularity",
+        "checkpoint": {"path": str(ckpt_path), "epoch": int(ckpt["epoch"]),
+                       "s_val_masked": float(ckpt.get("s_val_masked", float("nan"))),
+                       "model_config": {k: (list(v) if isinstance(v, tuple) else v)
+                                        for k, v in mc.items()}},
+        "split": split, "n_samples": int(n), "seed": int(seed), "device": str(device),
+        "batch_size": int(cfg.train.batch_size),
+        "normalize": {"use_modality_support": bool(cfg.mask.use_modality_support),
+                      "standardize_text": bool(cfg.normalize.standardize_text),
+                      "std_eps": float(cfg.normalize.std_eps)},
+        "protocol": protocol,
+        "l_shared_stats": {"min": int(l_shared["l_shared_min"]),
+                           "median": float(l_shared["l_shared_median"]),
+                           "max": int(l_shared["l_shared_max"]),
+                           "n_l_shared_zero": int(l_shared["n_samples_l_shared_zero"])},
+        "clean_reference": {"n_changed_frames": ref["n_changed_frames"],
+                            "metrics": clean_metrics,
+                            "existing_valid_clean_metrics": baseline_ref,
+                            "delta_vs_existing": (
+                                {k: clean_metrics[k] - baseline_ref[k] for k in FOUR}
+                                if baseline_ref else None)},
+        "determinism": {"all_identical": bool(all(d["identical"] for d in det_records)),
+                        "n_combos": len(det_records),
+                        "records": [{k: v for k, v in d.items() if k != "metrics_run1"} |
+                                    {"metrics": d["metrics_run1"]} for d in det_records]},
+        "tables": {group: rows for group, rows in tables.items()},
+    }
+    with open(out_dir / "regularity.json", "w", encoding="utf-8") as fh:
+        json.dump(payload, fh, ensure_ascii=False, indent=2)
+
+    print(f"\nL_shared：min={payload['l_shared_stats']['min']} "
+          f"中位={payload['l_shared_stats']['median']} max={payload['l_shared_stats']['max']} | "
+          f"L_shared=0 的样本 {payload['l_shared_stats']['n_l_shared_zero']} 条"
+          f"（恒不可掩码，r>0 时其输入不变）")
+    print(f"确定性：{len(det_records)} 个 (position, r, 模态子集) 组合双跑逐位一致 = "
+          f"{payload['determinism']['all_identical']}")
+    if baseline_ref:
+        print(f"clean 参照四项指标 = { {k: round(v, 6) for k, v in clean_metrics.items()} }；"
+              f"与 {ckpt_dir.name}/{split}_metrics.json 的 clean 之差 = "
+              f"{ {k: round(v, 8) for k, v in payload['clean_reference']['delta_vs_existing'].items()} }")
+    print(f"产物：{out_dir / 'rate.csv'} / {out_dir / 'modality.csv'} / "
+          f"{out_dir / 'position.csv'} / {out_dir / 'regularity.json'}")
+    return 0
+
+
+# --------------------------------------------------------------------------------------
 def parse_args(argv=None):
     p = argparse.ArgumentParser(description="Problem 2: controlled missing-rate sweep "
                                            "(frozen F0 checkpoint, no retraining)")
@@ -506,6 +757,11 @@ def parse_args(argv=None):
     p.add_argument("--positions", default=",".join(POSITIONS_DEFAULT),
                    help="逗号分隔；第一个位置为主结果")
     p.add_argument("--out-dir", default=None, help="默认 outputs/f0（相对 problem2/）")
+    p.add_argument("--modalities", default="all", choices=("all",) + tuple(MODALITIES),
+                   help="区间内被置零的模态：all（默认，三模态全遮 = 原有行为）或单个模态名")
+    p.add_argument("--regularity-dir", default=None,
+                   help="给定时进入'缺失规律'三组实验模式：只写 DIR/{rate,modality,position}.csv "
+                        "与 DIR/regularity.json（不写 mask_sweep.*，见模块 docstring）")
     p.add_argument("--batch-size", type=int, default=None)
     p.add_argument("--device", default=None)
     p.add_argument("--skip-determinism", action="store_true",
@@ -531,8 +787,12 @@ def main(argv=None) -> int:
 
     rs = [float(x) for x in str(args.rs).split(",") if str(x).strip()]
     positions = [x.strip() for x in str(args.positions).split(",") if x.strip()]
-    if 0.0 not in rs:
+    if 0.0 not in rs and not args.regularity_dir:
         raise ValueError("rs 必须包含 0.0（clean 参考点，Δ_pred 的基线）")
+    q_modalities = MODALITIES if str(args.modalities) == "all" else (str(args.modalities),)
+    reg_dir = (Path(args.regularity_dir) if args.regularity_dir else None)
+    if reg_dir is not None and not reg_dir.is_absolute():
+        reg_dir = ROOT / reg_dir
 
     set_seed(cfg.seed)
     device = torch.device(args.device) if args.device else \
@@ -570,14 +830,17 @@ def main(argv=None) -> int:
     results: dict[tuple[str, float], dict] = {}
     det_records: list[dict] = []
 
-    def one(position: str, r: float, *, x_ref, want_inputs: bool = False) -> tuple[dict, dict | None]:
+    def one(position: str, r: float, *, x_ref, want_inputs: bool = False,
+            q_mods: tuple | None = None) -> tuple[dict, dict | None]:
+        mods_ = q_modalities if q_mods is None else tuple(q_mods)
         res = run_combo(model, split_data, stats, labels, cls_labels, position, r,
-                        device, batch_size, n, x_ref=x_ref, return_inputs=want_inputs, **kw)
+                        device, batch_size, n, x_ref=x_ref, return_inputs=want_inputs,
+                        q_modalities=mods_, **kw)
         x_in = res.pop("x_input", None)
         identical = True
         if not args.skip_determinism:
             res2 = run_combo(model, split_data, stats, labels, cls_labels, position, r,
-                             device, batch_size, n, x_ref=x_ref, **kw)
+                             device, batch_size, n, x_ref=x_ref, q_modalities=mods_, **kw)
             identical = bool(
                 np.array_equal(res["pred_clip"], res2["pred_clip"])
                 and np.array_equal(res["pred_raw"], res2["pred_raw"])
@@ -585,7 +848,7 @@ def main(argv=None) -> int:
                 and np.array_equal(res["w"], res2["w"])
                 and all(res["metrics"][k] == res2["metrics"][k] for k in FOUR))
             rec = {
-                "position": position, "r": r, "identical": identical,
+                "position": position, "r": r, "modalities": list(mods_), "identical": identical,
                 "metrics_run1": {k: res["metrics"][k] for k in FOUR},
                 "metrics_run2": {k: res2["metrics"][k] for k in FOUR},
                 "max_abs_pred_diff": float(np.max(np.abs(res["pred_raw"] - res2["pred_raw"]))),
@@ -595,10 +858,19 @@ def main(argv=None) -> int:
             det_records.append(rec)
             if not identical:
                 print(f"[FATAL] 双跑不一致：position={position} r={r} "
+                      f"modalities={mods_} "
                       f"run1={rec['metrics_run1']} run2={rec['metrics_run2']}", file=sys.stderr)
                 raise AssertionError("确定性断言失败：同一 (position, r) 两次计算四项指标不逐位一致")
         res["det_identical"] = identical
         return res, x_in
+
+    # ---- "缺失规律"三组实验模式（只写 regularity 目录，不改默认行为的产物）------------------
+    if reg_dir is not None:
+        ckpt_dir = ckpt_path.parent.parent if ckpt_path.parent.name == "checkpoints" else None
+        return run_regularity(one, out_dir=reg_dir, split=str(args.split), n=n,
+                              seed=int(cfg.seed), device=str(device), ckpt_path=ckpt_path,
+                              ckpt=ckpt, mc=mc, cfg=cfg, det_records=det_records,
+                              ckpt_dir=ckpt_dir, ids=list(split_data["id"]))
 
     # ---- 先跑 r=0 参考（得到 X_ref = clean 模型输入视图，后续 n_changed 都以它为基准）-------
     ref_key = (positions[0], 0.0)

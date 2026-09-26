@@ -1,0 +1,9 @@
+r,L_miss_median,MAE,Corr,Acc3,F1_macro,R_frame,R_energy,d_pred_median,d_pred_mean
+0.0,0,0.601500,0.632819,0.611264,0.578900,0.000000,0.000000,0.000000,0.000000
+0.1,2,0.600533,0.630633,0.614011,0.584185,0.097989,0.092982,0.029409,0.048420
+0.3,7,0.600619,0.620946,0.609890,0.578827,0.289845,0.278724,0.072282,0.106393
+0.5,11,0.611274,0.611585,0.596154,0.565001,0.481255,0.460535,0.108762,0.169741
+"# 条件: position=middle；三模态(text+audio+vision)共享同一连续区间全遮；valid n=728；checkpoint=outputs/f0v2/checkpoints/best.pt",,,,,,,,,,
+"# 缺失时长口径: L_miss = min(L_shared, max(1, round(r*L_shared)))；r = L_miss/L_shared；L_shared 中位=22；15 条 L_shared=0 恒不可掩码",,,,,,,,,,
+"# R_frame=实际帧删除率；R_energy=被遮位置能量/全体支持区能量；d_pred=|y_masked-y_clean|（评价口径 clip(-3,3)）",,,,,,,,,,
+"# controlled perturbation：同一样本重复测量；未重训，F0v2 checkpoint 只读",,,,,,,,,,

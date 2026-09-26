@@ -51,11 +51,17 @@ POSITION_MODES: tuple[str, ...] = ("front", "middle", "back", "random")
 
 @dataclass
 class MaskConfig:
-    """在线动态掩码协议与推理推断阈值（方案设计.md §4.2，默认值与 configs/default.yaml 一致）。"""
+    """在线动态掩码协议与推理推断阈值（方案设计.md §4.2）。
+
+    除 ``p_lomo`` 外，dataclass 默认值与 ``configs/default.yaml`` 一致（调用方一律从 yaml 构造）。
+    ``p_lomo`` 的 dataclass 默认保留 0.05：**主协议已在 ``configs/default.yaml`` 里置 0**（题面只
+    要求"部分连续时段不可用"；整模态缺失降级为 §6.4 的单独 stress test），而这里保留非零默认值
+    是为了让该分支仍被 ``checks_stage1`` 的 C2 抽样检查覆盖、并可直接用于 stress test 采样。
+    """
 
     k_min: int = 1
     k_max: int = 3
-    p_lomo: float = 0.05          # 整模态缺失极端样本（r=1）概率
+    p_lomo: float = 0.05          # 整模态缺失极端样本（r=1）概率（主协议 configs/default.yaml 已置 0）
     p_shared: float = 0.5         # 共享同一区间的概率，否则各缺失模态独立采样区间
     r_min: float = 0.10
     r_max: float = 0.50

@@ -94,5 +94,37 @@
     "F1_weighted": 0.652941,
     "Acc2": 0.838313,
     "F1_2": 0.874317
+  },
+  "test/masked": {
+    "n": 727,
+    "epoch": 6,
+    "mask_source": "online",
+    "q_md5": "1808aa79",
+    "q_pos": [
+      3706,
+      3817,
+      3746
+    ],
+    "pred_md5": "d4409627e38bc84e25a2d6e0c96ba19d",
+    "S_val": 0.74683,
+    "corr_nan": false,
+    "raw_absmax": 2.383352,
+    "n_all_missing_text": 0,
+    "n_all_missing_audio": 0,
+    "n_all_missing_vision": 28,
+    "n_all_modalities_missing": 0,
+    "loss": 1.176396,
+    "loss_reg": 0.798658,
+    "loss_cls": 0.796511,
+    "loss_rec": 0.693925,
+    "Agreement": 0.817056,
+    "MAE": 0.655401,
+    "Corr": 0.650267,
+    "Acc3": 0.661623,
+    "F1_macro": 0.609796,
+    "MSE": 0.798658,
+    "F1_weighted": 0.654043,
+    "Acc2": 0.826011,
+    "F1_2": 0.864569
   }
 }
