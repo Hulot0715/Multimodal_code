@@ -1,0 +1,19 @@
+{
+  "created_at": "2026-09-25T20:11:28.270590+08:00",
+  "status": "success",
+  "format_version": "2.0",
+  "sample_count": 100,
+  "valid_sample_count": 80,
+  "invalid_source_sample_count": 20,
+  "alignment_unusable_sample_count": 0,
+  "total_word_count": 1931,
+  "audio_valid_position_count": 1640,
+  "vision_valid_position_count": 1610,
+  "schema_warning_count": 0,
+  "schema_warnings": [],
+  "paths": {
+    "final_pkl": "outputs/problem1_features_all100.pkl",
+    "final_inventory_csv": "outputs/problem1_inventory_all100.csv",
+    "quality_manifest_csv": "outputs/problem1_quality_manifest.csv"
+  }
+}

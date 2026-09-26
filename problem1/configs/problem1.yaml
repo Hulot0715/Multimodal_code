@@ -1,0 +1,128 @@
+# 问题一统一公共配置。
+# 本文件只保存可复现参数和项目相对路径，可以提交到 GitHub。
+# OpenFace、COVAREP 等本机安装位置由 problem1.local.yaml 覆盖。
+
+format_version: "1.0"
+
+project:
+  expected_sample_count: 100
+  random_seed: 2026
+
+runtime:
+  device: cpu
+
+data:
+  dataset_root: data/MOSEI数据集部分原始视频-100条
+  excel_path: data/MOSEI数据集部分原始视频-100条/label-100.xlsx
+  main_sheet: label
+
+tools:
+  ffmpeg: ffmpeg
+  ffprobe: ffprobe
+  matlab: matlab
+  openface_executable: null
+  covarep_root: null
+
+audit:
+  label_min: -3.0
+  label_max: 3.0
+  ffprobe_timeout_seconds: 60
+
+preview:
+  enabled: true
+  sample_id: null
+  contact_sheet_frames: 8
+  contact_sheet_columns: 4
+  contact_sheet_frame_width: 320
+  command_timeout_seconds: 120
+
+audio:
+  sample_rate: 16000
+  channels: 1
+  sample_width_bytes: 2
+  frame_ms: 30
+  silence_dbfs_threshold: -45.0
+  min_active_frame_ratio: 0.01
+  command_timeout_seconds: 120
+
+asr:
+  model_name: openai/whisper-base.en
+  max_new_tokens: 128
+  consistent_max_wer: 0.40
+  consistent_max_cer: 0.30
+  high_risk_min_wer: 0.90
+  high_risk_min_cer: 0.70
+  high_risk_max_word_recall: 0.20
+  min_reference_words_for_high_risk: 4
+
+vision:
+  openface_version: "2.2.0"
+  feature_dim: 49
+  confidence_threshold: 0.80
+  low_valid_ratio: 0.80
+  openface_timeout_seconds: 600
+  ffprobe_timeout_seconds: 30
+  overwrite_raw_csv: false
+
+quality:
+  audio_review_xlsx: outputs/step5_人工核验表.xlsx
+  audio_review_sheet: 人工复核
+  confirmed_exclusion_sheet: 已确认排除
+  vision_review_csv: outputs/step3_vision_review.csv
+
+review:
+  # automatic：忽略人工反馈；optional：有反馈则采用、缺失时回退自动规则；
+  # required：所有触发项必须完成复核。
+  # 公共配置默认使用可独立复现的自动主流程；统一入口的
+  # --mode human-assisted 会在内存中切换为 optional。
+  default_mode: automatic
+  source_review_csv: reviews/source_quality_review.csv
+  source_auto_pass_csv: reviews/source_auto_pass.csv
+  source_auto_fail_csv: reviews/source_auto_fail.csv
+  alignment_review_csv: reviews/alignment_review.csv
+
+artifacts:
+  audit_inventory_csv: outputs/step1_data_inventory.csv
+  vision_inventory_csv: outputs/step3_vision_inventory.csv
+  audio_inventory_csv: outputs/step4_audio_inventory.csv
+  asr_inventory_csv: outputs/step5_asr_inventory.csv
+  alignment_inventory_csv: outputs/step9_alignment_inventory.csv
+  text_features_pkl: outputs/step7_text_bert768.pkl
+  acoustic_features_pkl: outputs/step8_audio_covarep74.pkl
+  vision_features_pkl: outputs/step3_vision_openface49.pkl
+  word_alignment_pkl: outputs/step9_word_alignment.pkl
+  aligned_features_pkl: outputs/step10_aligned_multimodal.pkl
+
+text:
+  model_name: google-bert/bert-base-uncased
+  feature_dim: 768
+  batch_size: 8
+  max_length: 128
+  process_all_samples: true
+
+acoustic:
+  feature_dim: 74
+  sample_period_seconds: 0.01
+  matlab_timeout_seconds: 7200
+  extract_invalid_source_cache: true
+
+alignment:
+  model_name: facebook/wav2vec2-base-960h
+  sample_rate: 16000
+  max_transcript_variants: 32
+  low_word_confidence_threshold: 0.25
+  mean_confidence_review_threshold: 0.50
+  min_confidence_review_threshold: 0.10
+  max_low_word_ratio: 0.25
+  pooling_method: temporal_overlap_weighted_mean
+  playback_padding_seconds: 0.50
+
+output:
+  root: outputs
+  source_manifest_csv: problem1_source_manifest.csv
+  review_checkpoint_json: problem1_review_checkpoint.json
+  quality_manifest_csv: problem1_quality_manifest.csv
+  final_pkl: problem1_features_all100.pkl
+  final_inventory_csv: problem1_inventory_all100.csv
+  final_summary_json: problem1_summary.json
+  pipeline_log: problem1_pipeline.log

@@ -1,0 +1,23 @@
+{
+  "validation_context": {
+    "validated_on": "2026-09-26",
+    "source_project_relative_path": "outputs/runs/human_assisted/problem1_features_all100_human_assisted.pkl",
+    "validator": "src/problem1/schema.py",
+    "expected_sample_count": 100,
+    "full_pkl_migrated": false
+  },
+  "ok": true,
+  "error_count": 0,
+  "warning_count": 0,
+  "errors": [],
+  "warnings": [],
+  "statistics": {
+    "sample_count": 100,
+    "valid_sample_count": 80,
+    "invalid_source_sample_count": 20,
+    "alignment_unusable_sample_count": 0,
+    "total_word_count": 1931,
+    "audio_valid_position_count": 1636,
+    "vision_valid_position_count": 1609
+  }
+}

@@ -1,0 +1,16 @@
+# 阶段六：汇总自动质量筛查与人工核验结果
+step1_inventory_csv: outputs/step1_data_inventory.csv
+step3_vision_inventory_csv: outputs/step3_vision_inventory.csv
+step4_audio_inventory_csv: outputs/step4_audio_inventory.csv
+step5_asr_inventory_csv: outputs/step5_asr_inventory.csv
+human_review_xlsx: outputs/step5_人工核验表.xlsx
+human_review_sheet: 人工复核
+confirmed_exclusion_sheet: 已确认排除
+vision_review_csv: outputs/step3_vision_review.csv
+
+output_manifest_csv: outputs/step6_quality_manifest.csv
+summary_output_json: outputs/step6_quality_summary.json
+log_file: outputs/step6_quality.log
+
+# 只生成视觉质量标记，不因该阈值自动删除样本。
+vision_low_valid_ratio: 0.80

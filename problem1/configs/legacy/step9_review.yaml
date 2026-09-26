@@ -1,0 +1,9 @@
+alignment_pkl: outputs/step9_word_alignment.pkl
+alignment_inventory_csv: outputs/step9_alignment_inventory.csv
+video_root: data/MOSEI数据集部分原始视频-100条
+output_html: outputs/step9_alignment_review.html
+output_csv: outputs/step9_alignment_review.csv
+review_only: true
+low_confidence_threshold: 0.25
+medium_confidence_threshold: 0.50
+playback_padding_seconds: 0.50
