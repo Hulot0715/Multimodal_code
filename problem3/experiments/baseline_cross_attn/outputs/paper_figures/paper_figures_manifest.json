@@ -1,0 +1,468 @@
+{
+  "generated_by": "experiments/baseline_cross_attn/export_paper_figures.py",
+  "run_cwd": "problem3/",
+  "conda_env": "multimodal",
+  "style": {
+    "savefig.dpi": 300,
+    "figure.dpi": 150,
+    "font.size": 9,
+    "axes.titlesize": 10,
+    "axes.labelsize": 9,
+    "xtick.labelsize": 8,
+    "ytick.labelsize": 8,
+    "legend.fontsize": 8,
+    "savefig.bbox": "tight",
+    "axes.grid": false,
+    "cjk_font_found": "Microsoft YaHei",
+    "font_sans_serif": [
+      "Microsoft YaHei",
+      "DejaVu Sans"
+    ],
+    "cjk_tofu_note": "本批重绘图的可见文本均为 ASCII（英文标题），重绘图中不含中文，故不存在缺字形方框；图3 为既有 PNG 直接复制。"
+  },
+  "figures": [
+    {
+      "figure_id": "fig1_training_curve",
+      "file": "fig1_training_curve.png",
+      "source_artifacts": [
+        "outputs/default/logs/history.csv",
+        "outputs/default/figures/loss_curve.png（布局参照）",
+        "experiments/baseline_cross_attn/train.py（绘图逻辑参照）"
+      ],
+      "dpi": 300,
+      "figsize": [
+        10,
+        4
+      ],
+      "mode": "redrawn（复刻 train.py 1x2 loss_curve 布局：左 train/valid loss，右 valid MAE/Corr）",
+      "redline_checks": {},
+      "conclusion": "布局与曲线含义与 train.py loss_curve.png 一致"
+    },
+    {
+      "figure_id": "fig2_routing_weight",
+      "file": "fig2_routing_weight.png",
+      "source_artifacts": [
+        "outputs/default/explanations/modality_contribution.csv",
+        "outputs/explain_fix_v2/figures/modality_contribution.png（布局参照）",
+        "experiments/baseline_cross_attn/explain.py::plot_global（逻辑参照）"
+      ],
+      "dpi": 300,
+      "figsize": [
+        11,
+        4
+      ],
+      "mode": "redrawn（复刻 explain.py plot_global 1x2：左全局均值±std，右按情感类别分组）",
+      "redline_checks": {
+        "titles": [
+          "Global gate routing weight (n=727)",
+          "By sentiment class"
+        ],
+        "ylabel": "gate routing weight w",
+        "uses_routing_weight": true,
+        "contains_banned_wording": false
+      },
+      "conclusion": "标题/纵轴仅用 routing weight（gate routing weight w），未出现 'modality contribution / 模态贡献度' 语义"
+    },
+    {
+      "figure_id": "fig3_case_cards/case_02.png",
+      "file": "fig3_case_cards/case_02.png",
+      "source_artifacts": [
+        "outputs/explain_fix_v2/figures/case_02.png"
+      ],
+      "dpi": "原图保留（复制，未重绘）",
+      "figsize": "原图保留（复制，未重绘）",
+      "mode": "copied（直接复制最终版解释卡，未重画）",
+      "redline_checks": {},
+      "conclusion": "字节级复制，未改动内容",
+      "sha256_compare": {
+        "phaseD_exists": true,
+        "sha256_explain_fix_v2": "1ca8cb88670ea6ad9358bfd0b51f13f2cdd3a37ef5f98c45b78513a88b8f9bea",
+        "sha256_paper_figures_copy": "1ca8cb88670ea6ad9358bfd0b51f13f2cdd3a37ef5f98c45b78513a88b8f9bea",
+        "copy_identical": true,
+        "sha256_explain_phaseD": "1ca8cb88670ea6ad9358bfd0b51f13f2cdd3a37ef5f98c45b78513a88b8f9bea",
+        "explain_fix_v2_equals_phaseD": true
+      }
+    },
+    {
+      "figure_id": "fig3_case_cards/case_15.png",
+      "file": "fig3_case_cards/case_15.png",
+      "source_artifacts": [
+        "outputs/explain_fix_v2/figures/case_15.png"
+      ],
+      "dpi": "原图保留（复制，未重绘）",
+      "figsize": "原图保留（复制，未重绘）",
+      "mode": "copied（直接复制最终版解释卡，未重画）",
+      "redline_checks": {},
+      "conclusion": "字节级复制，未改动内容",
+      "sha256_compare": {
+        "phaseD_exists": true,
+        "sha256_explain_fix_v2": "b964eea4b565c4a2e58b77a615324c17afa1cfba2d310bfc6756e012e652b8c5",
+        "sha256_paper_figures_copy": "b964eea4b565c4a2e58b77a615324c17afa1cfba2d310bfc6756e012e652b8c5",
+        "copy_identical": true,
+        "sha256_explain_phaseD": "b964eea4b565c4a2e58b77a615324c17afa1cfba2d310bfc6756e012e652b8c5",
+        "explain_fix_v2_equals_phaseD": true
+      }
+    },
+    {
+      "figure_id": "fig3_case_cards/case_198112-_-12.png",
+      "file": "fig3_case_cards/case_198112-_-12.png",
+      "source_artifacts": [
+        "outputs/explain_fix_v2/figures/case_198112-_-12.png"
+      ],
+      "dpi": "原图保留（复制，未重绘）",
+      "figsize": "原图保留（复制，未重绘）",
+      "mode": "copied（直接复制最终版解释卡，未重画）",
+      "redline_checks": {},
+      "conclusion": "字节级复制，未改动内容",
+      "sha256_compare": {
+        "phaseD_exists": true,
+        "sha256_explain_fix_v2": "ab70355b732a9472ff2e326a7aabf0b348884ca005c9978f997791137013405c",
+        "sha256_paper_figures_copy": "ab70355b732a9472ff2e326a7aabf0b348884ca005c9978f997791137013405c",
+        "copy_identical": true,
+        "sha256_explain_phaseD": "ab70355b732a9472ff2e326a7aabf0b348884ca005c9978f997791137013405c",
+        "explain_fix_v2_equals_phaseD": true
+      }
+    },
+    {
+      "figure_id": "fig3_case_cards/case_22689-_-1.png",
+      "file": "fig3_case_cards/case_22689-_-1.png",
+      "source_artifacts": [
+        "outputs/explain_fix_v2/figures/case_22689-_-1.png"
+      ],
+      "dpi": "原图保留（复制，未重绘）",
+      "figsize": "原图保留（复制，未重绘）",
+      "mode": "copied（直接复制最终版解释卡，未重画）",
+      "redline_checks": {},
+      "conclusion": "字节级复制，未改动内容",
+      "sha256_compare": {
+        "phaseD_exists": true,
+        "sha256_explain_fix_v2": "27ffff0fb1a4c80bd36eb1aba05e406618a44b962df2fbc6d3b7a11f77fa779e",
+        "sha256_paper_figures_copy": "27ffff0fb1a4c80bd36eb1aba05e406618a44b962df2fbc6d3b7a11f77fa779e",
+        "copy_identical": true,
+        "sha256_explain_phaseD": "27ffff0fb1a4c80bd36eb1aba05e406618a44b962df2fbc6d3b7a11f77fa779e",
+        "explain_fix_v2_equals_phaseD": true
+      }
+    },
+    {
+      "figure_id": "fig3_case_cards/case_AB1PbMaW03s-_-8.png",
+      "file": "fig3_case_cards/case_AB1PbMaW03s-_-8.png",
+      "source_artifacts": [
+        "outputs/explain_fix_v2/figures/case_AB1PbMaW03s-_-8.png"
+      ],
+      "dpi": "原图保留（复制，未重绘）",
+      "figsize": "原图保留（复制，未重绘）",
+      "mode": "copied（直接复制最终版解释卡，未重画）",
+      "redline_checks": {},
+      "conclusion": "字节级复制，未改动内容",
+      "sha256_compare": {
+        "phaseD_exists": true,
+        "sha256_explain_fix_v2": "f5d8d5d1b68eecb2d44ce4864d88d93bea857a55b3852183b4cd0d30ae31dd75",
+        "sha256_paper_figures_copy": "f5d8d5d1b68eecb2d44ce4864d88d93bea857a55b3852183b4cd0d30ae31dd75",
+        "copy_identical": true,
+        "sha256_explain_phaseD": "f5d8d5d1b68eecb2d44ce4864d88d93bea857a55b3852183b4cd0d30ae31dd75",
+        "explain_fix_v2_equals_phaseD": true
+      }
+    },
+    {
+      "figure_id": "fig4_valid_confusion",
+      "file": "fig4_valid_confusion.png",
+      "source_artifacts": [
+        "outputs/valid_analysis/valid_metrics.json（confusion_matrix.values / labels / n_valid）",
+        "experiments/baseline_cross_attn/analyze_valid.py::plot_confusion（逻辑参照）"
+      ],
+      "dpi": 300,
+      "figsize": [
+        5,
+        4.5
+      ],
+      "mode": "redrawn（复刻 plot_confusion：Blues 色图 + 数值标注 + colorbar）",
+      "redline_checks": {},
+      "conclusion": "行=真值、列=预测，含逐格数值标注，与 analyze_valid.py 风格一致"
+    },
+    {
+      "figure_id": "fig5_valid_error_analysis",
+      "file": "fig5_valid_error_analysis.png",
+      "source_artifacts": [
+        "outputs/valid_analysis/valid_error_analysis.csv",
+        "experiments/baseline_cross_attn/analyze_valid.py::plot_error_analysis（逻辑参照）"
+      ],
+      "dpi": 300,
+      "figsize": [
+        11,
+        8
+      ],
+      "mode": "redrawn（逐子图复刻 2x2：abs_error vs label/audio_len/vision_len + 按真类 boxplot）",
+      "redline_checks": {},
+      "conclusion": "子图数量/横纵轴/用列与 analyze_valid.py plot_error_analysis 一致"
+    },
+    {
+      "figure_id": "fig6_local_importance/local_importance_10_cls.png",
+      "file": "fig6_local_importance/local_importance_10_cls.png",
+      "source_artifacts": [
+        "outputs/text_evidence_v1/text_evidence_t1_detail_attach4.csv",
+        "outputs/text_evidence_v1/local_occlusion_windows_attach4.csv",
+        "outputs/text_evidence_v1/local_occlusion_attach4.csv",
+        "outputs/explain_phaseD/predictions_with_explanation.csv",
+        "experiments/baseline_cross_attn/plot_primary_local_importance.py（逻辑参照，未修改原脚本）"
+      ],
+      "dpi": 300,
+      "figsize": [
+        9,
+        4.2
+      ],
+      "mode": "redrawn（适配 plot_primary_local_importance.py：case=10:cls，primary modality=text）",
+      "redline_checks": {
+        "title": "Local importance in main modality (illustrative case)\nID=10 | target=classification | modality=TEXT",
+        "title_keeps_illustrative_case": true
+      },
+      "conclusion": "标题保留 'Local importance in main modality (illustrative case)'"
+    },
+    {
+      "figure_id": "fig6_local_importance/local_importance_05_cls.png",
+      "file": "fig6_local_importance/local_importance_05_cls.png",
+      "source_artifacts": [
+        "outputs/text_evidence_v1/text_evidence_t1_detail_attach4.csv",
+        "outputs/text_evidence_v1/local_occlusion_windows_attach4.csv",
+        "outputs/text_evidence_v1/local_occlusion_attach4.csv",
+        "outputs/explain_phaseD/predictions_with_explanation.csv",
+        "experiments/baseline_cross_attn/plot_primary_local_importance.py（逻辑参照，未修改原脚本）"
+      ],
+      "dpi": 300,
+      "figsize": [
+        9,
+        4.2
+      ],
+      "mode": "redrawn（适配 plot_primary_local_importance.py：case=05:cls，primary modality=vision）",
+      "redline_checks": {
+        "title": "Local importance in main modality (illustrative case)\nID=05 | target=classification | modality=VISION",
+        "title_keeps_illustrative_case": true
+      },
+      "conclusion": "标题保留 'Local importance in main modality (illustrative case)'"
+    },
+    {
+      "figure_id": "fig6_local_importance/local_importance_04_reg.png",
+      "file": "fig6_local_importance/local_importance_04_reg.png",
+      "source_artifacts": [
+        "outputs/text_evidence_v1/text_evidence_t1_detail_attach4.csv",
+        "outputs/text_evidence_v1/local_occlusion_windows_attach4.csv",
+        "outputs/text_evidence_v1/local_occlusion_attach4.csv",
+        "outputs/explain_phaseD/predictions_with_explanation.csv",
+        "experiments/baseline_cross_attn/plot_primary_local_importance.py（逻辑参照，未修改原脚本）"
+      ],
+      "dpi": 300,
+      "figsize": [
+        9,
+        4.2
+      ],
+      "mode": "redrawn（适配 plot_primary_local_importance.py：case=04:reg，primary modality=audio）",
+      "redline_checks": {
+        "title": "Local importance in main modality (illustrative case)\nID=04 | target=regression | modality=AUDIO",
+        "title_keeps_illustrative_case": true
+      },
+      "conclusion": "标题保留 'Local importance in main modality (illustrative case)'"
+    },
+    {
+      "figure_id": "fig7_neutral_bias",
+      "file": "fig7_neutral_bias.png",
+      "source_artifacts": [
+        "outputs/neutral_bias/neutral_bias_curve.csv",
+        "outputs/neutral_bias/neutral_bias_decision.json（decision/b_star）",
+        "outputs/neutral_bias/neutral_bias_curve.png（布局参照）",
+        "experiments/baseline_cross_attn/search_neutral_bias.py（绘图逻辑参照）"
+      ],
+      "dpi": 300,
+      "figsize": [
+        8,
+        4.4
+      ],
+      "mode": "redrawn（复刻 neutral_bias_curve.png：F1_macro 实线 + Acc3 虚线，b=0 点线、b* 竖线）",
+      "redline_checks": {
+        "title_states_valid_only": true,
+        "annotates_decision_keep_argmax": true,
+        "no_adoption_implication": true
+      },
+      "conclusion": "标题标注 valid-only 诊断；图内标注 decision = keep_argmax，未暗示已采用 Neutral 偏置"
+    },
+    {
+      "figure_id": "fig8_ablation",
+      "file": "fig8_ablation.png",
+      "source_artifacts": [
+        "outputs/ablation/ablation_performance.csv",
+        "outputs/ablation/ablation_performance.png（布局参照）",
+        "experiments/baseline_cross_attn/run_ablation.py（绘图逻辑参照）"
+      ],
+      "dpi": 300,
+      "figsize": [
+        12,
+        4.4
+      ],
+      "mode": "redrawn（复刻 1x2 分组柱状图：左 MAE、右 F1_macro；每臂 valid/test 两柱）",
+      "redline_checks": {
+        "annotates_mae_best_checkpoint": true
+      },
+      "conclusion": "脚注标注 'classification bars = metrics of the MAE-best checkpoint'，未暗示分类柱为各臂最佳分类表现"
+    }
+  ],
+  "files": [
+    "fig1_training_curve.png",
+    "fig2_routing_weight.png",
+    "fig3_case_cards/case_02.png",
+    "fig3_case_cards/case_15.png",
+    "fig3_case_cards/case_198112-_-12.png",
+    "fig3_case_cards/case_22689-_-1.png",
+    "fig3_case_cards/case_AB1PbMaW03s-_-8.png",
+    "fig4_valid_confusion.png",
+    "fig5_valid_error_analysis.png",
+    "fig6_local_importance/local_importance_04_reg.png",
+    "fig6_local_importance/local_importance_05_cls.png",
+    "fig6_local_importance/local_importance_10_cls.png",
+    "fig7_neutral_bias.png",
+    "fig8_ablation.png"
+  ],
+  "files_size_bytes": {
+    "fig1_training_curve.png": 191499,
+    "fig2_routing_weight.png": 85046,
+    "fig3_case_cards/case_02.png": 238991,
+    "fig3_case_cards/case_15.png": 268682,
+    "fig3_case_cards/case_198112-_-12.png": 168678,
+    "fig3_case_cards/case_22689-_-1.png": 186481,
+    "fig3_case_cards/case_AB1PbMaW03s-_-8.png": 174454,
+    "fig4_valid_confusion.png": 80247,
+    "fig5_valid_error_analysis.png": 575112,
+    "fig6_local_importance/local_importance_04_reg.png": 154895,
+    "fig6_local_importance/local_importance_05_cls.png": 172770,
+    "fig6_local_importance/local_importance_10_cls.png": 152798,
+    "fig7_neutral_bias.png": 196453,
+    "fig8_ablation.png": 154880
+  },
+  "self_reference_note": "export.log 与 paper_figures_manifest.json 属自引用/日志产物，不纳入 files/files_size_bytes（保证重复运行 manifest 字节一致）；二者仍作为交付物存在于 outputs/paper_figures/ 下。",
+  "frozen_source_guard": {
+    "D:\\Study\\Project\\math_modeling_E\\Multimodal_code\\problem3\\experiments\\baseline_cross_attn\\outputs\\default\\figures\\loss_curve.png": {
+      "before": "110042e9885274affdc0689e369b7e4c5ede02b8931ddb2294760621f4d3acae",
+      "after": "110042e9885274affdc0689e369b7e4c5ede02b8931ddb2294760621f4d3acae",
+      "unchanged": true
+    },
+    "D:\\Study\\Project\\math_modeling_E\\Multimodal_code\\problem3\\experiments\\baseline_cross_attn\\outputs\\default\\figures\\modality_contribution.png": {
+      "before": "bafd8c6a89c31aebb6ba89a81cbd384cd3244ca43d00551d59d1277dcb0ec72e",
+      "after": "bafd8c6a89c31aebb6ba89a81cbd384cd3244ca43d00551d59d1277dcb0ec72e",
+      "unchanged": true
+    },
+    "D:\\Study\\Project\\math_modeling_E\\Multimodal_code\\problem3\\experiments\\baseline_cross_attn\\outputs\\default\\explanations\\modality_contribution.csv": {
+      "before": "9fd645ec9bdc75d048bfb949274397503021600adc6db1657d1df35165d3f027",
+      "after": "9fd645ec9bdc75d048bfb949274397503021600adc6db1657d1df35165d3f027",
+      "unchanged": true
+    },
+    "D:\\Study\\Project\\math_modeling_E\\Multimodal_code\\problem3\\experiments\\baseline_cross_attn\\outputs\\default\\logs\\history.csv": {
+      "before": "64dcc46aa03d8958a7f1f4b6881458212e36695fbafa7e5fe050cdb10817c433",
+      "after": "64dcc46aa03d8958a7f1f4b6881458212e36695fbafa7e5fe050cdb10817c433",
+      "unchanged": true
+    },
+    "D:\\Study\\Project\\math_modeling_E\\Multimodal_code\\problem3\\experiments\\baseline_cross_attn\\outputs\\explain_fix_v2\\figures\\modality_contribution.png": {
+      "before": "f36cc83de385dc47c9467febc9ba38f3d88c52568d254775d922d8bea6cf97a3",
+      "after": "f36cc83de385dc47c9467febc9ba38f3d88c52568d254775d922d8bea6cf97a3",
+      "unchanged": true
+    },
+    "D:\\Study\\Project\\math_modeling_E\\Multimodal_code\\problem3\\experiments\\baseline_cross_attn\\outputs\\valid_analysis\\valid_metrics.json": {
+      "before": "ab471110fd969dfa96b29be45ef02dffe3a494754f53d0d87fd2e303aea8a0fc",
+      "after": "ab471110fd969dfa96b29be45ef02dffe3a494754f53d0d87fd2e303aea8a0fc",
+      "unchanged": true
+    },
+    "D:\\Study\\Project\\math_modeling_E\\Multimodal_code\\problem3\\experiments\\baseline_cross_attn\\outputs\\valid_analysis\\valid_error_analysis.csv": {
+      "before": "85fe5ee8322b19300b0e5cfccd318fcdccc39f277b6484ad8821533097f77339",
+      "after": "85fe5ee8322b19300b0e5cfccd318fcdccc39f277b6484ad8821533097f77339",
+      "unchanged": true
+    },
+    "D:\\Study\\Project\\math_modeling_E\\Multimodal_code\\problem3\\experiments\\baseline_cross_attn\\outputs\\valid_analysis\\valid_confusion_matrix.png": {
+      "before": "17acd9c42a662312a7305ea60b0f3d2eaca3d81816b34aaecf04337604757453",
+      "after": "17acd9c42a662312a7305ea60b0f3d2eaca3d81816b34aaecf04337604757453",
+      "unchanged": true
+    },
+    "D:\\Study\\Project\\math_modeling_E\\Multimodal_code\\problem3\\experiments\\baseline_cross_attn\\outputs\\valid_analysis\\valid_error_analysis.png": {
+      "before": "94692a1cc8fefefa77061fbf67776313b166c0b0178c3de41a726d0cdf2ba0af",
+      "after": "94692a1cc8fefefa77061fbf67776313b166c0b0178c3de41a726d0cdf2ba0af",
+      "unchanged": true
+    },
+    "D:\\Study\\Project\\math_modeling_E\\Multimodal_code\\problem3\\experiments\\baseline_cross_attn\\outputs\\neutral_bias\\neutral_bias_curve.csv": {
+      "before": "86b96f03aaa5d3af9571911ec97331bf47152d4e8401d8a1772987439fd25694",
+      "after": "86b96f03aaa5d3af9571911ec97331bf47152d4e8401d8a1772987439fd25694",
+      "unchanged": true
+    },
+    "D:\\Study\\Project\\math_modeling_E\\Multimodal_code\\problem3\\experiments\\baseline_cross_attn\\outputs\\neutral_bias\\neutral_bias_curve.png": {
+      "before": "127e2ac4ae81b3131d04a0e6bc4dddcd7e2b1de0b71c339986522667a6e94ca0",
+      "after": "127e2ac4ae81b3131d04a0e6bc4dddcd7e2b1de0b71c339986522667a6e94ca0",
+      "unchanged": true
+    },
+    "D:\\Study\\Project\\math_modeling_E\\Multimodal_code\\problem3\\experiments\\baseline_cross_attn\\outputs\\ablation\\ablation_performance.csv": {
+      "before": "b56e3cddaad548d80c9d18608de3a89bbe38df484a72f358e359fcb02c2a0845",
+      "after": "b56e3cddaad548d80c9d18608de3a89bbe38df484a72f358e359fcb02c2a0845",
+      "unchanged": true
+    },
+    "D:\\Study\\Project\\math_modeling_E\\Multimodal_code\\problem3\\experiments\\baseline_cross_attn\\outputs\\ablation\\ablation_performance.png": {
+      "before": "332b679373be367682ee758fbc08d84ff1c5f24ae7b345aec4eb13352cd00983",
+      "after": "332b679373be367682ee758fbc08d84ff1c5f24ae7b345aec4eb13352cd00983",
+      "unchanged": true
+    },
+    "D:\\Study\\Project\\math_modeling_E\\Multimodal_code\\problem3\\experiments\\baseline_cross_attn\\outputs\\explain_phaseD\\figures\\local_importance_10_cls.png": {
+      "before": "8fbd0f7f51521553191537d582034181dc86fa4669d6350c12462c0f6c395af3",
+      "after": "8fbd0f7f51521553191537d582034181dc86fa4669d6350c12462c0f6c395af3",
+      "unchanged": true
+    },
+    "D:\\Study\\Project\\math_modeling_E\\Multimodal_code\\problem3\\experiments\\baseline_cross_attn\\outputs\\explain_phaseD\\figures\\local_importance_05_cls.png": {
+      "before": "b66dcbc35ad722da64ee27919d7c636fbcd6dd2defb0f3e6081dac7b7ce63a2a",
+      "after": "b66dcbc35ad722da64ee27919d7c636fbcd6dd2defb0f3e6081dac7b7ce63a2a",
+      "unchanged": true
+    },
+    "D:\\Study\\Project\\math_modeling_E\\Multimodal_code\\problem3\\experiments\\baseline_cross_attn\\outputs\\explain_phaseD\\figures\\local_importance_04_reg.png": {
+      "before": "6b9db24960633ac9326b4f2d79c68bd215f3437a36d0a0ade8143c01b7b8ba2c",
+      "after": "6b9db24960633ac9326b4f2d79c68bd215f3437a36d0a0ade8143c01b7b8ba2c",
+      "unchanged": true
+    },
+    "D:\\Study\\Project\\math_modeling_E\\Multimodal_code\\problem3\\experiments\\baseline_cross_attn\\outputs\\explain_phaseD\\predictions_with_explanation.csv": {
+      "before": "74e66e2abab3a5dfb4be78ec165a8fc1d15a2ae06657f0e7feea7d9d76aa740a",
+      "after": "74e66e2abab3a5dfb4be78ec165a8fc1d15a2ae06657f0e7feea7d9d76aa740a",
+      "unchanged": true
+    },
+    "D:\\Study\\Project\\math_modeling_E\\Multimodal_code\\problem3\\experiments\\baseline_cross_attn\\outputs\\text_evidence_v1\\text_evidence_t1_detail_attach4.csv": {
+      "before": "349d0c9e7ac9ea8a376d09168c86a89ded388df1a18baa7f8f0ddc552f60946d",
+      "after": "349d0c9e7ac9ea8a376d09168c86a89ded388df1a18baa7f8f0ddc552f60946d",
+      "unchanged": true
+    },
+    "D:\\Study\\Project\\math_modeling_E\\Multimodal_code\\problem3\\experiments\\baseline_cross_attn\\outputs\\text_evidence_v1\\local_occlusion_windows_attach4.csv": {
+      "before": "88c7f4d72151c7356b3ed86746bb3ab59a27f32d4e4e5fa0733a062bc9f6cce7",
+      "after": "88c7f4d72151c7356b3ed86746bb3ab59a27f32d4e4e5fa0733a062bc9f6cce7",
+      "unchanged": true
+    },
+    "D:\\Study\\Project\\math_modeling_E\\Multimodal_code\\problem3\\experiments\\baseline_cross_attn\\outputs\\text_evidence_v1\\local_occlusion_attach4.csv": {
+      "before": "ecaf9186122ad52a7eb84baea681002af4037919eb0a2ad2d79585f512e20198",
+      "after": "ecaf9186122ad52a7eb84baea681002af4037919eb0a2ad2d79585f512e20198",
+      "unchanged": true
+    },
+    "D:\\Study\\Project\\math_modeling_E\\Multimodal_code\\problem3\\experiments\\baseline_cross_attn\\outputs\\explain_fix_v2\\figures\\case_02.png": {
+      "before": "1ca8cb88670ea6ad9358bfd0b51f13f2cdd3a37ef5f98c45b78513a88b8f9bea",
+      "after": "1ca8cb88670ea6ad9358bfd0b51f13f2cdd3a37ef5f98c45b78513a88b8f9bea",
+      "unchanged": true
+    },
+    "D:\\Study\\Project\\math_modeling_E\\Multimodal_code\\problem3\\experiments\\baseline_cross_attn\\outputs\\explain_fix_v2\\figures\\case_15.png": {
+      "before": "b964eea4b565c4a2e58b77a615324c17afa1cfba2d310bfc6756e012e652b8c5",
+      "after": "b964eea4b565c4a2e58b77a615324c17afa1cfba2d310bfc6756e012e652b8c5",
+      "unchanged": true
+    },
+    "D:\\Study\\Project\\math_modeling_E\\Multimodal_code\\problem3\\experiments\\baseline_cross_attn\\outputs\\explain_fix_v2\\figures\\case_198112-_-12.png": {
+      "before": "ab70355b732a9472ff2e326a7aabf0b348884ca005c9978f997791137013405c",
+      "after": "ab70355b732a9472ff2e326a7aabf0b348884ca005c9978f997791137013405c",
+      "unchanged": true
+    },
+    "D:\\Study\\Project\\math_modeling_E\\Multimodal_code\\problem3\\experiments\\baseline_cross_attn\\outputs\\explain_fix_v2\\figures\\case_22689-_-1.png": {
+      "before": "27ffff0fb1a4c80bd36eb1aba05e406618a44b962df2fbc6d3b7a11f77fa779e",
+      "after": "27ffff0fb1a4c80bd36eb1aba05e406618a44b962df2fbc6d3b7a11f77fa779e",
+      "unchanged": true
+    },
+    "D:\\Study\\Project\\math_modeling_E\\Multimodal_code\\problem3\\experiments\\baseline_cross_attn\\outputs\\explain_fix_v2\\figures\\case_AB1PbMaW03s-_-8.png": {
+      "before": "f5d8d5d1b68eecb2d44ce4864d88d93bea857a55b3852183b4cd0d30ae31dd75",
+      "after": "f5d8d5d1b68eecb2d44ce4864d88d93bea857a55b3852183b4cd0d30ae31dd75",
+      "unchanged": true
+    }
+  },
+  "frozen_source_guard_all_unchanged": true,
+  "write_scope": "唯一写入目录 outputs/paper_figures/（未写任何既有 outputs 目录）"
+}

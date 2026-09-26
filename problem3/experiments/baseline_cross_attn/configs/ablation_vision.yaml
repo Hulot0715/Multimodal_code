@@ -1,0 +1,36 @@
+# Phase G-A 消融臂 ABL_VISION（vision only，单模态上界）
+# 冻结协议：除下方标注的「唯一变量」外，与 configs/default.yaml 逐项相同；同 seed 42、
+#   同超参、同数据划分；选模 = min valid MAE；test 每臂只跑一次且不用于臂间选择；
+#   不产生任何附件 4 输出；use_text_mask 保持默认 False（本消融与 Phase E 的 text-mask 实验无关）。
+# 命名：本轮起消融臂统一使用语义 ID（ABL_*），不再使用数字编号（旧号映射见报告 §23）。
+# 结构后果（须在论文中说明）：text 不在 modalities 中 → use_cross=False，
+#   即 **cross-attention 因缺少文本锚点而被整体禁用**。
+seed: 42
+data:
+  pkl_path: data/train/unaligned_50.pkl
+  label_path: label.xlsx
+  cache_dir: data/cache
+  test_dir: data/test/未对齐版本
+model:
+  d_model: 128
+  nhead: 4
+  enc_layers: 2
+  cross_layers: 1
+  dropout: 0.1
+  use_reverse_cross: false
+  modalities: [vision]      # ← 唯一变量
+  use_cross: true
+  fusion_mode: gated
+train:
+  batch_size: 32
+  epochs: 50
+  lr: 1.0e-4
+  weight_decay: 1.0e-4
+  lambda_cls: 0.3
+  early_stop_patience: 8
+  grad_clip: 5.0
+  amp: true
+  num_workers: 0
+explain:
+  num_case_samples: 5
+  saliency_eps: 1.0e-10

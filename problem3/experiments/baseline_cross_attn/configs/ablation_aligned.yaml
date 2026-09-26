@@ -1,0 +1,41 @@
+# Phase G-A 消融臂 ABL_ALIGNED（aligned input）
+# 冻结协议：除下方标注的「唯一变量」外，与 configs/default.yaml 逐项相同；同 seed 42、
+#   同超参、同划分；选模 = min valid MAE；test 每臂只跑一次且不用于臂间选择；
+#   不产生任何附件 4 输出；use_text_mask 保持默认 False。
+# 命名：本轮起消融臂统一使用语义 ID（ABL_*），不再使用数字编号（旧号映射见报告 §23）。
+# 唯一变量 = 输入时序表示：改用赛题 aligned 版本缓存（音频/视觉与文本对齐到 50），
+#   故同时把 audio_len / vision_len 由 500 改为 50 以匹配位置编码长度。
+# **运行前强制 abort 自检**（在 run_ablation.py Step 0 内）：aligned 与 unaligned 的
+#   train/valid/test 三 split 必须 ids 逐位置完全一致、回归标签完全一致、分类标签完全一致；
+#   任一不符即 ABORT——否则这就不是「输入时序表示消融」而会混入样本差异。
+seed: 42
+data:
+  pkl_path: data/train/unaligned_50.pkl
+  label_path: label.xlsx
+  cache_dir: data/cache_aligned   # ← 唯一变量（含 test_dir / 长度）
+  test_dir: data/test/对齐版本
+model:
+  d_model: 128
+  nhead: 4
+  enc_layers: 2
+  cross_layers: 1
+  dropout: 0.1
+  use_reverse_cross: false
+  modalities: [text, audio, vision]
+  use_cross: true
+  fusion_mode: gated
+  audio_len: 50             # ← aligned 序列长
+  vision_len: 50            # ← aligned 序列长
+train:
+  batch_size: 32
+  epochs: 50
+  lr: 1.0e-4
+  weight_decay: 1.0e-4
+  lambda_cls: 0.3
+  early_stop_patience: 8
+  grad_clip: 5.0
+  amp: true
+  num_workers: 0
+explain:
+  num_case_samples: 5
+  saliency_eps: 1.0e-10

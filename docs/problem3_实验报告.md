@@ -7,12 +7,12 @@
 | 项目 | 内容 |
 |---|---|
 | 报告名称 | 问题三实验报告 |
-| 覆盖阶段 | 阶段 0（基础设施）、阶段 1（公共代码）、阶段 2（Baseline 模型）、阶段 3（训练 + E0）、阶段 4（评测）、**阶段 5（可解释性导出）**；第 11 节（模型数学底层逻辑）、第 12 节（赛题问题3符合性三轮审查）、**第 13 节（Validation 专项分析与误差归因，Phase B/B+）、第 14 节（扰动式模态归因与诊断性一致性，Phase C1）、第 15 节（IG 与 completeness，Phase C2）、第 16 节（Top-vs-Random deletion 忠实性验证，Phase C3v2）、第 17 节（可解释性文献依据与论文写作素材）、第 18 节（文本证据映射审计与文本特征接口复现，Phase T0）、第 19 节（文本局部证据链 T1–T3 + Phase D/D-L 附件 4 最终解释产物）、第 20 节（全部图表清单与逐图解读）、**第 21 节（Phase E：Text Mask Audit 与条件实验 E_textmask）、第 22 节（Phase F-A：Neutral 决策边界审计）** |
-| 阶段状态 | 阶段 0–5 已完成；**E0 主结果（test，赛题四项）：MAE 0.6348 / Corr 0.6639 / Accuracy 0.6836 / F1_macro 0.6163**；**附件 4「预测与解释结果 CSV」已产出，最终交付版为 `outputs/explain_phaseD/predictions_with_explanation.csv`（20 行 × 125 列）**；**可解释性整改与文本证据链：阶段 1 冻结 + Phase A + B/B+ + C1 + C2（completeness PASS）+ C3v2（删除检验：A/V IG 定位降级为辅助线索）+ Phase T0/T1/T2/T3（文本证据映射、候选定位、跨算子验证、附件 4 应用）+ Phase D/D-L（附件 4 最终 CSV、解释卡、A/V 局部时序定位）全部完成**；**Phase E 已完成：valid-only Text Mask Audit 判定 A1/A2 = Tier-3（E0 依赖 PAD 位置，机制在编码器自注意力无 `key_padding_mask`）、A3 = Tier-1（泄漏不在池化）；据此执行的 E_textmask 对照重训（唯一变量）valid MAE 略优 0.4% 但 Corr/Acc3/F1 略降、test 四项基本持平。阶段定位 = 对已冻结 E0 的事后接口审计（非第二轮模型选择），G1/G2 为「可比性闸门」，结论 = 该接口问题未造成实质性能损失 → Final Model 维持 E0，全部冻结产物不变**；**Phase F-A 已完成（2026-09-26，valid-only）：Neutral logit bias 201 点网格搜索，$b^*=+0.66$ 时 valid $\Delta F1_{macro}=+0.0172$ 但 $\Delta Acc3=-0.0151$，G2（$\ge-0.01$）未过 → 判定 `keep_argmax`，即保留原 argmax 决策规则、不进入 test confirmation、不调整附件 4 极性输出（该结论在任何 biased test 结果被读取之前即已得出；全网格 G1/G2 互斥，判定稳健）**；待办：Phase G（消融，可选）；阶段 6（E1–E5 消融）未执行 |
+| 覆盖阶段 | 阶段 0（基础设施）、阶段 1（公共代码）、阶段 2（Baseline 模型）、阶段 3（训练 + E0）、阶段 4（评测）、**阶段 5（可解释性导出）**；第 11 节（模型数学底层逻辑）、第 12 节（赛题问题3符合性三轮审查）、**第 13 节（Validation 专项分析与误差归因，Phase B/B+）、第 14 节（扰动式模态归因与诊断性一致性，Phase C1）、第 15 节（IG 与 completeness，Phase C2）、第 16 节（Top-vs-Random deletion 忠实性验证，Phase C3v2）、第 17 节（可解释性文献依据与论文写作素材）、第 18 节（文本证据映射审计与文本特征接口复现，Phase T0）、第 19 节（文本局部证据链 T1–T3 + Phase D/D-L 附件 4 最终解释产物）、第 20 节（全部图表清单与逐图解读）、**第 21 节（Phase E：Text Mask Audit 与条件实验 E_textmask）、第 22 节（Phase F-A：Neutral 决策边界审计）、第 23 节（Phase G-A：Stage-6 性能消融）** |
+| 阶段状态 | 阶段 0–5 已完成；**E0 主结果（test，赛题四项）：MAE 0.6348 / Corr 0.6639 / Accuracy 0.6836 / F1_macro 0.6163**；**附件 4「预测与解释结果 CSV」已产出，最终交付版为 `outputs/explain_phaseD/predictions_with_explanation.csv`（20 行 × 125 列）**；**可解释性整改与文本证据链：阶段 1 冻结 + Phase A + B/B+ + C1 + C2（completeness PASS）+ C3v2（删除检验：A/V IG 定位降级为辅助线索）+ Phase T0/T1/T2/T3（文本证据映射、候选定位、跨算子验证、附件 4 应用）+ Phase D/D-L（附件 4 最终 CSV、解释卡、A/V 局部时序定位）全部完成**；**Phase E 已完成：valid-only Text Mask Audit 判定 A1/A2 = Tier-3（E0 依赖 PAD 位置，机制在编码器自注意力无 `key_padding_mask`）、A3 = Tier-1（泄漏不在池化）；据此执行的 E_textmask 对照重训（唯一变量）valid MAE 略优 0.4% 但 Corr/Acc3/F1 略降、test 四项基本持平。阶段定位 = 对已冻结 E0 的事后接口审计（非第二轮模型选择），G1/G2 为「可比性闸门」，结论 = 该接口问题未造成实质性能损失 → Final Model 维持 E0，全部冻结产物不变**；**Phase F-A 已完成（2026-09-26，valid-only）：Neutral logit bias 201 点网格搜索，$b^*=+0.66$ 时 valid $\Delta F1_{macro}=+0.0172$ 但 $\Delta Acc3=-0.0151$，G2（$\ge-0.01$）未过 → 判定 `keep_argmax`，即保留原 argmax 决策规则、不进入 test confirmation、不调整附件 4 极性输出（该结论在任何 biased test 结果被读取之前即已得出；全网格 G1/G2 互斥，判定稳健）**；**Phase G-A 已完成（2026-09-26）：Stage-6 性能消融 BASE + 6 臂（语义 ID `ABL_*`），Step 0 双自检 PASS；核心结论 = 音/视单模态塌陷（并塌向 Positive）、文本单独 valid 最优但 test 明显更差（三模态价值在 test 泛化）、门控仅为自适应融合机制而增量有限、跨模态注意力回归收益较稳定／分类收益不稳定、unaligned 不劣于 aligned（系统级对照）；7/7 臂存在 MAE-best 与 F1-best epoch 的选模冲突，须在论文披露**；待办：E4（补文献 [3]）、P2 中多头 `nhead=1` 对照等可选完备性项；`ABL_GATENORM` / LOMO 臂 / G-B 解释消融均为 deferred |
 | 依据优先级 | 赛题原文（仓库根目录 `复杂场景下多模态情感识别的数学建模与算法设计.docx`）＞ `problem3/方案设计.md` ＞ reference 文献 |
 | 缓存格式 | 分目录 `.npy`（真 mmap）+ `meta.npz`（含 `raw_text` / `seq_lens`）；unaligned 与 aligned 两套 |
 | 实验环境 | conda `multimodal` / Python 3.10.21 / RTX 4060 Laptop 8GB |
-| 编写日期 | 2026-09-24（2026-09-25 增补第 13–16 节；2026-09-26 增补第 17 节与**第 18 节 Phase T0**、**第 19 节 Phase T1–T3 与 Phase D/D-L**、**第 20 节图表逐图解读**、**第 21 节 Phase E（Text Mask Audit + E_textmask）**、**第 22 节 Phase F-A（Neutral 决策边界审计）**，第 11.9/14/15/16 节文献依据，并按 Phase A–C3 与 Phase T/D/E/F 实测结论同步第 1.3/9.2/9.5/10/11.9.3/12.1–12.5 节的状态与口径） |
+| 编写日期 | 2026-09-24（2026-09-25 增补第 13–16 节；2026-09-26 增补第 17 节与**第 18 节 Phase T0**、**第 19 节 Phase T1–T3 与 Phase D/D-L**、**第 20 节图表逐图解读**、**第 21 节 Phase E（Text Mask Audit + E_textmask）**、**第 22 节 Phase F-A（Neutral 决策边界审计）**、**第 23 节 Phase G-A（Stage-6 性能消融）**，第 11.9/14/15/16 节文献依据，并按 Phase A–C3 与 Phase T/D/E/F/G 实测结论同步第 1.3/9.2/9.5/10/11.9.3/12.1–12.5 节的状态与口径；2026-09-26 第二轮增补 §23.7 只读 sanity audit；第三轮修正 §1.2 范围说明（v1.22）；第四轮论文最终收口（v1.23）：新增 `docs/problem3_论文正文素材.md`、`docs/problem3_提交物清单与风险.md` 与 `outputs/paper_figures/` 统一导出图） |
 
 ---
 
@@ -41,7 +41,7 @@
 
 ### 1.2 本报告范围
 
-本次实验按照方案第 7 节的分阶段计划推进。本报告记录**阶段 0 至阶段 4** 的实施内容与验证结论：
+本次实验按照方案第 7 节的分阶段计划推进。本报告**初版覆盖阶段 0–5**（§4–§8 记录阶段 0–4 的实施内容与验证结论，阶段 5 见 §12.5），**后续已增补 Phase A–G 的专项整改、可解释性验证与消融实验；当前完整范围见上方"文档信息"表与第 13–23 节**。下列为阶段 0–4 的分项：
 
 - 阶段 0：目录架构与基础设施 —— 搭建代码骨架、声明依赖、配置忽略规则；
 - 阶段 1：公共代码 —— 实现 `src/` 下配置、数据、预处理、指标、工具五个模块，并生成标准化数据缓存；
@@ -49,9 +49,9 @@
 - 阶段 3：训练 —— 实现 `train.py` 完整训练循环，修复数据加载性能缺陷后完成 E0 正式训练；
 - 阶段 4：评测 —— 实现 `evaluate.py`，产出 test 指标、附件 4 预测与 leaderboard。
 
-阶段 6（消融）不在本报告范围内；**阶段 5 已于 2026-09-25 完成并纳入本报告（§12.5）**。
+**阶段 6（消融）已于 2026-09-26 完成并纳入本报告（§23，Phase G-A：BASE + 6 臂）**；阶段 5 已于 2026-09-25 完成并纳入本报告（§12.5）。
 
-**可解释性整改与论文素材的范围说明（2026-09-25/26 增补）**：本报告第 13–16 节对应整改执行方案 Phase B → C1 → C2 → C3 的实测记录（valid 专项分析与误差归因、扰动式模态归因、IG 与 completeness、Top-vs-Random deletion 忠实性验证），全部在**冻结 E0、零改动模型**前提下完成；**第 17 节**为 2026-09-26 增补的"可解释性文献依据与论文写作素材"，把第 11.9/14/15/16 节的结论接到"多模态情感解释背景 → 模态级贡献解释 → 局部证据与忠实性验证"三层文献脉络上，并提供可直接写入论文的段落建议、引用纪律与本地文献核对记录。**第 17 节不修改任何代码、不产生新的实验数据**。
+**可解释性整改与论文素材的范围说明（2026-09-25/26 增补）**：本报告第 13–16 节对应整改执行方案 Phase B → C1 → C2 → C3 的实测记录（valid 专项分析与误差归因、扰动式模态归因、IG 与 completeness、Top-vs-Random deletion 忠实性验证），全部在**冻结 E0、零改动模型**前提下完成；**第 17 节**为 2026-09-26 增补的"可解释性文献依据与论文写作素材"，把第 11.9/14/15/16 节的结论接到"多模态情感解释背景 → 模态级贡献解释 → 局部证据与忠实性验证"三层文献脉络上，并提供可直接写入论文的段落建议、引用纪律与本地文献核对记录。**第 17 节不修改任何代码、不产生新的实验数据**。**第 18–23 节**（2026-09-26 增补）依次记录 Phase T0（文本证据映射审计）、T1–T3 + Phase D/D-L（文本局部证据链与附件 4 最终解释产物）、Phase E（Text Mask Audit 与 E_textmask 条件实验）、Phase F-A（Neutral 决策边界审计）、Phase G-A（Stage-6 性能消融及其只读 sanity audit）；**第 21–23 节的实验均为对照/审计性质，不改变 E0 官方模型与其冻结产物**（详见各节"纪律与影响面"）。
 
 **第 11 节与第 12 节的范围说明（2026-09-25 新增）**：应赛题「问题3 相关内容 (1) 建模原理、网络结构、目标函数、训练方案与关键参数」之要求，第 11 节将现有实现对号入座地还原为完整数学推导（含可解释性输出的数学定义与实测性质核验）；第 12 节按赛题原文对**问题 3 专项**做三轮符合性审查（条款逐条 / 数学校验 / 提交物覆盖度），并给出处置优先级与阶段 5 交付物清单（§12.5）。**第 11/12 节本身不修改 `problem3/` 代码；阶段 5 的代码实现（[explain.py](../problem3/experiments/baseline_cross_attn/explain.py)）记录于 §12.5。**
 
@@ -63,12 +63,13 @@
 4. **E0 正式训练完成**：13 epoch 早停（epoch 5 最优），valid MAE 0.5913；曾发现数据加载性能缺陷 P1（npz 重复读取致 20 分钟跑不完 1 个 epoch），修复后 9 秒/epoch；
 5. **E0 test 主结果（赛题四项）**：**MAE 0.6348 / Corr 0.6639 / Accuracy 0.6836 / F1_macro 0.6163**，另有附注指标 MSE / F1_weighted / Acc2 / F1_2；
 6. **指标已严格对位赛题（E1 已解决）**：分类用 Accuracy + F1（macro 为主、weighted 附注），回归用 MAE + Pearson 相关系数；`MSE` 与剔除中性的 `Acc2` / `F1_2` 降为附注指标；
-7. 遗留问题：**原未完成项仅剩"阶段 6 消融"与可选阶段**——L1 决议接受现状、L2 已修复、**阶段 5 已完成**；接口偏差 D1/D2/D3 已记录认知；赛题复核问题 **E1/E2/E3 均已解决或核销，仅 E4（缺文献 [3]）待处置**；新发现问题 P1/P3/P4/P5/P6/P7/P8 已修复（P2 为使用注意事项）。详见第 9 节；
+7. 遗留问题：**阶段 6 消融已完成（§23，Phase G-A）**，原"可选阶段"亦已完成 Phase F-A 与 Phase E；L1 决议接受现状、L2 已修复、**阶段 5 已完成**；接口偏差 D1/D2/D3 已记录认知；赛题复核问题 **E1/E2/E3 均已解决或核销，仅 E4（缺文献 [3]）待处置**；新发现问题 P1/P3/P4/P5/P6/P7/P8 已修复（P2 为使用注意事项）。详见第 9 节；
 8. **模型数学底层逻辑已成文（第 11 节）**：把现有实现完整还原为「预处理算子 → 单模态编码 → 跨模态注意力 → 门控融合 → 双头与目标函数 → 优化与指标 → 可解释性输出」的数学推导，并逐条给出代码落点与关键参数，回应赛题「建模原理、网络结构、目标函数、训练方案与关键参数」要求；
 9. **赛题问题3专项三轮审查完成（第 12 节）**：14 项条款（R1）、13 项数学校验（R2）、提交物覆盖度（R3-1…R3-5）逐条判定。**阶段 5（`explain.py`）已落地，可解释性交付链打通**；随后 **Phase A–C3 完成整改（第 13–16 节），14 项条款中 13 项已满足，唯一剩余为可选未用的 R1-11（决策阈值/Neutral 偏置）**。原两项风险均闭环——R2-6（模态贡献语义）由 Phase C1 处置（$w$ 仅作 routing weight、模态作用程度改用扰动式 $C_m$）；关键证据定位经 Phase C2（completeness 交叉校验）与 Phase C3v2（等预算删除检验）后定为**辅助定位线索**，不得升级为"关键证据"；valid 侧可视化与错误归因由 Phase B 补齐。另记录了两次口径更正：集中度分母应为 $\log l_m$ 而非 $\log 500$（R2-13/R3-5）、C3 窗口应基于 $L_{\mathrm{eff}}$ 而非 padded 500（§16.1）；
 10. **文本证据链已闭环并落地附件 4 最终产物（第 18–19 节）**：Phase T0 实证 `raw_text → bert-base-uncased → token ids → last hidden` 可完整复现 pkl 的文本特征（4870/4870 re-tokenization 精确一致、全 50 位置余弦 1.0），建立 `raw phrase ↔ char span ↔ token span` 严格回溯；T1 以「删除完整 word/phrase → BERT 全局重编码 → 冻结 E0」定位候选文本证据；T2 以**独立算子**（train-mean hidden replacement）做跨算子一致性验证（防选择/评价循环），valid→test 复现一致（cls：median gain 0.0278→0.0284、rank 0.727→0.750，bootstrap 95% CI 均不含 0）；T3 与 Phase D/D-L 产出附件 4 最终解释产物（20×125 CSV、40 行长表、20 张含名词速查的解释卡、A/V 直接局部时序定位含秒与关键帧）。详见第 19 节；全部图表逐图解读见第 20 节。
 11. **Phase E 完成：文本 attention mask 问题已量化并定性（第 21 节）**。审计（valid 728，判据运行前冻结）判定 E0 **确实依赖 PAD 位置上的信息**（A1 `pad_zero` / A2 `pad_mean` 均 Tier-3），但**泄漏路径不在文本池化**（A3 `masked_pool` 为 Tier-1，median|Δpred| 仅 0.0032），而在**文本编码器自注意力缺少 `key_padding_mask`**（PAD 行作为可关注 key 污染有效行表示）。据此执行的 **E_textmask 对照重训**（唯一变量，同 seed 42 / 同超参）显示 valid MAE 0.5888（略优于 E0 0.5913）但 Corr/Acc3/F1_macro 略降、**test 四项与 E0 基本持平**（MAE −0.0005、Corr −0.0038、Acc3 −0.0041、F1_macro −0.0010）。阶段定位为**对已冻结 E0 的事后接口审计**（非第二轮模型选择）：G1/G2 仅作"可比性闸门"，结论是"该接口问题**未造成实质性能损失**"，故 **Final Model 维持 E0**、其全部冻结产物不变，text mask 作为已量化接口限制记录在案。该实现改动经 `verify_baseline --compare-frozen` 证明对 E0 **严格 no-op**（pred/cls_logits 逐位 exact，max|Δ|=0）。附件 4 无标签推理虽在 `outputs/textmask/` 自动生成过，但**从未参与模型选择/阈值选择/方法调整**，E0 官方附件 4 交付物未被修改。
-12. **Phase F-A 完成：Neutral 决策边界审计（valid-only，第 22 节）**。只加共享标量中性偏置 $b\in[-2,2]$（step 0.02，201 点）做网格搜索，**不改模型参数**。运行前 abort 自检通过（类别索引与 `evaluate.py` 交叉核对；$b=0$ 逐样本复现原 argmax，Acc3/F1_macro/逐类 F1/**混淆矩阵**与 Phase B 基准一致）。结果：$b^*=+0.66$ 时 valid $\Delta F1_{\text{macro}}=+0.0172$、$\Delta F1_{\text{Neutral}}=+0.1059$，但 $\Delta Acc3=-0.0151$ 超过 G2 允许的 $-0.01$ → **判定 `keep_argmax`**；且全网格 G1 与 G2 **互斥**（要拿 +0.5pp 宏 F1 至少要付 −1.51pp 准确率），故判定稳健。据此**冻结结论：保留原 argmax 决策规则、不进入 test confirmation、不调整附件 4 极性输出**——该结论在读取任何 biased test 结果之前即已得出。F-A 的曲线/逐类 F1/混淆矩阵/$b^*$/门判定作为**诊断结果保留**（回答"Neutral 弱能否用单参数边界平移解决"，答案是否定），论文措辞限定为"提示/表明"，不外推特征机制。未重生成任何冻结产物。
+12. **Phase F-A 完成：Neutral 决策边界审计（valid-only，第 22 节）**。只加共享标量中性偏置 $b\in[-2,2]$（step 0.02，201 点）做网格搜索，**不改模型参数**。运行前 abort 自检通过（类别索引与 `evaluate.py` 交叉核对；$b=0$ 逐样本复现原 argmax，Acc3/F1_macro/逐类 F1/**混淆矩阵**与 Phase B 基准一致）。结果：$b^*=+0.66$ 时 valid $\Delta F1_{\text{macro}}=+0.0172$、$\Delta F1_{\text{Neutral}}=+0.1059$，但 $\Delta Acc3=-0.0151$ 超过 G2 允许的 $-0.01$ → **判定 `keep_argmax`**；且全网格 G1 与 G2 **互斥**（要拿 +0.5pp 宏 F1 至少要付 −1.51pp 准确率），故判定稳健。据此**冻结结论：保留原 argmax 决策规则、不进入 test confirmation、不调整附件 4 极性输出**——该结论在读取任何 biased test 结果之前即已得出。F-A 的曲线/逐类 F1/混淆矩阵/$b^*$/门判定作为**诊断结果保留**（回答"Neutral 弱能否用单参数边界平移解决"）。论文措辞必须准确：**不是"宏 F1 没改善"**（$\Delta F1_{\text{macro}}=+0.0172$、$\Delta F1_{\text{Neutral}}=+0.1059$ 均为明确改善），而是**一个全局标量偏置在提高 Neutral F1 的同时必然伤害 Negative/Positive，导致整体准确率损失超出预注册容忍度**——即 global scalar boundary shift is insufficient for a Pareto-acceptable improvement（§22.6）。未重生成任何冻结产物。
+13. **Phase G-A 完成：Stage-6 性能消融（BASE + 6 臂，第 23 节）**。消融臂统一改用语义 ID `ABL_*`，消除项目内三套 "E 编号" 的冲突（§23.1）。冻结协议：每臂仅一个变量、同 seed/同超参、**min valid MAE 选模、test 每臂一次且不用于选择、附件 4 全程不参与**；`ABL_BASE` 复用冻结 E0 不重训。Step 0 双自检 PASS（harness 口径复现冻结 E0，max|Δ|=3.62e-07；**aligned 与 unaligned 三 split 的 ids/回归标签/分类标签逐位置 exact**）。核心结论：① 音频/视觉单独几乎无极性判别能力（test F1_macro 0.316/0.263，Neutral F1≈0）；② **文本单独在 valid MAE 上反而最优（0.5873 < E0 0.5913），但 test 明显更差（0.6531 vs 0.6348）、F1_macro 低 3.31pp → 三模态的价值主要体现在 test 泛化而非 valid 拟合**；③ 动态门控相对固定平均增益有限（±0.5pp）→ 定位为**自适应融合机制，而非核心性能创新**（论文不得写"门控显著提升性能"）；④ **跨模态注意力的回归收益较稳定（两个 split 去掉后都变差），分类收益不稳定**（test 略好、valid 略差）——**不得**写成"cross-attention 对分类有害"；⑤ unaligned 输入不劣于 aligned，但 `ABL_ALIGNED` 同时改了位置编码参数规模（少 0.1152 M），属 `aligned-input system variant`，只能作系统级比较。全部产物隔离在 `outputs/ablation_{arm}/` 与 `outputs/ablation/`，三个冻结产物 SHA256 实测未变。图 8 与逐图解读见 §20.10。**补充只读 sanity audit（§23.7，不重训/不改 checkpoint）**：A 数据管线正常（有效帧非零率 1.0、填充帧 max|v| 恒为 0.0、train 逐维方差≈1.000）；B `ABL_AUDIO`/`ABL_VISION` 的 test 预测确实**塌向 Positive**（88.3% / 93.7%，Neutral 仅 0.28% / 0.96%）；C **7/7 个臂存在"MAE-best epoch ≠ valid-F1-best epoch"的选模冲突**（`ABL_VISION` 的 valid F1 本可再高 8.81pp）→ 证明分类列应读作"MAE 最优 checkpoint 的分类表现"，且当前设计存在 `multi-task training + single-task checkpoint selection` 的真实限制（论文须披露，本轮不据此改选）。综合判定：**未发现实现错误，这是数据与架构共同导致的 text-dominant 结构**。
 
 ### 1.4 赛题依据
 
@@ -267,7 +268,7 @@ problem3/
 | `data/cache/valid/` | 262.4 MB | valid split |
 | `data/cache/test/` | 259.3 MB | test split |
 | `data/cache/stats.npz` | ~2 KB | train 有效帧的标准化统计量 |
-| `data/cache_aligned/` | 839.2 MB | aligned 版本缓存（供 E4 消融，见 9.3 节 E2） |
+| `data/cache_aligned/` | 839.2 MB | aligned 版本缓存（供 `ABL_ALIGNED` 消融，见 §23；旧称 E4，其形状来源为 §9.3 的赛题复核问题 E2） |
 
 `meta.npz` 字段：`ids / raw_text / audio_lengths / vision_lengths / seq_lens / labels / cls_labels`。
 
@@ -331,7 +332,7 @@ mask 语义实测正确：第 0 个样本 `audio_mask` 有效帧数为 295、`vi
 |---|---|---|---|
 | `encoders.py` | 28 | `Linear 投影 + trunc_normal 可学习位置编码 + nn.TransformerEncoder(pre-LN, 2层4头) + LayerNorm` | §2.1 |
 | `cross_attention.py` | 34 | `nn.MultiheadAttention(need_weights=True, average_attn_weights=False) + 残差 + LayerNorm`，多层堆叠 | §2.2 |
-| `fusion.py` | 39 | `masked_mean 池化 + softmax(MLP(concat)) 门控 + Linear+LayerNorm`；`mode="mean"` 为 E3 消融 | §2.3 |
+| `fusion.py` | 39 | `masked_mean 池化 + softmax(MLP(concat)) 门控 + Linear+LayerNorm`；`mode="mean"` 为 `ABL_MEAN` 消融（旧称 E3，映射见 §23.1） | §2.3 |
 | `heads.py` | 27 | 回归头 `(B,d)→(B,)`；三分类头 `(B,d)→(B,3)`，均为 `Linear-GELU-Dropout-Linear` | §2.4 |
 | `model.py` | 99 | 组装上述模块；mask 在内部统一取反为 `key_padding_mask`；消融开关 `modalities / use_cross / fusion_mode / use_reverse_cross` | §4.2 |
 
@@ -498,7 +499,7 @@ E0 baseline **达标且可直接进入后续阶段**，不建议回头调参。�
 
 1. ~~**实现 `evaluate.py`（阶段 4）**~~：**已完成**，test 指标与 leaderboard 见第 8 节；
 2. ~~**落实 E1 口径修复**~~：**已完成**，评价指标严格对位赛题四项（分类 Accuracy + F1、回归 MAE + Pearson），`MSE` 与剔中性二分类降为附注；
-3. **执行消融（阶段 6）**：E1–E5 各配置按 80 秒/次量级的耗时全部可跑，尽快形成完整 leaderboard；
+3. ~~**执行消融（阶段 6）**~~：**已完成（2026-09-26，Phase G-A，§23）**——消融臂改用语义 ID `ABL_*`（BASE + 6 臂），产物隔离在 `outputs/ablation_*/`，并附只读 sanity audit（§23.7）；**未执行 LOMO 臂 / gate-norm / G-B 解释消融**（deferred，§23.1）；
 4. **若消融完成后仍需压低 MAE**：针对过拟合形态优先调正则（`weight_decay` 1e-4→1e-3、`dropout` 0.1→0.2），而非增大结构。
 
 训练曲线图已生成于 `outputs/default/figures/loss_curve.png`。
@@ -597,7 +598,7 @@ E0 baseline **达标且可直接进入后续阶段**，不建议回头调参。�
 | E1 | ~~**指标口径与赛题不符**~~ **已解决** | 赛题全文检索：`二分类` 命中 **0 次**、`三分类` 命中 1 次（附件 2 字段表「文字极性、**三分类标签**、连续情感强度」）、`极性` 命中 5 次且均定义为 `Negative / Neutral / Positive` 三值；并明确「0 仅属于中性，不同时归入负向或正向」。赛题要求「分类任务（情感极性）采用准确率（Accuracy）、F1值评价」 | **已修复**：`metrics.py` 以**赛题四项为主口径**——分类 `Acc3` + `F1_macro`（`F1_weighted` 作附注；`micro-F1` 恒等于 Accuracy 故不单列），回归 `MAE` + `Corr`；`MSE` 与剔除中性的 `Acc2` / `F1_2` 降为文献对照附注。`train.py` 日志、`evaluate.py` 的 leaderboard 列序（赛题主指标在前）、报告 1.1 / 7.5 / 8.2 节均已同步 |
 | E2 | ~~**aligned 版本形状与实现不兼容**~~ **已解决** | 赛题表 1：`aligned_50.pkl` 语音/视觉为 **(N, 50, 74) / (N, 50, 35)**，unaligned 为 (N, 500, 74) / (N, 500, 35)；实测 `data/test/对齐版本/*.pkl` 0.19 MB、`未对齐版本/*.pkl` 0.56 MB，比例与 50/500 吻合。**进一步实测更正了原记录**：真实障碍不是「断言失败」，而是 `KeyError: 'audio_lengths'` —— aligned 版本三模态已对齐到统一 50 长度，**根本不含 length 字段**（其字段仅 `raw_text / audio / vision / id / text_bert / text / classification_labels / regression_labels`），代码在 `masked_stats(tr["audio"], tr["audio_lengths"])` 处即报错，走不到断言 | **已修复**：`preprocess.py` 新增 `get_lengths()`（字段缺失时用序列全长填充，aligned 下全部位置有效、mask 全 True）、断言改为按 `FEATURE_DIMS` 动态校验、`meta.npz` 新增 `seq_lens`；`dataset.py` 的 mask 长度与 `load_unlabeled_sample` 均改为按缓存/实际序列长取值，不再硬编码 500。**验证**：`python -m src.preprocess --pkl data/train/aligned_50.pkl --cache-dir data/cache_aligned` 成功生成（序列长度正确识别为 50/50/50），两套缓存均可被 dataset 正常读取（aligned 的 mask 全 50 有效）。**遗留**：E4 消融时还需在配置中将 `audio_len` / `vision_len` 设为 50 以匹配位置编码长度 |
 | E3 | ~~**附件 3（模态局部缺失专项测试集）未就位**~~ **已核销（2026-09-25）** | 赛题提供 4 个附件。实测：附件 1 在 `problem1/data/`（37 个 video_id 目录，与赛题描述一致）；附件 2 在 `problem3/data/train/`（aligned / unaligned 两版）；附件 4 在 `problem3/data/test/{对齐版本,未对齐版本}/`（各 20 个 pkl + `videos/` 20 个 mp4）。**原记录"全仓库未找到附件 3"有误**——附件 3 实际位于 `problem2/data/test/{对齐版本,未对齐版本}/附件3_*.pkl`，两版**各 30 条**（未对齐 494 KB/条、对齐 50 KB/条） | 原判定的"问题 2 无法完成最终推理与提交"风险**解除**；后续问题 2 实现时按该路径接入即可。**教训**：`problem2/data/`、`problem3/data/`、`problem3/reference/` 均在 `.gitignore` 中，常规目录列举不可见，核验附件就位情况须用文件系统直查而非忽略规则过滤后的列表 |
-| E4 | **reference 文献集与赛题清单不一致** | 赛题尾部列出参考文献 [1]–[10]，与 `problem3/reference/` 编号一一对应，但：**缺 [3]（Yang Z, Li M. *Factorize, Reconstruct, Enhance*, CVPR 2026）**；另多出 4 篇不在赛题清单（`CMU_MOSEI_Original_ACL2018.pdf`、`Li_AlignMamba_CVPR2025.pdf`、`第二问相关1.pdf`、`第二问相关2.pdf`） | 补齐文献 [3]；「第二问相关1/2」两篇实际内容是 MSA 论文，与文件名不符，建议改名归类 |
+| E4 | **reference 文献集与赛题清单不一致** | 赛题尾部列出参考文献 [1]–[10]，与 `problem3/reference/` 编号一一对应，但：**缺 [3]**（赛题原文条目为「Yang Z, Li M. Factorize, Reconstruct, Enhance: A Unified Framework for Multimodal Sentiment Analysis[C]//CVPR. 2026.」）；另多出 4 篇不在赛题清单（`CMU_MOSEI_Original_ACL2018.pdf`、`Li_AlignMamba_...CVPR_2025_paper.pdf`、`第二问相关1.pdf`、`第二问相关2.pdf`） | **处置口径（2026-09-26 明确）**：① 论文参考文献表**按赛题原文完整列出 [1]–[10]**——引文完整性不依赖本地是否存有 PDF，[3] 条目可直接照抄（清单见 `docs/problem3_论文正文素材.md` §12）；② 本地缺的**只是核对用 PDF**，故在补入前**不对 [3] 作方法/页码级具体引用**；③ **不从非授权渠道下载**该文献；④ 4 个额外文件**不得**与赛题编号 [1]–[10] 混编，「第二问相关1/2」实际内容为 MSA 论文、与文件名不符，建议改名归类 |
 
 ### 9.4 阶段 1–4 复核发现的新问题
 
@@ -621,7 +622,7 @@ E0 baseline **达标且可直接进入后续阶段**，不建议回头调参。�
 | 阶段 5 | `explain.py` | ✅ **已完成（2026-09-25；2026-09-26 出措辞修正版 `explain_fix_v2`）**：模态贡献/主要参考模态/关键证据定位全部落地，产出附件 4「预测与解释结果 CSV」（阶段 5 原始版 **28 列**、Phase A 修复版 **33 列**，见 §12.5）；`explain_fix_v2` 仅修正图例/标题措辞（`evidence segment`→`candidate segment (auxiliary localization)`、`main modality`→`main routing modality`），CSV 与 v1 逐行一致；**D2 已解决** |
 | 阶段 5++（文本证据链 T0–T3 + 附件 4 最终产物 Phase D/D-L） | `audit_text_mapping.py` / `run_text_evidence.py` / `run_text_cross_validation.py` / `run_local_occlusion.py` / `build_explain_report.py` | ✅ **已完成（2026-09-26）**：T0 文本证据映射审计（§18）；T1 word/phrase 删除重编码定位、T2 跨算子一致性验证、T3 附件 4 应用（§19.2–19.8）；Phase D 产出附件 4 **最终交付版** `outputs/explain_phaseD/predictions_with_explanation.csv`（20 行 × **125 列**）+ `evidence_by_target.csv`（40 行）+ 20 张解释卡 + 5 张图；Phase D-L 直接局部时序定位 `local_occlusion_attach4.csv`（80 行，含秒与关键帧）。详见 §19.9/§19.10 |
 | 阶段 5+（可解释性整改 Phase A–C3） | `analyze_valid.py` / `attribution.py` / `run_attribution.py` / `verify_baseline.py` / `tests/` | ✅ **已完成**：Phase A 修正 A1–A5 证据口径并证明 E0 pred/logits 逐位一致（max $|\Delta|$=0）；Phase B 补齐 valid 专项分析与错误归因；Phase C1 扰动式模态归因 + gate 一致性诊断；Phase C2 IG 与 completeness 交叉校验；Phase C3v2 等预算 Top-vs-Random deletion。详见第 13–16 节 |
-| 阶段 6 | 消融 E1–E5 | 模型开关已实测可用（E1/E2/E3/E5）；**E4 的数据侧前置已通**（aligned 缓存已生成并验证，仅需在配置中把 `audio_len`/`vision_len` 设为 50）；训练 + 评测管线均已就绪（约 80 秒/次训练 + 2 秒/次评测），指标口径已按赛题对齐可直接进表 |
+| 阶段 6 / Phase G-A（= Stage-6 性能消融） | `configs/ablation_*.yaml` / `run_ablation.py` | ✅ **已完成（2026-09-26，BASE + 6 臂）**：消融臂统一改用语义 ID `ABL_*`（旧号映射见 §23.1，消除三套 E 编号冲突）。Step 0 双自检 PASS（harness 口径复现冻结 E0，max\|Δ\|=3.62e-07；aligned/unaligned 三 split 的 ids+回归标签+分类标签 exact）。结果：音/视单模态塌陷（test F1_macro 0.316/0.263）；**`ABL_TEXT` valid MAE 最优（0.5873）但 test 明显更差（0.6531）→ 三模态价值在 test 泛化**；`ABL_MEAN` ≈ `ABL_BASE`（门控仅为自适应融合机制、增量有限）；`ABL_NOCROSS` 回归两 split 均变差而分类两 split 方向不一致（**回归收益较稳定、分类收益不稳定**）；`ABL_ALIGNED` 略差于 unaligned（系统级对照）。详见 §23；图 8 解读见 §20.10。**LOMO 臂 / gate-norm / G-B 解释消融均 deferred**。**补充只读 sanity audit（§23.7，不重训/不改 checkpoint）**：A 数据管线正常；B `ABL_AUDIO`/`ABL_VISION` 的 test 预测塌向 Positive（88.3%/93.7%）；C **7/7 臂的 MAE-best 与 valid-F1-best epoch 不重合**（`ABL_VISION` 的 F1 本可再高 8.81pp）→ 论文须披露 `multi-task training + single-task checkpoint selection` 限制；综合判定 **未发现实现错误，是 text-dominant 结构**。另更正 `ABL_ALIGNED` 定位为 `aligned-input system variant`（位置编码参数规模同变） |
 | Phase E（Text Mask Audit + E_textmask 条件实验） | `audit_text_mask.py` / `make_text_mask.py` / `configs/textmask.yaml` | ✅ **已完成（2026-09-26）**：审计判定 A1/A2 = Tier-3（E0 依赖 PAD 位置，机制在编码器自注意力无 `key_padding_mask`）、A3 `masked_pool` = Tier-1（泄漏不在池化）；E_textmask 对照重训（同 seed/同超参/唯一变量）valid MAE 0.5888（略优于 E0 0.5913）但 Corr/Acc3/F1_macro 略降、test 四项基本持平。**定位 = 对已冻结 E0 的事后接口审计（非第二轮模型选择）**：G1/G2 为「可比性闸门」，结论 = 该接口问题未造成实质性能损失 → **Final Model 维持 E0**（由事前冻结事实决定，非"test 没更好所以不换"）。改动经 `verify_baseline --compare-frozen` 证明对 E0 严格 no-op（pred/logits 逐位一致）；附件 4 仅在 `outputs/textmask/` 自动生成过无标签推理，**未参与任何选择/调参**，E0 官方交付物未修改。详见 §21 |
 | Phase F-A（Neutral 决策边界审计） | `search_neutral_bias.py` | ✅ **已完成（2026-09-26，valid-only）**：仅加共享标量中性偏置 $b\in[-2,2]$（step 0.02，201 点）网格搜索，不改模型参数。Step 0 abort 自检通过（类别索引交叉核对 + $b=0$ 逐样本复现 argmax + 与 Phase B valid 基准一致）。$b^*=+0.66$：$\Delta F1_{\text{macro}}=+0.0172$、$\Delta F1_{\text{Neutral}}=+0.1059$，但 $\Delta Acc3=-0.0151$ 超 G2（$\ge-0.01$）→ **判定 `keep_argmax`**；全网格 G1/G2 互斥，判定稳健。**冻结结论：保留 argmax、不进入 test confirmation、不调整附件 4 极性输出**（在任何 biased test 结果被读取前得出）；未重生成任何冻结产物。详见 §22 |
 | 指标接线 | `evaluate.py` 调用 `src.metrics.py` | **完成**（train.py 与 evaluate.py 均已接线 `compute_all`，口径统一为 fp32） |
@@ -632,13 +633,13 @@ E0 baseline **达标且可直接进入后续阶段**，不建议回头调参。�
 
 1. **阶段 0 完成**：工程骨架、依赖声明、忽略规则全部到位，骨架可正常导入，无遗留问题；
 2. **阶段 1 完成**：`src/` 五个模块实现完毕，预处理缓存成功生成并通过全部规格校验；数据规模（3395/728/727）、张量形状、数据类型、标签范围、id 对齐、零填充语义、标准化统计口径均与方案设计一致；缓存已改为**分目录 `.npy`（真 mmap）+ `meta.npz`**，并含 `raw_text` 与 `seq_lens`，同时提供 aligned 版本；
-3. **阶段 2 完成**：五个模型模块与方案 §2 结构逐条对应，27 项形状/数值断言全部通过，参数量 1.65 M 与方案预估吻合，四个消融开关（E1/E2/E3/E5）实测可用；
+3. **阶段 2 完成**：五个模型模块与方案 §2 结构逐条对应，27 项形状/数值断言全部通过，参数量 1.65 M 与方案预估吻合，四个消融开关实测可用（旧称 E1/E2/E3/E5 → 现 `ABL_TEXT`/`ABL_AUDIO`/`ABL_VISION`、`ABL_NOCROSS`、`ABL_MEAN`、`use_reverse_cross`；命名映射与消融结果见 §23）；
 4. **阶段 3 完成（含 P1 修复）**：训练循环 13 项要求全部实现；冒烟测试曾发现数据加载性能缺陷 P1（npz 重复读取致 20 分钟跑不完 1 个 epoch），最终以「缓存改分目录 `.npy`（真 mmap）+ 惰性 mmap + detach」修复后复验全部通过——**9 秒/epoch、loss 正常下降、valid MAE 0.6174 已落入方案合格线 0.6–0.9、checkpoint 与产物全部落盘**；
 5. **E0 正式训练完成**：13 epoch 早停（epoch 5 最优），**valid MAE 0.5913 / Corr 0.6521 / Acc3 0.6126 / F1_macro 0.5705**，优于方案合格线下沿；train/valid 出现过拟合形态但被早停正确控制，详见 7.5 节；
 6. **阶段 4 评测完成**：test 727 条正式产出**赛题四项**主指标 **MAE 0.6348 / Corr 0.6639 / Accuracy 0.6836 / F1_macro 0.6163**（论文主表数字），另有逐类 F1 与混淆矩阵分析；附件 4 推理 20 条全部落盘，`leaderboard.csv` 已有 E0 行，详见第 8 节；
 7. **技术可信度**：标准化仅使用 train 有效帧（实测 mean=-0.0000、std=1.0000），从根本上排除了 valid/test 信息泄漏，为后续指标的可信性提供了保障；
 8. **赛题符合性（含指标口径）**：数据规格、样本规模、唯一数据来源、忽略规则均与赛题一致；**评价指标已严格对位赛题四项**——分类用 Accuracy（0.6836）与 F1（macro 0.6163，weighted 0.6699 作附注），回归用 MAE（0.6348）与 Pearson 相关系数（0.6639）；`MSE` 与 `Acc2` / `F1_2` 为非赛题附注指标；
-9. **风险提示（2026-09-26 Phase T/D/E/F 后更新，按优先级）**：**问题 3 侧原两项风险均已闭环**——R2-6（模态贡献度语义）由 Phase C1 处置（$w$ 降为 routing weight、模态作用程度改由扰动式 $C_m$ 承担，见 §14）；关键证据定位由 Phase C2 给出数值自洽的 IG 归因（completeness 中位 $0.21\%\sim0.51\%$）、Phase C3v2 等预算删除检验给出定级（§15/§16），最终表述为**辅助定位线索**；valid 侧可视化与错误归因亦已于 Phase B 补齐（§13）；**Text Local Evidence 缺口已由 Phase T0–T3 闭环**（§18/§19），附件 4 最终解释产物已落地（20×125，§19.9）；A/V 局部时序坐标由 Phase D-L 直接局部扰动给出（§19.10）。**当前剩余为可选/待执行**：Phase G（消融）、阶段 6 消融（E1–E5）、E4（reference 缺文献 [3]）、P2 中的可选改进（多头 `nhead=1` 对照、回归头值域约束）。**已闭环**：阶段 5、Phase A/B/C1/C2/C3v2、Phase T0/T1/T2/T3、Phase D/D-L、**Phase E（Text Mask Audit + E_textmask：接口问题未造成实质性能损失，Final Model 维持 E0，§21）**、**Phase F-A（Neutral 决策边界审计：判定 `keep_argmax`，保留 argmax 决策规则，§22）**、L1/L2、E1/E2/E3、D2 与 P1/P3/P4/P5/P6/P7/P8（E3 附件 3 经复查实际在位），P2 中的 `model.eval()` 项为使用注意事项。**三条教训**：① `data/`、`reference/` 等目录均在 `.gitignore` 中，核验数据就位必须直查文件系统；② **归一化/分段的基准必须与被度量的支撑集一致**（集中度曾误用 $\log500$ 致 $0.227$ 的虚高，正确值 $0.012\!\sim\!0.036$；C3 窗口曾误建在 padded 长度 500 上，已修正为基于 $L_{\mathrm{eff}}$ 的 v2，见 §16.1）；③ **解释指标必须先区分"数值实现正确"与"证据强度"**——completeness 通过只说明积分总账算对（§15.3），不能替代删除式忠实性检验（§16），更不能替代跨算子一致性验证（§19.5）。
+9. **风险提示（2026-09-26 Phase T/D/E/F/G 后更新，按优先级）**：**问题 3 侧原两项风险均已闭环**——R2-6（模态贡献度语义）由 Phase C1 处置（$w$ 降为 routing weight、模态作用程度改由扰动式 $C_m$ 承担，见 §14）；关键证据定位由 Phase C2 给出数值自洽的 IG 归因（completeness 中位 $0.21\%\sim0.51\%$）、Phase C3v2 等预算删除检验给出定级（§15/§16），最终表述为**辅助定位线索**；valid 侧可视化与错误归因亦已于 Phase B 补齐（§13）；**Text Local Evidence 缺口已由 Phase T0–T3 闭环**（§18/§19），附件 4 最终解释产物已落地（20×125，§19.9）；A/V 局部时序坐标由 Phase D-L 直接局部扰动给出（§19.10）。**当前剩余为可选/待执行**：E4（reference 缺文献 [3]）、P2 中的可选改进（多头 `nhead=1` 对照、回归头值域约束）；**Phase G-A（Stage-6 性能消融，§23）已完成**，`ABL_GATENORM` / LOMO 臂 / G-B 解释消融均为 deferred。**已闭环**：阶段 5、Phase A/B/C1/C2/C3v2、Phase T0/T1/T2/T3、Phase D/D-L、**Phase E（Text Mask Audit + E_textmask：接口问题未造成实质性能损失，Final Model 维持 E0，§21）**、**Phase F-A（Neutral 决策边界审计：判定 `keep_argmax`，保留 argmax 决策规则，§22）**、**Phase G-A（Stage-6 性能消融，§23）**、L1/L2、E1/E2/E3、D2 与 P1/P3/P4/P5/P6/P7/P8（E3 附件 3 经复查实际在位），P2 中的 `model.eval()` 项为使用注意事项。**三条教训**：① `data/`、`reference/` 等目录均在 `.gitignore` 中，核验数据就位必须直查文件系统；② **归一化/分段的基准必须与被度量的支撑集一致**（集中度曾误用 $\log500$ 致 $0.227$ 的虚高，正确值 $0.012\!\sim\!0.036$；C3 窗口曾误建在 padded 长度 500 上，已修正为基于 $L_{\mathrm{eff}}$ 的 v2，见 §16.1）；③ **解释指标必须先区分"数值实现正确"与"证据强度"**——completeness 通过只说明积分总账算对（§15.3），不能替代删除式忠实性检验（§16），更不能替代跨算子一致性验证（§19.5）。
 
 ---
 
@@ -1058,7 +1059,7 @@ $$
 
 （等价地可对 logits 加类别偏置 $\mathbf b$：$\hat c=\arg\max_k(o_k+b_k)$，因为任意三分类阈值规则都可由仿射偏置表示。）
 
-**当前实现**等价于 $\mathbf b=\mathbf 0$（即 $\tau_-=\tau_+=0$ 的 logits argmax 版本）。实测 Neutral 类 $F1$ 仅 $0.3788$，说明该自由度值得检验。**该检验即 Phase F**，其中 **Phase F-A（valid-only）已于 2026-09-26 执行**：201 点 Neutral logit bias 网格搜索中 $b^*=+0.66$ 可把 valid $F1_{macro}$ 提到 $0.587728$（$+0.0172$），但 $Acc3$ 同时下降 $0.0151$，超出预注册的 G2（$\ge-0.01$），且全网格内 G1 与 G2 **互斥**，故判定 `keep_argmax`——**保留原 argmax 决策规则，不进入 test confirmation**（§22）。Phase B 的 valid 误差归因（§13.2–§13.4）指出 Neutral 短板在**分类头决策边界与置信校准**；F-A 的结果则进一步**提示**：该短板不只是可由单个参数平移修正的决策偏移。
+**当前实现**等价于 $\mathbf b=\mathbf 0$（即 $\tau_-=\tau_+=0$ 的 logits argmax 版本）。实测 Neutral 类 $F1$ 仅 $0.3788$，说明该自由度值得检验。**该检验即 Phase F**，其中 **Phase F-A（valid-only）已于 2026-09-26 执行**：201 点 Neutral logit bias 网格搜索中 $b^*=+0.66$ 可把 valid $F1_{macro}$ 提到 $0.587728$（$+0.0172$），但 $Acc3$ 同时下降 $0.0151$，超出预注册的 G2（$\ge-0.01$），且全网格内 G1 与 G2 **互斥**，故判定 `keep_argmax`——**保留原 argmax 决策规则，不进入 test confirmation**（§22）。Phase B 的 valid 误差归因（§13.2–§13.4）指出 Neutral 短板在**分类头决策边界与置信校准**；F-A 的结果则把它**定量**下来：单纯把边界推向 Neutral 可令 $F1_{\text{Neutral}}$ 大涨（$0.3574\to0.4633$），说明**决策边界确有成分**，但同一全局标量会伤害 Negative/Positive，整体准确率损失超出预注册容忍度——即 global scalar boundary shift is insufficient for a Pareto-acceptable improvement（§22.6）。
 
 #### 11.9.5 可解释性输出的实测数学性质（核验证据）
 
@@ -1219,7 +1220,7 @@ $$
 | **P0** | **Text Local Evidence 缺口**：text 主导但缺可回溯的文本局部证据 | §16.4#3、§15.5 缺口 2 | ✅ **已完成（Phase T0–T3，§18/§19）**：T0 建立 `raw phrase ↔ char span ↔ token span` 严格回溯；T1 删除重编码定位候选；T2 以独立算子跨算子验证（防循环），valid→test 复现一致；T3 应用于附件 4 |
 | **P0** | **附件 4 最终解释产物**（含 A/V 关键证据的原始坐标） | R1-4/R1-5/R1-7 | ✅ **已完成（Phase D/D-L，§19.9/§19.10）**：`outputs/explain_phaseD/predictions_with_explanation.csv`（20×125）+ `evidence_by_target.csv`（40 行）+ 20 张解释卡；`local_occlusion_attach4.csv` 给出 A/V 时间区间与关键帧；`primary_evidence_direction` 区分 supportive/suppressive |
 
-**审查总判定（2026-09-26 Phase T/D/E/F 后复核）**：赛题问题 3 的**可解释性交付链已打通并经可信度整改，且文本/A-V 局部证据均已落到原始素材坐标**——三、四两级的可解释输出（模态作用程度 / 主要参考模态 / 关键证据定位）均已量化并落盘；附件 4「预测与解释结果 CSV」**最终交付版 20×125**、40 行长表、20 张解释卡、5 张解释卡图、全局与分组贡献图齐备；**R1 十四项条款已全部满足**（原"可选未用"的 R1-11 决策阈值已由 Phase F-A 审计并作出 `keep_argmax` 结论，§22）。**原三处缺口均已闭环**：① R2-6（模态贡献语义）→ Phase C1（§14）；② 关键证据定位强度 → Phase C2 数值自洽 IG + Phase C3v2 等预算删除检验（§15/§16），最终表述为**辅助定位线索**；③ Text Local Evidence → Phase T0–T3 完整闭环并落地附件 4（§18/§19）。**Phase E（Text Mask Audit + E_textmask）亦已完成**：判定该接口问题未造成实质性能损失，Final Model 维持 E0（§21）。**当前剩余仅为可选/待执行项**：Phase G（消融）、阶段 6 消融（E1–E5）、E4（文献 [3]）、P2 中的多头 `nhead=1` 对照等可选完备性项。
+**审查总判定（2026-09-26 Phase T/D/E/F 后复核）**：赛题问题 3 的**可解释性交付链已打通并经可信度整改，且文本/A-V 局部证据均已落到原始素材坐标**——三、四两级的可解释输出（模态作用程度 / 主要参考模态 / 关键证据定位）均已量化并落盘；附件 4「预测与解释结果 CSV」**最终交付版 20×125**、40 行长表、20 张解释卡、5 张解释卡图、全局与分组贡献图齐备；**R1 十四项条款已全部满足**（原"可选未用"的 R1-11 决策阈值已由 Phase F-A 审计并作出 `keep_argmax` 结论，§22）。**原三处缺口均已闭环**：① R2-6（模态贡献语义）→ Phase C1（§14）；② 关键证据定位强度 → Phase C2 数值自洽 IG + Phase C3v2 等预算删除检验（§15/§16），最终表述为**辅助定位线索**；③ Text Local Evidence → Phase T0–T3 完整闭环并落地附件 4（§18/§19）。**Phase E（Text Mask Audit + E_textmask）亦已完成**：判定该接口问题未造成实质性能损失，Final Model 维持 E0（§21）。**Phase G-A（Stage-6 性能消融）已完成**：BASE + 6 臂，方法论结论见 §23。**当前剩余仅为可选/待执行项**：E4（补文献 [3]）、P2 中的多头 `nhead=1` 对照与回归头值域约束；`ABL_GATENORM`、LOMO 臂与 **G-B 解释消融** 均为 deferred（§23.1）。
 
 ### 12.5 阶段 5 交付物清单（`explain.py`，2026-09-25 实现并实测）
 
@@ -1292,7 +1293,7 @@ valid 主指标与逐类表现：
 
 > 模型的连续情感强度回归在中性样本附近误差相对较低，但离散三分类头对 Neutral 的决策边界识别不足，表现为 Neutral recall 显著偏低（$0.3098$）以及向 Positive 的非对称泄漏（$87{:}40$）。
 
-该结论直接说明后续 **Phase F（Neutral logit bias，仅在 valid 上搜索）是有针对性的纠偏，而非盲目调参**：问题出在分类决策边界/校准，而不在连续强度拟合。**该纠偏已于 Phase F-A 执行并给出结论**：valid-only 201 点网格搜索判定 `keep_argmax`（要拿到 $\ge+0.5$pp 的宏 F1 至少要付 $1.51$pp 准确率，且全网格 G1/G2 互斥），故**保留原 argmax 决策规则**；F-A 的结果**提示**该短板不只是单个参数平移可修正的决策偏移，见 §22。
+该结论直接说明后续 **Phase F（Neutral logit bias，仅在 valid 上搜索）是有针对性的纠偏，而非盲目调参**：问题出在分类决策边界/校准，而不在连续强度拟合。**该纠偏已于 Phase F-A 执行并给出结论**：把边界推向 Neutral 确实令 $F1_{\text{Neutral}}$ 大涨（$0.3574\to0.4633$），说明决策边界确有成分；但同一全局标量会伤害 Negative/Positive，要拿到 $\ge+0.5$pp 的宏 F1 至少要付 $1.51$pp 准确率，全网格 G1/G2 互斥 → 判定 `keep_argmax`，**保留原 argmax 决策规则**（§22.6：global scalar boundary shift is insufficient for a Pareto-acceptable improvement）。
 
 ### 13.3 结论二：序列长度基本不是误差来源；强度绝对值与"极值收缩"才是
 
@@ -1331,7 +1332,7 @@ softmax 置信度在错误样本上接近 $0.95$，说明分类头输出**未经
 
 ### 13.5 对后续整改阶段的指导意义
 
-1. **Phase F 的合法性依据**：Neutral 分类短板 + 高置信错误集中 + 向 Positive 非对称泄漏，三者共同支持"仅在 valid 上搜索 Neutral logit bias $b$、冻结后 test 只跑一次"的纠偏路线。**该路线已于 Phase F-A 执行**：valid-only 201 点搜索判定 `keep_argmax`（G2 未过且全网格 G1/G2 互斥），故**未进入 test、未改动决策规则**；这同时**提示**置信过度/边界偏移问题不是单参数平移可解的（§22）；
+1. **Phase F 的合法性依据**：Neutral 分类短板 + 高置信错误集中 + 向 Positive 非对称泄漏，三者共同支持"仅在 valid 上搜索 Neutral logit bias $b$、冻结后 test 只跑一次"的纠偏路线。**该路线已于 Phase F-A 执行**：把边界推向 Neutral 可令 $F1_{\text{Neutral}}$ 大涨（决策边界确有成分），但全局标量会伤害 Negative/Positive，$\Delta Acc3$ 超预注册 G2 且全网格 G1/G2 互斥 → 判定 `keep_argmax`，**未进入 test、未改动决策规则**（§22.6）；
 2. **论文表述红线**：不得写"模型对 Neutral 建模能力差"；不得把序列长度列为误差来源；极值收缩应作为回归侧的主要误差来源如实讨论；
 3. **可选改进记录**：强度加权损失 / $3\tanh$ 输出约束（回归侧）、温度校准（分类侧）均列为 P2 待办，本轮不实施，避免与主线整改混淆。
 
@@ -1999,8 +2000,11 @@ python experiments/baseline_cross_attn/verify_baseline.py \
 | 图 5 | `outputs/valid_analysis/valid_error_analysis.png` | [analyze_valid.py](../problem3/experiments/baseline_cross_attn/analyze_valid.py) | 回归误差四联图 | ✅ 误差归因 |
 | **图 6** | `outputs/explain_phaseD/figures/local_importance_{10_cls,05_cls,04_reg}.png` | [plot_primary_local_importance.py](../problem3/experiments/baseline_cross_attn/plot_primary_local_importance.py) | **主要参考模态内局部片段重要性分布（赛题 §4(3) 对位图）** | ✅ **直接对位赛题要求** |
 | **图 7** | `outputs/neutral_bias/neutral_bias_curve.png` | [search_neutral_bias.py](../problem3/experiments/baseline_cross_attn/search_neutral_bias.py) | **Neutral 决策边界审计曲线（Phase F-A，valid-only）** | ✅ 诊断性；须配 §22 的 `keep_argmax` 结论 |
+| **图 8** | `outputs/ablation/ablation_performance.png` | [run_ablation.py](../problem3/experiments/baseline_cross_attn/run_ablation.py) | **Stage-6 性能消融对比（Phase G-A，BASE + 6 臂）** | ✅ 模型合理性论证 |
 
 **非结论性产物（不得引用）**：`outputs/smoke_test/figures/loss_curve.png`（1 轮冒烟测试，仅验证流水线可跑通）、`outputs/default_ovr/figures/loss_curve.png`（另一配置的独立运行，不属 E0 主线）。二者均不参与任何结论。
+
+**论文用统一导出（2026-09-26 增补）**：上述图 1–8 已由 [export_paper_figures.py](../problem3/experiments/baseline_cross_attn/export_paper_figures.py) 以**统一 rcParams（font.size=9 等）与 300 dpi** 重新导出至 `outputs/paper_figures/`，命名规范为 `fig1_training_curve.png` … `fig8_ablation.png`（图 3 为最终版解释卡原图**复制**，图 6 为 3 张子图目录）。逐图的数据来源、figsize、是"重绘/复制"、以及**红线校验结论**记录在 `outputs/paper_figures/paper_figures_manifest.json`；脚本对 21 个被读取的冻结源文件做 sha256 前后自检（运行后全部 `unchanged=true`），**未修改任何既有 outputs 目录**。红线校验实测结果：图 2 仅出现 routing weight 语义（未出现 "modality contribution"）；图 6 三张标题均保留 `(illustrative case)`；图 7 标注 `valid-only` 与 `decision = keep_argmax`；图 8 已加 `classification bars = metrics of the MAE-best checkpoint` 脚注；无中文缺字形方框（选用 Microsoft YaHei）。
 
 ---
 
@@ -2155,6 +2159,8 @@ $$\text{main modality}\ \rightarrow\ \text{local importance distribution}\ \righ
 | A/V 局部定位坐标为辅助级 | 图 3 第 3 行 + §19.10 | `local_occlusion_attach4.csv`、§16 删除检验 |
 | **主要参考模态内局部重要性分布** | **图 6** | `text_evidence_t1_detail_attach4.csv`、`local_occlusion_windows_attach4.csv` |
 | Neutral 短板非单参数边界平移可解 | **图 7** | `neutral_bias_curve.csv`、§22（G1/G2 全网格互斥） |
+| 三模态互补体现在 **test 泛化** | **图 8** | `ablation_performance.csv`（`ABL_TEXT` valid 最优但 test 明显更差） |
+| 动态门控收益有限、cross-attn 主服务回归 | **图 8** | `ABL_MEAN` ≈ `ABL_BASE`；`ABL_NOCROSS` 回归变差而分类略好 |
 
 ---
 
@@ -2171,6 +2177,29 @@ $$\text{main modality}\ \rightarrow\ \text{local importance distribution}\ \righ
 **局限**：单 seed、仅 valid；$b=0$ 处的自检只证明复现了原决策，不构成对偏置机制因果的建议；不涉及 test 与附件 4。
 
 > **论文引用建议**：用于"分类决策边界诊断"小节，务必与 §22 的 `keep_argmax` 结论同时出现，**不得**单引曲线而暗示"采用了 Neutral 偏置"。
+
+---
+
+### 20.10 图 8：Stage-6 性能消融对比 `ablation_performance.png`
+
+**布局**：$1\times2$。左图纵轴 = MAE（越低越好），右图纵轴 = F1_macro（越高越好）；两图横轴均为 7 个臂（`ABL_BASE` + 6 个消融臂），每个臂用两根柱分别表示 **valid**（蓝）与 **test**（橙）。
+
+**读法**：先看每个臂相对 `ABL_BASE` 两根柱的相对高低，再比较同一臂 valid 与 test 的柱高差（柱高差越大 = valid→test 泛化间隙越大）。
+
+**关键读数**（详见 §23.3）：
+- `ABL_AUDIO` / `ABL_VISION` 两根柱都远低于其他臂（test F1_macro 仅 0.316 / 0.263），是唯一"塌陷"的两组；
+- `ABL_TEXT` 在**左图（MAE）valid 柱最低**（0.5873，比 BASE 还好），但**同一臂的 test 柱明显高于 BASE 的 test 柱**（0.6531 vs 0.6348）——图中"valid 领先、test 落后"的错位是该臂最值得注意的特征；
+- `ABL_MEAN` 两根柱几乎与 `ABL_BASE` 重合；
+- `ABL_NOCROSS` 的 MAE 柱略高，但**右图 test 柱最高**（F1_macro 0.6212）。
+
+**结论**：三模态互补主要体现为 **test 泛化能力**（不是 valid 拟合）；门控相对固定平均增益有限（自适应融合机制，非核心性能创新）；跨模态注意力的**回归收益较稳定、分类收益不稳定**。
+
+**局限（三条，引用时须一并说明）**：
+1. 单 seed、单次运行，柱高差不代表统计显著性；各臂参数量不同（0.52–1.65 M），单模态臂的"差"同时含容量差异，不能全部归因为模态信息缺失。
+2. **分类柱的含义**：所有臂以 **min valid MAE** 选 checkpoint，而 §23.7-C 实测 **7/7 个臂的 valid-F1 最优 epoch 与 MAE 最优 epoch 不重合**（`ABL_VISION` 的 F1 本可再高 8.81pp）。故右图的分类柱应读作"**MAE 最优 checkpoint 的分类表现**"，不是各模型的最佳分类表现。
+3. **`ABL_ALIGNED` 不是纯输入对照**：其参数量比 `ABL_BASE` 少 0.1152 M（位置编码随 `audio_len`/`vision_len` 500→50 缩小），属 `aligned-input system variant`，不能据此断言"时序对齐本身无效"（§23.1）。
+
+> **论文引用建议**：用于"消融实验"小节，配 §23.5 的结论段落；**必须**同时说明 `ABL_TEXT` 的 valid/test 错位，否则会误导出"文本单独已够用"。
 
 ---
 
@@ -2380,9 +2409,16 @@ $$
 
 ### 22.6 诊断价值与论文措辞
 
-F-A 保留为**诊断结果**，不作为"失败实验"处理。它回答了一个明确的问题——*Neutral 分类弱是否可以通过简单的边界平移解决？* ——并给出否定答案。可直接入论文的表述（**限定为"提示/表明"，不外推特征机制**）：
+F-A 保留为**诊断结果**，不作为"失败实验"处理。它回答了一个明确的问题——*Neutral 分类弱是否可以通过简单的边界平移解决？* ——答案是否定的（**在预注册的 Accuracy–F1 联合约束下**）。可直接入论文的表述：
 
-> 简单的 Neutral logit bias 未在验证集上获得足够稳定的宏 F1 改善，因此 Neutral 错误更可能不仅是一个可由单参数阈值修正的决策偏移问题。
+> **Neutral logit bias 能明显提高 Neutral F1 与宏平均 F1，但其改善伴随较大的整体准确率损失；在预注册的 Accuracy–F1 联合约束下，搜索网格内不存在同时满足两项采纳条件的偏置值。因此，单一全局 Neutral 偏置无法在保持整体准确率的同时实现可接受的综合改进。**
+
+**两条措辞红线（前版表述已更正）**：
+
+1. **不得**写成"宏 F1 没有改善"。事实上 $\Delta F1_{\text{macro}}=+0.0172$、$\Delta F1_{\text{Neutral}}=+0.1059$ 都是很明确的改善；导致不采纳的是 $\Delta Acc3=-0.0151$ **超出了预注册的准确率损失容忍度**，而非"没提升"。
+2. **不得**据此推出"Neutral 问题一定不是决策边界问题"。数据恰恰表明**决策边界是其中一部分**——把边界推向 Neutral 后 Neutral F1 大幅上升（$0.3574\to0.4633$）；问题在于**一个全局标量**会同时伤害 Negative / Positive（F1 分别 $-0.0299$ / $-0.0244$）。更稳的结论是：
+
+$$\boxed{\text{global scalar boundary shift is insufficient for a Pareto-acceptable improvement}}$$
 
 保留数据：`neutral_bias_curve.csv`（201 点）、$b^*$ 与 G1/G2/G3 判定、逐类 F1、valid 混淆矩阵。
 
@@ -2399,6 +2435,165 @@ F-A 保留为**诊断结果**，不作为"失败实验"处理。它回答了一�
 python experiments/baseline_cross_attn/search_neutral_bias.py
 # 产物：outputs/neutral_bias/{neutral_bias_curve.csv, neutral_bias_valid_changes.csv,
 #                            neutral_bias_decision.json, neutral_bias_curve.png, neutral_bias.log}
+```
+
+---
+
+## 23. Phase G-A：Stage-6 性能消融（BASE + 6 臂，2026-09-26）
+
+### 23.1 定位、命名与冻结协议
+
+**命名（本轮起统一）**：消融臂改用**语义 ID `ABL_*`**，不再使用数字编号——项目内原有两套 "E 编号"（「赛题复核问题 E1–E4」见 §9.3；旧「消融开关 E1–E5」见 §6.3/§9.5 与 `src/config.py` 注释），而执行方案 §20 的消融表又是第三套（E1 text-only / E2 audio-only / …），三者互相冲突。旧号映射如下（仅供检索历史文本）：
+
+| 语义 ID | 执行方案 §20 旧号 | 报告/代码旧号 |
+|---|---|---|
+| `ABL_BASE` | E0 | — |
+| `ABL_TEXT` | E1 | E1(`modalities`) |
+| `ABL_AUDIO` | E2 | E1(`modalities`) |
+| `ABL_VISION` | E3 | E1(`modalities`) |
+| `ABL_MEAN` | E4 | E3(`fusion_mode`) |
+| `ABL_NOCROSS` | E5 | E2(`use_cross`) |
+| `ABL_ALIGNED` | E6 | E4 |
+| ~~`ABL_GATENORM`~~ | E7（**未做**） | — |
+
+**冻结协议**：每臂除**一个**变量外与 `default.yaml` 逐项相同（seed 42 / 同超参 / 同数据划分）；选模一律 **min valid MAE**；test 每臂**只跑一次**且**不用于臂间选择**；**附件 4 全程不参与**；`use_text_mask` 保持默认 False（与 Phase E 的 text-mask 实验无关）。`ABL_BASE` **不重训**，直接复用冻结 E0。
+
+**结构后果（论文须写明）**：`ABL_TEXT` 的 `use_cross` 仍为 `True`（文本在场），但 `cross_kv=[]` → **cross-attention 分支集合为空**；`ABL_AUDIO` / `ABL_VISION` 因文本锚点缺席 → `use_cross=False`，**cross-attention 整体被禁用**。数值上都不执行任何跨模态分支，但表述不同。
+
+**`ABL_ALIGNED` 不是"只改输入"（方法学更正）**：其实测参数量 1.5381 M 比 `ABL_BASE` 的 1.6533 M **少 0.1152 M**，差额恰为 $2\times(500-50)\times128 = 115200$ —— 即 `audio_len`/`vision_len` 由 500 改为 50 后，**可学习位置编码 `pos` 的参数规模同步缩小**。因此该臂同时改变了两件事：(1) aligned vs unaligned 的输入时序表示；(2) 位置编码参数规模。**故其正确定位是 `aligned-input system variant`（系统级对照），不能写成"只改变时序对齐方式"**。若需严格单变量对照，应另做「aligned 数据 + 位置编码最大长度仍保持 500、仅实际使用前 50 位」的控制臂；**本轮不做**（除非要把 aligned vs unaligned 提升为论文核心结论）。
+
+**本轮范围**：仅 **G-A 性能消融**（`ABL_BASE` + 6 臂）。LOMO 臂（text+audio / text+vision / audio+vision）、`ABL_GATENORM`、以及 **G-B 解释消融**（§20.2）**全部 deferred**——C1 已系统做过扰动式 LOMO contribution，再跑 pairwise 重训的新增信息有限；且单模态臂上很多解释量本就没有同样语义。
+
+### 23.2 Step 0：运行前自检（全部 PASS）
+
+| 自检 | 内容 | 结果 |
+|---|---|---|
+| **0a harness 口径自检** | 用 `run_ablation.py` 自己的评测路径复现**冻结 E0** 的 valid + test | PASS：valid Acc3 0.612637 / F1_macro 0.570517；test Acc3 0.683631 / F1_macro 0.616336；max\|Δ\| = $3.62\times10^{-7}$ → 所有臂与 `ABL_BASE` 同一口径 |
+| **0b `ABL_ALIGNED` 可比性自检** | aligned 与 unaligned 的 train/valid/test 三 split 必须 **ids 逐位置一致 + 回归标签一致 + 分类标签一致** | PASS：train 3395/3395、valid 728/728、test 727/727，三项全部 exact（否则 ABORT） |
+
+### 23.3 结果（`outputs/ablation/ablation_performance.csv`）
+
+| 臂 | params(M) | best epoch | valid MAE | valid Corr | valid Acc3 | valid F1_macro | valid F1_Neu | test MAE | test Corr | test Acc3 | test F1_macro | test F1_Neu |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `ABL_BASE` | 1.653 | 5 | 0.5913 | 0.6520 | 0.6126 | 0.5705 | 0.3574 | 0.6348 | 0.6639 | 0.6836 | 0.6163 | 0.3788 |
+| `ABL_TEXT` | 0.552 | 3 | **0.5873** | 0.6481 | 0.6099 | 0.5605 | 0.3322 | 0.6531 | 0.6548 | 0.6561 | 0.5832 | 0.3083 |
+| `ABL_AUDIO` | 0.521 | 1 | 0.7816 | 0.1028 | 0.4643 | 0.2733 | 0.0000 | 0.8598 | 0.2450 | 0.5186 | 0.3160 | 0.0125 |
+| `ABL_VISION` | 0.516 | 1 | 0.7571 | 0.2564 | 0.4753 | 0.2781 | 0.0513 | 0.8608 | 0.2339 | 0.4911 | 0.2627 | 0.0121 |
+| `ABL_MEAN` | 1.653 | 5 | 0.5944 | 0.6464 | 0.6195 | **0.5722** | 0.3618 | **0.6283** | 0.6604 | 0.6836 | 0.6118 | 0.3538 |
+| `ABL_NOCROSS` | 1.521 | 4 | 0.6013 | 0.6319 | 0.5934 | 0.5613 | 0.3714 | 0.6484 | 0.6516 | 0.6740 | **0.6212** | **0.4013** |
+| `ABL_ALIGNED` | 1.538 | 3 | 0.6019 | 0.6409 | 0.5975 | 0.5543 | 0.3215 | 0.6528 | 0.6500 | 0.6671 | 0.6070 | 0.3717 |
+
+Δ vs `ABL_BASE`（回归 ΔMAE **负**为好；分类 ΔF1_macro **正**为好）：
+
+| 臂 | Δvalid MAE | Δvalid F1_macro | Δtest MAE | Δtest F1_macro | Δtest F1_Neutral |
+|---|---:|---:|---:|---:|---:|
+| `ABL_TEXT` | −0.0040 | −0.0101 | +0.0183 | −0.0331 | −0.0705 |
+| `ABL_AUDIO` | +0.1903 | −0.2973 | +0.2249 | −0.3004 | −0.3663 |
+| `ABL_VISION` | +0.1658 | −0.2925 | +0.2260 | −0.3537 | −0.3667 |
+| `ABL_MEAN` | +0.0031 | +0.0017 | −0.0065 | −0.0046 | −0.0249 |
+| `ABL_NOCROSS` | +0.0100 | −0.0092 | +0.0136 | +0.0049 | +0.0225 |
+| `ABL_ALIGNED` | +0.0107 | −0.0162 | +0.0180 | −0.0093 | −0.0070 |
+
+### 23.4 逐臂解读
+
+1. **模态不可替代性（`ABL_AUDIO` / `ABL_VISION`）**：单独用音/视几乎无预测能力——test F1_macro 仅 **0.3160 / 0.2627**（−0.30 / −0.35），Neutral F1 掉到 **0.0125 / 0.0121**（≈0），best epoch 均在第 1 轮。文本是语义主干。
+2. **`ABL_TEXT` 的"valid 好、test 差"是一个重要现象**：单独用文本在 **valid MAE 上反而最优**（0.5873，比 BASE 好 0.0040），但 **test MAE 明显更差**（+0.0183）、test F1_macro 低 **3.31pp**。即：**三模态的价值主要体现在泛化（test），而非 valid 拟合**；只盯 valid MAE 会得出"文本单独已够用"的错误结论。这从侧面印证了全程「valid 选模 + test 一次性报告」这一纪律的必要性。
+3. **`ABL_MEAN` ≈ `ABL_BASE`：门控的增量很小**。把动态门控换成固定平均后，valid MAE +0.0031、test MAE 反而 **−0.0065**、test F1_macro −0.0046，全部在 ±0.5pp 量级。**论文只能写"门控的增量很小"，不得写"动态门控显著提升了性能"**。定位应为：**自适应融合机制（adaptive fusion），而非核心性能创新**。这与 Phase C1「$w$ 不宜解释为模态贡献度」自洽——门控权重本就接近均匀，换成真均匀自然差别不大。
+4. **`ABL_NOCROSS`：回归收益较稳定、分类收益不稳定**。去掉跨模态注意力后**回归在两个 split 上都变差**（valid MAE +0.0100、test +0.0136），说明 cross 对强度回归有比较明确的帮助；而**分类**在 test 上略好（F1_macro **+0.0049**、F1_Neutral **+0.0225**）但在 **valid 上反而更差**（F1_macro −0.0092、Acc3 −0.0192）。因此正确表述是 **"cross-attention 的回归收益比较稳定，分类收益不稳定"**，**不得**写成"cross-attention 对分类有害"（valid 上完整模型是更好的）。
+5. **`ABL_ALIGNED`：系统级对照，略差于 unaligned**。对齐输入在两个 split 上均小幅落后（valid MAE +0.0107、test +0.0180、test F1 −0.0093）。但如 §23.1 所述，该臂**同时**改变了输入时序与位置编码参数规模（1.5381 M vs 1.6533 M），故只能作为 `aligned-input system variant` 的**系统级**比较；在"本项目采用的 unaligned + 零填充 mask 方案未因未硬对齐而受损"这一**工程结论**上成立，但不能据此断言"时序对齐本身无效"。
+6. **参数量**：单模态臂 0.52–0.55 M，三模态臂 1.52–1.65 M；`ABL_NOCROSS` 比 BASE 少约 0.13 M（cross-attention 模块被移除）。
+
+### 23.5 结论（可入论文的表述）
+
+> 文本构成情感预测的主要语义支撑；音频与视觉单独预测能力较弱，但在文本条件下提供互补信息，使三模态模型在独立测试集上的回归和三分类性能均优于文本单模态。进一步消融表明，跨模态注意力的主要收益体现在情感强度回归，而动态门控相对于固定平均融合仅提供有限增益，说明本数据上多模态收益主要来自跨模态互补，而非复杂的动态权重分配本身。
+
+**该表述的数据支撑**（全部来自 §23.3）：
+
+- **A/V 单独弱、但对 Text 有互补价值**：`ABL_AUDIO`/`ABL_VISION` 单独 test F1_macro 仅 0.316/0.263；而完整模型相对 `ABL_TEXT`（test MAE 0.6531、F1_macro 0.5832）在 test 上为 **ΔMAE = −0.0183、ΔF1_macro = +3.31pp**。即 $P(Y\mid A)$ 弱 **不**意味着 $P(Y\mid T,A)-P(Y\mid T)$ 也弱——A/V 提供的是**条件性补充信息**。
+- **门控增量有限**：`ABL_MEAN` 与 `ABL_BASE` 在两个 split 上均只差 ±0.5pp。
+- **cross 的收益集中在回归**：去掉 cross 后回归两 split 均变差，分类两 split 方向不一致。
+
+**不得出现的三类表述**：(1) "动态门控显著提升性能"；(2) "cross-attention 对分类有害"；(3) "仅按 MAE 选模已充分代表模型能力"（见 §23.8 的选模冲突诊断）。
+
+### 23.6 纪律与影响面
+
+- **只读校验**：`run_ablation.py` 在汇总前后对 `outputs/default/test_metrics.json`、`outputs/default/predictions.csv`、`outputs/explain_phaseD/predictions_with_explanation.csv` 做 SHA256 比对，实测**三者均未变**。
+- 所有臂产物隔离在 `outputs/ablation_<arm>/`；汇总在 `outputs/ablation/`；**未产生任何附件 4 输出**；未修改 `default.yaml`。
+- 训练超参未调：每臂的 `best_epoch` 为 1–5，与 E0（epoch 5）同一早停机制，无人工挑选。
+- **选模口径限制（须在论文披露）**：所有臂均以 **min valid MAE** 选 checkpoint，而赛题同时评价 MAE/Corr/Acc/F1；§23.7-C 实测 **7/7 个臂的"MAE-best epoch"与"valid-F1-best epoch"不重合**，故 §23.3 的分类列应读作"MAE 最优 checkpoint 的分类表现"。本轮**不**据此改选 checkpoint（避免 post-hoc 改规则）。
+- **不得**把本节的 Δ 解释为因果效应：单 seed、单次运行；结论只在"同协议对照"意义上成立。
+- 本节补充的只读 sanity audit（§23.7）同样**不重训、不改 checkpoint**，仅新增 `outputs/ablation/` 下的诊断产物。
+
+### 23.7 只读 sanity audit（不重训、不改 checkpoint）
+
+为回答"是否模型实现坏了"，补做三项只读检查（[audit_ablation_sanity.py](../problem3/experiments/baseline_cross_attn/audit_ablation_sanity.py) → `outputs/ablation/ablation_sanity.json`）。**不重训、`best.pt` 不变（仍为 MAE-best）、不碰附件 4。**
+
+**A. 数据管线是否异常？**（音频/视觉**有效帧**统计；因 unaligned 的填充帧在 `standardize()` 后被精确置零，非零率必须在有效帧上算）
+
+| split | 模态 | 有效帧占比 | valid_len min/中位/max | 有效帧全零行 | 逐维方差 mean (min–max) | 填充帧 max\|v\| |
+|---|---|---:|---|---:|---|---:|
+| train | audio | 29.5% | 8 / 127 / 500 | **0** | 1.0000 (1.0000–1.0000) | **0.0** |
+| train | vision | 18.7% | 1 / 82 / 500 | **0** | 1.0000 (1.0000–1.0000) | **0.0** |
+| valid | audio | 30.8% | 12 / 138 / 500 | **0** | 1.1061 (0.583–2.137) | **0.0** |
+| valid | vision | 19.7% | 1 / 90 / 500 | **0** | 0.9326 (0.813–1.149) | **0.0** |
+| test | audio | 31.2% | 23 / 135 / 500 | **0** | 1.1422 (0.892–2.672) | **0.0** |
+| test | vision | 19.4% | 1 / 83 / 456 | **0** | 0.9291 (0.909–0.961) | **0.0** |
+
+**判定：正常，无管线异常。** train 逐维方差 ≈ 1.000（z-score 基于 train 有效帧，符合设计）；valid/test 略偏离 1 属正常（复用 train 统计量）；**有效帧全零行 = 0**（不存在"有效但全零"的伪帧）；**填充帧 max\|v\| 恒为 0.0**（置零正确）。vision 的 min valid_len = 1 是真实短样本，非异常。
+
+**B. 预测是否塌向某一类？**（test，行=真值、列=预测；真值分布 Neg 28.5% / Neu 21.7% / Pos 49.8%）
+
+| 臂 | pred Neg | pred Neu | pred Pos | Acc3 | 混淆矩阵（真值行） |
+|---|---:|---:|---:|---:|---|
+| `ABL_BASE` | 30.4% | 14.6% | 55.0% | 0.6836 | [[145,·,·],[·,·,·],[·,·,·]] |
+| `ABL_TEXT` | 31.9% | 14.9% | 53.2% | 0.6561 | [[147,34,26],[45,41,72],[40,33,289]] |
+| **`ABL_AUDIO`** | 11.4% | **0.28%** | **88.3%** | 0.5186 | [[38,1,168],[21,1,136],[24,0,338]] |
+| **`ABL_VISION`** | 5.4% | **0.96%** | **93.7%** | 0.4911 | [[15,2,190],[7,1,150],[17,4,341]] |
+| `ABL_MEAN` | 29.7% | 14.0% | 56.3% | 0.6836 | [[146,30,31],[39,46,73],[31,26,305]] |
+| `ABL_NOCROSS` | 23.9% | **21.5%** | 54.6% | 0.6740 | [[129,47,31],[27,63,68],[18,46,298]] |
+| `ABL_ALIGNED` | 33.8% | 15.3% | 50.9% | 0.6671 | [[155,24,28],[46,50,62],[45,37,280]] |
+
+**判定：`ABL_AUDIO` / `ABL_VISION` 确实塌向 Positive**——预测 Positive 占比 88.3% / 93.7%（真值仅 49.8%），Neutral 几乎从不被预测（0.28% / 0.96%），真实 Negative 也大量被判为 Positive（168/206、190/212）。这是"弱单模态信号 + 快速过拟合"的典型表现（train Corr 持续上升而 valid 不跟随），**不是梯度断裂或输入全零**（A 项已排除）。相比之下三模态臂的预测分布接近真值分布，`ABL_NOCROSS` 的 Neutral 占比（21.5%）最贴近真值（21.7%），与它 test F1_Neutral 最高（0.4013）一致。
+
+**C. 多任务选模冲突诊断**（`outputs/ablation/ablation_selection_conflict.csv`；**不改变任何 checkpoint**）
+
+| 臂 | MAE-best epoch（F1） | valid-F1-best epoch（F1） | epoch 差 | F1 可提升 | 对应 MAE 代价 |
+|---|---|---|---:|---:|---:|
+| `ABL_BASE` | 5 (0.5705) | 10 (0.5754) | +5 | +0.49pp | +0.0248 |
+| `ABL_TEXT` | 3 (0.5605) | 5 (0.5949) | +2 | **+3.44pp** | +0.0131 |
+| `ABL_AUDIO` | 1 (0.2733) | 7 (0.3372) | +6 | **+6.40pp** | +0.0365 |
+| `ABL_VISION` | 1 (0.2781) | 7 (0.3661) | +6 | **+8.81pp** | +0.0259 |
+| `ABL_MEAN` | 5 (0.5722) | 4 (0.5743) | −1 | +0.21pp | +0.0182 |
+| `ABL_NOCROSS` | 4 (0.5613) | 7 (0.5802) | +3 | +1.89pp | +0.0015 |
+| `ABL_ALIGNED` | 3 (0.5543) | 7 (0.5981) | +4 | **+4.38pp** | +0.0206 |
+
+**判定：7/7 个臂都存在选模冲突**——即"MAE 最优 epoch"与"valid-F1 最优 epoch"从不重合。因此 §23.3 表中的分类指标严格来说应读作 **"MAE 最优 checkpoint 的分类表现"**，而非"该模型能达到的最佳分类表现"。这是当前设计的真实限制：
+
+$$\boxed{\text{multi-task training，但 single-task checkpoint selection}}$$
+
+**本轮不据此改选 test checkpoint**（那会成为 post-hoc 改规则）。现有 G-A 仍然公平——所有臂都使用同一冻结协议。论文须披露此限制。
+
+**综合判定**：
+
+$$\boxed{\text{没有发现实现错误；这是数据与架构共同导致的 text-dominant 结构}}$$
+
+具体地：文本自身已很强；A/V 单独泛化很弱（且塌向 Positive）；A/V 对 Text 有**条件性补充价值**（完整模型 test 明显优于 Text-only）；cross-attention 对回归比较有价值；gated fusion 相对 mean 的价值很有限；多任务训练后仅按 MAE 选 checkpoint，使分类潜力未被单独优化。**这不是"每个模块一删就暴跌"的故事，而是一个真实且可解释的故事**——竞赛论文不需要证明每个设计模块都显著有效。
+
+### 23.8 产物与命令
+
+```bash
+# 逐臂训练（每臂一个冻结 config；产物 → outputs/ablation_<arm>/）
+python experiments/baseline_cross_attn/train.py --config experiments/baseline_cross_attn/configs/ablation_text.yaml
+#   （audio / vision / mean / nocross / aligned 同理）
+
+# 汇总（Step0 自检 + 逐臂 valid/test + 汇总表 + 图 8；不训练、不碰附件 4）
+python experiments/baseline_cross_attn/run_ablation.py
+# 产物：outputs/ablation/{ablation_performance.csv, ablation_performance.json,
+#                        ablation_performance.png, run_ablation.log}
+
+# 只读 sanity audit（A 数据管线 / B 预测塌陷 / C 选模冲突；不重训、不改 checkpoint）
+python experiments/baseline_cross_attn/audit_ablation_sanity.py
+# 产物：outputs/ablation/{ablation_sanity.json, ablation_selection_conflict.csv, ablation_sanity.log}
 ```
 
 ---
@@ -2449,6 +2644,20 @@ python experiments/baseline_cross_attn/verify_baseline.py
 #     faithfulness_test_{split}.csv、faithfulness_summary.json）
 python experiments/baseline_cross_attn/run_attribution.py \
     --config experiments/baseline_cross_attn/configs/attribution_v1.yaml
+
+# Phase E：文本 attention mask 物化 + valid-only 审计 + E_textmask 对照重训（§21）
+python experiments/baseline_cross_attn/make_text_mask.py
+python experiments/baseline_cross_attn/audit_text_mask.py
+python experiments/baseline_cross_attn/train.py --config experiments/baseline_cross_attn/configs/textmask.yaml
+
+# Phase F-A：Neutral 决策边界审计（valid-only，不读 test）（§22）
+python experiments/baseline_cross_attn/search_neutral_bias.py
+
+# Phase G-A：Stage-6 性能消融（BASE + 6 臂）（§23）
+# 先逐臂训练（ablation_{text,audio,vision,mean,nocross,aligned}.yaml），再汇总：
+python experiments/baseline_cross_attn/run_ablation.py
+# 只读 sanity audit（数据管线 / 预测塌陷 / 选模冲突；不重训、不改 checkpoint）（§23.7）
+python experiments/baseline_cross_attn/audit_ablation_sanity.py
 ```
 
 ## 附录 B：核心数据规格速查
@@ -2461,7 +2670,7 @@ python experiments/baseline_cross_attn/run_attribution.py \
 | 视觉特征 | (N, 500, 35) float32，零填充 + mask（**aligned 版本为 (N, 50, 35)**） |
 | 回归标签 | `label` ∈ [-3, 3] 连续值，原值不归一化 |
 | 分类标签 | `cls_label` ∈ {0:Negative, 1:Neutral, 2:Positive} |
-| 缓存位置 | `problem3/data/cache/`（unaligned）与 `data/cache_aligned/`（aligned，供 E4）；均已加入 `.gitignore`，不入库 |
+| 缓存位置 | `problem3/data/cache/`（unaligned）与 `data/cache_aligned/`（aligned，供 `ABL_ALIGNED` 消融，§23）；均已加入 `.gitignore`，不入库 |
 | 专项测试集 | 附件 4（问题 3 用）：`data/test/{对齐版本,未对齐版本}/`，各 20 个无标签 pkl + 20 个原始 mp4；**附件 3（问题 2 用）已核实就位**：`problem2/data/test/{对齐版本,未对齐版本}/附件3_*.pkl`，各 30 条 |
 | E0 主结果（test） | **赛题四项**：MAE 0.6348 / Corr 0.6639 / Acc3 0.6836 / F1_macro 0.6163；附注：MSE 0.7594 / F1_weighted 0.6699 / Acc2 0.8489 / F1_2 0.8825 |
 
@@ -2512,3 +2721,7 @@ python experiments/baseline_cross_attn/run_attribution.py \
 | v1.17 | 2026-09-26 | **补齐赛题 §4(3) 直接对位图 + 角色/置信解耦 + 数据纪律成文（审阅第 4 轮反馈）**。① **新增图 6「主要参考模态内局部片段重要性分布」**（[plot_primary_local_importance.py](../problem3/experiments/baseline_cross_attn/plot_primary_local_importance.py)，3 张 PNG）：改用**最终 primary evidence 方法**的原始逐候选结果作图（文本侧 x=lexical word 位置、y=删除效应、星标高亮 Top phrase；音视侧 x=窗口中心时间、y=局部扰动效应、星标高亮 selected window、Vision 标 keyframe），与赛题「main modality → 局部重要性分布 → 关键证据」一一对应，取代/补充此前已降级为 auxiliary 的 gradient×input 图；新增 §20.7 逐图解读与 §20.1 清单行。② **角色与置信解耦**：`localization_role_*` → `evidence_role_*`（恒 `primary_candidate`）+ `evidence_confidence_*`（文本取 T2 跨算子置信 / 音视恒 `auxiliary`），避免"既是主证据又是辅助线索"的口径冲突；宽表列数 123→**125**、长表 41→**42**；实测 `evidence_role` 全为 `primary_candidate`、`evidence_confidence` = cls `{weak:16, auxiliary:4}` / reg `{weak:14, auxiliary:6}`。③ **新增 §19.12「数据使用纪律与后续阶段边界」**：记录 train→valid→test→附件 4 的执行链、Phase D-L 选择规则修正属"实现语义 bug 修复"而非附件 4 调参的三条依据、**自此冻结"不再根据附件 4 修改方法"**、BERT 使用边界（仅围绕赛题已有文本接口，不引入外部监督），以及 **Phase E 只做 valid audit、按预冻结判据决定是否启动 $E_{\text{textmask}}$ 重训**的规模控制。④ 修正 §19.10 样本 02 时间坐标笔误（1.2-1.28 s → **2.220-2.368 s / keyframe 2.294 s**）。⑤ 同步 §19.9 字段表（新增角色/置信与选择模式行）、§19.13 命令、文档信息与 §1.3/§9.5/§11.9.5/§12.1/§12.3/§12.4 的列数（123→125） | 问题3 专项（第 1/9/10/11.9/12/19/20 节 + 附录 D）|
 | v1.18 | 2026-09-26 | **Phase E 执行并成章 + 图 6 标题排版修正（承 Phase D FINAL PASS）**。① **图 6 排版**：`plot_primary_local_importance.py` 三张图标题改两行（`Local importance in main modality (illustrative case)` + `ID/target/modality`），`mode=` / `direction=` 移入图内右上角 textbox，消除右侧截断；图注口径统一为「illustrative case（典型案例）」，不宣称代表总体统计规律。② **新增第 21 节「Phase E：Text Mask Audit 与条件实验 E_textmask」**：21.1 背景（E0 文本分支 `valid_masks["text"]=None`、编码器无 `key_padding_mask`、`z_text` 对 50 位置含 PAD 无掩码平均）、21.2 **运行前冻结判据**（5 条件 A0–A4 + Tier-1/2/3 阈值 + A3/A4「不得当作 E0 修正性能」纪律）、21.3 审计结果（valid 728：A1 `pad_zero` Tier-3 ΔMAE +0.0304 / ΔCorr −0.0564 / 一致率 88.05%，A2 `pad_mean` Tier-3 ΔMAE +0.0262 / 一致率 82.42%，A3 `masked_pool` **Tier-1** median\|Δpred\|=0.0032，A4 `mask_all` Tier-3）、21.4 **机制解读**（泄漏不在池化而在编码器自注意力：A3 只切断「PAD 自身表示」无效、A1/A2 扰动输入有效 → 传导路径是 PAD 作为可关注 key 污染有效行表示）、21.5 E_textmask 实现与 **E0 无扰证明**、21.6 重训对比、21.7 结论、21.8 命令。③ **实现**：`ModelConfig` 新增 `use_text_mask`（默认 `False`）；开启时 `M_t` 用在**恰好三处**——(1) 文本自注意力 `src_key_padding_mask=~M_t`；(2) 文本支路 masked pooling $z_{\text{text}}=\sum_j M_{tj}H_{tj}/\sum_j M_{tj}$；(3) **文本 query 的跨模态支路 masked pooling**（$H^{t\leftarrow m}$ 沿 text query 维归约，PAD query 不应继续参与平均）；默认关闭时 `masked_mean(h,None) ≡ h.mean(dim=1)` → E0 no-op；新增 `make_text_mask.py` 从 T0 已提取的 `text_bert[:,1,:]` 物化 `data/cache/{split}/text_mask.npy`（只新增该文件）；`MOSEIDataset` / `load_unlabeled_sample` 补 `text_mask`；`train.py` / `evaluate.py` 透传并加「开了 mask 但缺 mask 文件即报错」的静默退化防护；新增 `configs/textmask.yaml`（头部冻结判据，**未修改 `default.yaml`**）。④ **实测结论**：`verify_baseline.py --compare-frozen` → pred/cls_logits **逐位 exact（max\|Δ\|=0）**、Phase A 回归 PASS（改动对 E0 严格 no-op）；E_textmask 重训（同 seed 42 / 同超参 / 唯一变量，best 亦为 epoch 5）valid MAE **0.5888**（E0 0.5913，−0.0024）但 Corr/Acc3/F1_macro 略降、test 四项基本持平（MAE −0.0005，其余略降）→ 阶段定位：**对已冻结 E0 的事后接口审计（非第二轮模型选择）**，G1/G2 为「可比性闸门」，结论 = 该接口问题**未造成实质性能损失** → **Final Model 维持 E0**（由"E0 是 Phase E 开始前已冻结的官方模型"这一事实决定，**非**"test 没更好所以不换"；test 仅作 confirmatory evidence），其全部冻结产物不变。⑤ **Attachment 4 口径修正**：`evaluate.py` 会同时运行 test 与附件 4，本轮在独立目录 `outputs/textmask/` 中**自动生成过**一份附件 4 无标签推理；准确表述为"**附件 4 无标签结果从未用于模型选择、阈值选择、方法修改或结论优化；Phase D 冻结的 E0 官方附件 4 交付物未被覆盖或修改**"——须区分「对附件 4 运行一次无标签 inference」（不构成泄漏）与「用附件 4 调参/选模」（违反纪律），本阶段只发生前者。⑥ **G1/G2 命名更正（审阅第 5 轮反馈）**：早期措辞「替换闸门」→「重训触发 / 可比性闸门」；**数值判据、执行顺序与实测结果均未改动**（`configs/textmask.yaml` 头部已补命名澄清）。⑦ 同步文档信息（覆盖阶段 + 第 21 节、阶段状态改写、编写日期）、§1.3#11、§9.5 Phase E 行、附录 D 本节 | 问题3 专项（第 1/9/10/11.9/12/19/20/21 节 + 附录 D）|
 | v1.19 | 2026-09-26 | **Phase F-A 执行并成章（Neutral 决策边界审计）+ 三处 Phase E 口径修正（审阅第 5/6 轮反馈）**。① **新增第 22 节「Phase F-A：Neutral 决策边界审计」**：22.1 定位与**运行前冻结接口**（$b\in[-2,2]$ step 0.02 共 201 点；目标 max valid $F1_{macro}$；tie-break `max F1 → min|b| → min b`，并列判据 $10^{-12}$；boundary rule $|b^*|\ge1.98$；G1 $\Delta F1_{macro}\ge+0.005$（**engineering effect-size gate**）、G2 $\Delta Acc3\ge-0.01$、G3 $\Delta F1_{Neu}>0$；三者全过方为 `candidate_for_adoption`）；22.2 **Step 0 abort 自检**（类别索引与 `evaluate.py` 交叉核对、$b=0$ 逐样本复现原 argmax、Acc3/F1_macro/逐类 F1/**混淆矩阵**与 Phase B 基准比对，不符即 `exit(3)`；另加中性单调性 sanity）；22.3 结果（$b^*=+0.66$：valid $F1_{macro}$ 0.570517→0.587728（$+0.017211$）、$F1_{Neu}$ 0.357367→0.463252（$+0.105885$）、但 $Acc3$ 0.612637→0.597527（$-0.015110$）→ G1/G3 过、**G2 未过 → `keep_argmax`**；`boundary_hit=False`；改判 130 条全为"→Neutral"：Neg→Neu 41、Pos→Neu 89）；22.4 **稳健性复核**（用已冻结曲线证明**全网格 G1 与 G2 互斥**：$\Delta F1\ge+0.005$ 至少要付 $\Delta Acc3\le-0.0151$；$\Delta Acc3\ge-0.01$ 时 $\Delta F1$ 上限仅 $+0.003396$）；22.5 **冻结结论**（*"Neutral bias 在 validation 上未达到预注册采纳条件，因此保留原始 argmax 决策规则，不进入 test confirmation，不调整 Attachment4 极性输出"* —— 该结论在任何 biased test 结果被读取之前得出）；22.6 诊断价值与论文措辞（限定"提示/表明"，不外推特征机制）；22.7 影响面（若进入 F-B 须完整重跑 classification explanation chain 而非只改 `cls_pred`，并重建 Phase D 汇总）；22.8 命令。② **Phase E 三处口径修正**：(a) G1/G2 由"替换闸门"更正为**「重训触发 / 可比性闸门」**（不决定官方模型去留；E0 由事前冻结保留），`configs/textmask.yaml` 头部加命名澄清、§19.12 加"执行后更正"块；(b) 删除"附件 4 未触碰"笼统表述，改为**"附件 4 无标签结果从未用于模型选择/阈值选择/方法修改/结论优化；Phase D 冻结的 E0 官方附件 4 交付物未被覆盖或修改"**，并区分"运行一次无标签 inference"与"用附件 4 调参"；(c) §21.5 把 E_textmask 的 mask 语义**逐处列明为恰好三处**（文本自注意力 KPM / 文本支路 masked pooling / **文本 query 的跨模态支路 masked pooling**）；§21.4 补 A3 的 diagnostic 定位与可入论文表述。③ 同步文档信息（覆盖阶段 + 第 22 节、阶段状态、编写日期）、§1.3#12、§9.5 Phase F-A 行、附录 D 本节。④ **纪律**：Phase F-A 只用 valid（728），**未读取 test 与附件 4**；`outputs/default/`、`outputs/explain_phaseD/`、`outputs/attribution_v1/`、`outputs/text_evidence_v1/` 零改动 | 问题3 专项（第 1/9/10/11.9/12/19/20/21/22 节 + 附录 D）|
+| v1.20 | 2026-09-26 | **Phase G-A 执行并成章（Stage-6 性能消融，BASE + 6 臂）+ 两处措辞更正（审阅第 6 轮反馈）**。① **新增第 23 节「Phase G-A：Stage-6 性能消融」**：23.1 **命名统一**——消融臂改用语义 ID `ABL_*`，并给出与「执行方案 §20 旧号」「报告/代码旧号」的**三方映射表**，彻底消除项目内三套 "E 编号"（赛题复核问题 E1–E4 / 旧消融开关 E1–E5 / 执行方案 E1–E7）的冲突；同时写明**结构后果**：`ABL_TEXT` 的 `use_cross=True` 但 `cross_kv=[]` → cross-attention 分支集合为空，`ABL_AUDIO`/`ABL_VISION` 因缺文本锚点 → `use_cross=False`。23.2 **Step 0 双自检**（0a harness 口径复现冻结 E0，max\|Δ\|=3.62e-07；0b aligned↔unaligned 三 split 的 **ids+回归标签+分类标签逐位置 exact**，任一不符即 ABORT）。23.3 结果表（valid+test 各 5 项指标 + Δ）。23.4 逐臂解读。23.5 可入论文的结论段落。23.6 纪律（汇总前后对 3 个冻结产物做 SHA256，实测未变）。23.7 命令。② **核心结论**：音/视单模态塌陷（test F1_macro 0.316/0.263、Neutral F1≈0）；**`ABL_TEXT` 在 valid MAE 上反而最优（0.5873 < 0.5913）但 test 明显更差（0.6531 vs 0.6348）、test F1_macro 低 3.31pp → 三模态价值主要体现在 test 泛化而非 valid 拟合**；`ABL_MEAN` ≈ `ABL_BASE`（门控收益有限，与 C1「$w$ 不宜作贡献度」自洽）；`ABL_NOCROSS` 回归变差（test MAE +0.0136）而**分类略好**（test F1_macro +0.0049、F1_Neutral +0.0225）→ cross-attention 主要服务强度回归；`ABL_ALIGNED` 略差于 unaligned。③ **新增图 8**（`outputs/ablation/ablation_performance.png`）并写入 §20.1 清单、§20.8 结论对应表与**新增 §20.10 逐图解读**（含"`ABL_TEXT` valid 领先 / test 落后的错位必须同时说明"的引用红线）。④ **两处措辞更正**：(a) §22.6 论文措辞——**不得**写成"宏 F1 没改善"（$\Delta F1_{macro}=+0.0172$、$\Delta F1_{Neutral}=+0.1059$ 均为明确改善），改为"**全局标量偏置能提高 Neutral 与宏 F1，但伴随超出预注册容忍度的准确率损失，网格内不存在同时满足两项采纳条件的偏置**"＝`global scalar boundary shift is insufficient for a Pareto-acceptable improvement`；并明确**不得**推出"Neutral 问题一定不是决策边界问题"（数据表明决策边界确有成分），连带更新 §1.3#12、§11.9.4、§13.2、§13.5；(b) `configs/textmask.yaml` 注释——"若 G1/G2 不通过"**不得**推断 E0 的 no-mask 接口造成性能损失，改为"记录 masked variant 未通过可比性闸门"。⑤ **范围控制**：LOMO 臂、`ABL_GATENORM`、**G-B 解释消融**全部 deferred。⑥ 新增 `configs/ablation_{text,audio,vision,mean,nocross,aligned}.yaml`（每臂含冻结协议头部）与 `run_ablation.py`。⑦ 同步文档信息（覆盖阶段 + 第 23 节、阶段状态、编写日期）、§1.3#13、§9.5（阶段 6 行改已完成）、§12.4 总判定 | 问题3 专项（第 1/9/10/11.9/12/19/20/21/22/23 节 + 附录 D）|
+| v1.21 | 2026-09-26 | **Phase G-A 收口：只读 sanity audit 成章 + 四处口径/措辞校正（审阅第 7 轮反馈）**。① **新增 §23.7「只读 sanity audit」**（[audit_ablation_sanity.py](../problem3/experiments/baseline_cross_attn/audit_ablation_sanity.py) → `ablation_sanity.json` + `ablation_selection_conflict.csv`；**不重训、`best.pt` 不变、不碰附件 4**）。(A) 数据管线正常：音频/视觉**有效帧**非零率 1.0、有效帧全零行 0、填充帧 `max\|v\|` 恒为 **0.0**、train 逐维方差≈**1.000**（z-score 基于 train 有效帧）→ 排除"输入全零/梯度断裂"类实现问题。(B) 预测塌陷确认：`ABL_AUDIO`/`ABL_VISION` 的 test 预测 **88.3% / 93.7% 为 Positive**（真值 49.8%），Neutral 仅 **0.28% / 0.96%** → 弱单模态信号 + 快速过拟合（train Corr 上升而 valid 不跟随），**非实现错误**。(C) **选模冲突诊断：7/7 个臂的「MAE-best epoch」与「valid-F1-best epoch」均不重合**（`ABL_VISION` 的 valid F1 本可再高 **8.81pp**、`ABL_AUDIO` +6.40pp），揭示 `multi-task training + single-task checkpoint selection` 的真实设计限制；本轮**不据此改选 checkpoint**（避免 post-hoc 改规则），论文须披露。综合判定：**未发现实现错误，这是数据与架构共同导致的 text-dominant 结构**。② **`ABL_ALIGNED` 方法学更正**：参数量 1.5381 M 比 `ABL_BASE` 少 **0.1152 M** $=2\times(500-50)\times128$（可学习位置编码随 `audio_len`/`vision_len` 500→50 缩小），故其**同时**改变输入时序与位置编码参数规模 → 正确定位为 **`aligned-input system variant`（系统级对照）**，不能写成"只改变时序对齐方式"，也不能据此断言"时序对齐本身无效"；严格单变量控制臂（aligned 数据 + 位置编码仍保留 500）**本轮不做**（§23.1、§20.10）。③ **措辞校正三处**：(a) gated fusion → 定位为**自适应融合机制，而非核心性能创新**，论文**不得**写"动态门控显著提升性能"（§23.4#3）；(b) `ABL_NOCROSS` → 改为 **"cross-attention 的回归收益比较稳定、分类收益不稳定"**（test 略好但 valid 略差），**不得**写"cross-attention 对分类有害"（§23.4#4）；(c) §23.5 结论段落按本轮定稿改写，并列出**不得出现的三类表述**。④ 同步 §1.3#13（补 A/B/C 结论与系统级对照口径）、§9.5 Phase G-A 行、§20.10 图 8 引用红线（新增两条局限：分类柱=MAE-best checkpoint 的分类表现、`ABL_ALIGNED` 非纯输入对照）、§23.6 增补"选模口径限制须披露"、§23.8 命令、附录 D 本节 | 问题3 专项（第 1/9/10/11.9/12/19/20/21/22/23 节 + 附录 D）|
+| v1.22 | 2026-09-26 | **文档范围一致性修正（审阅第 8 轮反馈；纯文档、无实验改动）**。报告的 §1.2 仍保留早期范围表述——"本报告记录**阶段 0 至阶段 4**……"与"**阶段 6（消融）不在本报告范围内**"——在 §23 已成文后已与后文直接矛盾。① §1.2 首段改为"**初版覆盖阶段 0–5**（§4–§8 记录阶段 0–4，阶段 5 见 §12.5），后续已增补 Phase A–G 的专项整改、可解释性验证与消融实验；当前完整范围见"文档信息"表与第 13–23 节"，并**删除"阶段 6（消融）不在本报告范围内"**，改写为"阶段 6 消融已于 2026-09-26 完成并纳入本报告（§23，Phase G-A）"。② §1.2 的"可解释性整改与论文素材"段补一句**第 18–23 节的范围指认**（T0 / T1–T3+D-L / E / F-A / G-A 及只读 sanity audit），并声明**第 21–23 节均为对照/审计性质、不改变 E0 官方模型与冻结产物**。③ §7 收尾建议第 3 条由"**执行消融（阶段 6）**：E1–E5……尽快形成完整 leaderboard"改为**已完成**（Phase G-A，§23）并标注 LOMO 臂 / gate-norm / G-B 为 deferred。④ §1.3#7 遗留问题由"原未完成项仅剩阶段 6 消融与可选阶段"改为"**阶段 6 消融已完成（§23），原可选阶段亦已完成 Phase F-A 与 Phase E**"。⑤ 全表复核后确认无其它过期范围表述（`不在本报告范围` 等关键词已清零） | 问题3 专项（第 1/7/9/19/20/21/22/23 节 + 附录 D）|
+| v1.23 | 2026-09-26 | **论文最终收口四项（审阅第 9 轮指令；纯文档 + 图表导出，无新实验、无模型改动）**。① **论文图表统一导出**：新增 [export_paper_figures.py](../problem3/experiments/baseline_cross_attn/export_paper_figures.py)，把图 1–8 以统一 rcParams（`font.size=9` / `axes.titlesize=10` / `legend.fontsize=8`）与 **300 dpi** 重新导出至新建目录 `outputs/paper_figures/`（命名 `fig1_training_curve.png` … `fig8_ablation.png`；图 3 为最终版解释卡**原图复制**、图 6 为 3 张子图）；逐图溯源与红线校验写入 `paper_figures_manifest.json`。**红线实测全过**：图 2 仅 routing weight 语义（无 "modality contribution"）、图 6 保留 `(illustrative case)`、图 7 标 `valid-only` + `keep_argmax`、图 8 加 `classification bars = metrics of the MAE-best checkpoint` 脚注、无中文缺字形（Microsoft YaHei）；脚本内置 21 个冻结源 sha256 前后自检（全部 `unchanged`），**零写入既有 outputs**，且两次运行结果字节一致（幂等）。§20.1 补"论文用统一导出"段。② **新增 [docs/problem3_论文正文素材.md](../docs/problem3_论文正文素材.md)**：按论文小节组织的**可直接粘贴**正文素材（摘要要点 / 问题分析 / 数据与预处理 / 模型方法 / 训练设置 / 指标口径 / 主结果 / 误差归因 / 消融 / 可解释性 / 局限性），每节附"溯源"指针与图表引用位置，并给出提交前**三条措辞红线**与图表引用位置总表（含"引用时必须同时说明"列）。③ **新增 [docs/problem3_提交物清单与风险.md](../docs/problem3_提交物清单与风险.md)**：对照赛题「附件提交要求」逐项核对（全部齐备）；**体积实测**——建议提交包 **11.73 MB**（限额 50 MB），而 `problem3/experiments/` 单目录即 **80.0 MB**（含 `outputs/`），根目录审阅 ZIP **22.40 MB**，二者**均不得**计入附件（风险 R-1/R-2）；身份信息扫描：附件 4 CSV / 40 行长表 / 20 张解释卡 / 论文素材稿 **0 命中**（R-3 仅实验报告含第三方机构名）；另列 R-4 决策口径、R-5 文献 [3]、R-6 额外文献文件、R-7 材料标注共 7 项风险与 4 项待人工确认。④ **§9.3 E4 处置口径明确**：论文参考文献表**按赛题原文完整列出 [1]–[10]**（引文完整性不依赖本地是否有 PDF，[3] 条目照抄）；本地仅缺核对用 PDF，补入前**不作页码级引用**；**不从非授权渠道下载**；4 个额外文件不得与赛题编号混编。⑤ 同步文档信息（编写日期）、§20.1、附录 D 本节 | 问题3 专项（第 9/20/23 节 + 附录 D）+ 论文收口 |
