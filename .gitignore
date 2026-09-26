@@ -236,3 +236,33 @@ problem3/reference/
 
 # 问题2 随机掩码生成的数据产物（约 948MB，不入库，由 prepare_data.py 复现）
 problem2/随机掩码后的数据集/*.pkl
+
+# Problem 1 原始数据与参考文献
+problem1/data/**
+!problem1/data/README.md
+problem1/reference/**
+!problem1/reference/README.md
+
+# Problem 1 本机配置
+problem1/configs/problem1.local.yaml
+problem1/configs/*.local.yaml
+
+# Problem 1 大型中间产物
+problem1/outputs/
+problem1/runtime/
+problem1/openface_raw/
+problem1/audio_16k/
+problem1/covarep_work*/
+problem1/**/*.log
+
+# Problem 1 本地人工复核工作表
+problem1/reviews/*.xlsx
+
+# 模型与工具缓存
+.cache/
+huggingface/
+models/
+checkpoints/
+
+# IDE
+.idea/
