@@ -1,0 +1,106 @@
+{
+  "stage": "F-A (valid-only)",
+  "n_valid": 728,
+  "frozen": {
+    "b_range": [
+      -2.0,
+      2.0
+    ],
+    "b_step": 0.02,
+    "n_grid": 201,
+    "tie_eps": 1e-12,
+    "boundary_thresh": 1.98,
+    "G1_delta_f1_macro_min": 0.005,
+    "G2_delta_acc3_min": -0.01,
+    "G3_delta_f1_neutral": ">0",
+    "objective": "max valid F1_macro",
+    "tie_break": "max F1 -> min|b| -> min b",
+    "neutral_idx": 1
+  },
+  "step0_selfcheck": {
+    "class_index_assert_ok": true,
+    "b0_reproduces_argmax": true,
+    "b0_metrics": {
+      "Acc3": 0.6126373626373627,
+      "F1_macro": 0.5705169918603487,
+      "F1_neg": 0.6492890995260664,
+      "F1_neu": 0.3573667711598746,
+      "F1_pos": 0.7048951048951049
+    },
+    "b0_confusion": [
+      [
+        137,
+        31,
+        38
+      ],
+      [
+        40,
+        57,
+        87
+      ],
+      [
+        39,
+        47,
+        252
+      ]
+    ],
+    "baseline_max_abs_diff": 3.626373626941515e-07,
+    "cm_matches_phaseB": true,
+    "neutral_count_b_minus1": 6,
+    "neutral_count_b_plus1": 353
+  },
+  "b_star": 0.66,
+  "n_tied_at_max": 1,
+  "boundary_hit": false,
+  "valid_at_b0": {
+    "F1_macro": 0.5705169918603487,
+    "Acc3": 0.6126373626373627,
+    "F1_neg": 0.6492890995260664,
+    "F1_neu": 0.3573667711598746,
+    "F1_pos": 0.7048951048951049
+  },
+  "valid_at_bstar": {
+    "F1_macro": 0.5877284748885744,
+    "Acc3": 0.5975274725274725,
+    "F1_neg": 0.6194225721784777,
+    "F1_neu": 0.46325167037861914,
+    "F1_pos": 0.6805111821086262
+  },
+  "delta": {
+    "F1_macro": 0.017211483028225727,
+    "Acc3": -0.015109890109890167,
+    "F1_neutral": 0.10588489921874455
+  },
+  "gates": {
+    "G1_delta_f1_macro": true,
+    "G2_delta_acc3": false,
+    "G3_delta_f1_neutral": true
+  },
+  "decision": "keep_argmax",
+  "prediction_transition_b0_to_bstar": {
+    "Negative→Negative": 175,
+    "Negative→Neutral": 41,
+    "Neutral→Neutral": 135,
+    "Positive→Neutral": 89,
+    "Positive→Positive": 288
+  },
+  "n_changed": 130,
+  "confusion_at_bstar": [
+    [
+      118,
+      65,
+      23
+    ],
+    [
+      28,
+      104,
+      52
+    ],
+    [
+      29,
+      96,
+      213
+    ]
+  ],
+  "note": "F-A 仅用 valid；未读取 test / 附件 4。是否进入 F-B 由本判定与人工审阅共同决定。"
+}

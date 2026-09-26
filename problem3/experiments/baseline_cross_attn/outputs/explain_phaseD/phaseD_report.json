@@ -23,6 +23,12 @@
     "main_contributing_modality_cls": 20,
     "contrib_status_reg": 20,
     "contrib_status_cls": 20,
+    "delta_reg_text": 20,
+    "delta_reg_audio": 20,
+    "delta_reg_vision": 20,
+    "delta_cls_text": 20,
+    "delta_cls_audio": 20,
+    "delta_cls_vision": 20,
     "joint_contrib_text": 20,
     "joint_contrib_audio": 20,
     "joint_contrib_vision": 20,
@@ -41,7 +47,9 @@
     "primary_effect_abs_cls": 20,
     "primary_effect_signed_cls": 20,
     "primary_evidence_direction_cls": 20,
-    "localization_role_cls": 20,
+    "primary_selection_mode_cls": 20,
+    "evidence_role_cls": 20,
+    "evidence_confidence_cls": 20,
     "faithfulness_eval_status_cls": 20,
     "av_local_evidence_modality_cls": 20,
     "av_local_modality_is_primary_cls": 20,
@@ -67,7 +75,9 @@
     "primary_effect_abs_reg": 19,
     "primary_effect_signed_reg": 19,
     "primary_evidence_direction_reg": 20,
-    "localization_role_reg": 20,
+    "primary_selection_mode_reg": 19,
+    "evidence_role_reg": 20,
+    "evidence_confidence_reg": 20,
     "faithfulness_eval_status_reg": 20,
     "av_local_evidence_modality_reg": 20,
     "av_local_modality_is_primary_reg": 20,
@@ -123,13 +133,13 @@
   "empty_columns": [],
   "faithfulness_eval_status_counts": {
     "cls": {
-      "ok": 4,
-      "not_applicable": 16
+      "not_applicable": 16,
+      "ok": 4
     },
     "reg": {
-      "short_sequence": 1,
+      "not_applicable": 14,
       "ok": 5,
-      "not_applicable": 14
+      "short_sequence": 1
     }
   },
   "primary_evidence_modality_counts": {
@@ -151,6 +161,36 @@
     },
     "reg": {
       "not_applicable": 20
+    }
+  },
+  "primary_selection_mode_counts": {
+    "cls": {
+      "suppressive_fallback": 1,
+      "text_phrase": 16,
+      "supportive_top": 3
+    },
+    "reg": {
+      "": 1,
+      "magnitude_top": 5,
+      "text_phrase": 14
+    }
+  },
+  "evidence_role_counts": {
+    "cls": {
+      "primary_candidate": 20
+    },
+    "reg": {
+      "primary_candidate": 20
+    }
+  },
+  "evidence_confidence_counts": {
+    "cls": {
+      "auxiliary": 4,
+      "weak": 16
+    },
+    "reg": {
+      "auxiliary": 6,
+      "weak": 14
     }
   },
   "main_reference_modality_counts": {
@@ -184,12 +224,12 @@
     "faithfulness_test_attach4.csv": "1ef7fea4bb388249",
     "text_evidence_t1_attach4.csv": "8faa24a9b9fe77ad",
     "text_evidence_t2_attach4.csv": "d9e93bee906cd04a",
-    "local_occlusion_attach4.csv": "adfdfbe0a24e3a2f"
+    "local_occlusion_attach4.csv": "ecaf9186122ad52a"
   },
   "red_lines": [
     "gate → routing weight（不得称贡献度）",
     "attention / 文本 token Top-3 → diagnostic only",
-    "A/V 局部定位 → auxiliary local cue：L1-sensitivity IG 未通过删除检验；positive-signed supportive IG 仅呈弱方向性信号（median 正、CI 未跨 0，但效应量 ~1e-3、样本胜率 ~55%），因此所有 A/V IG 定位统一降级为辅助线索",
+    "A/V 局部定位 → evidence_role=primary_candidate 但 evidence_confidence=auxiliary：L1-sensitivity IG 未通过删除检验；positive-signed supportive IG 仅呈弱方向性信号（median 正、CI 未跨 0，但效应量 ~1e-3、样本胜率 ~55%），故置信度不升级；「主要局部证据候选」仅表示报告层选择，不解释为因果证据",
     "short_sequence → 显式标注，不留空、不解释为局部集中性"
   ]
 }

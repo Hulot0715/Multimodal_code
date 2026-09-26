@@ -1,0 +1,135 @@
+{
+  "split": "valid",
+  "n": 728,
+  "frozen_thresholds": {
+    "T1": {
+      "metric": 0.005,
+      "dpred": 0.01,
+      "agree": 0.99
+    },
+    "T2": {
+      "metric": 0.02,
+      "dpred": 0.05,
+      "agree": 0.95
+    }
+  },
+  "conditions": {
+    "base": {
+      "metrics": {
+        "MAE": 0.59126,
+        "Corr": 0.652042,
+        "Acc3": 0.612637,
+        "F1_macro": 0.570517
+      },
+      "delta_MAE": 0.0,
+      "delta_Corr": 0.0,
+      "delta_Acc3": 0.0,
+      "delta_F1_macro": 0.0,
+      "abs_pred_delta": {
+        "median": 0.0,
+        "p90": 0.0,
+        "max": 0.0
+      },
+      "cls_pred_agreement": 1.0,
+      "tier": "base"
+    },
+    "pad_zero": {
+      "metrics": {
+        "MAE": 0.621673,
+        "Corr": 0.595635,
+        "Acc3": 0.601648,
+        "F1_macro": 0.556484
+      },
+      "delta_MAE": 0.030414,
+      "delta_Corr": -0.056407,
+      "delta_Acc3": -0.010989,
+      "delta_F1_macro": -0.014033,
+      "abs_pred_delta": {
+        "median": 0.108863,
+        "p90": 0.466673,
+        "max": 2.233484
+      },
+      "cls_pred_agreement": 0.880495,
+      "tier": "Tier-3_material"
+    },
+    "pad_mean": {
+      "metrics": {
+        "MAE": 0.617428,
+        "Corr": 0.600288,
+        "Acc3": 0.570055,
+        "F1_macro": 0.526415
+      },
+      "delta_MAE": 0.026169,
+      "delta_Corr": -0.051755,
+      "delta_Acc3": -0.042582,
+      "delta_F1_macro": -0.044102,
+      "abs_pred_delta": {
+        "median": 0.12418,
+        "p90": 0.470406,
+        "max": 2.107018
+      },
+      "cls_pred_agreement": 0.824176,
+      "tier": "Tier-3_material"
+    },
+    "masked_pool": {
+      "metrics": {
+        "MAE": 0.590857,
+        "Corr": 0.651746,
+        "Acc3": 0.611264,
+        "F1_macro": 0.568283
+      },
+      "delta_MAE": -0.000403,
+      "delta_Corr": -0.000296,
+      "delta_Acc3": -0.001374,
+      "delta_F1_macro": -0.002233,
+      "abs_pred_delta": {
+        "median": 0.003173,
+        "p90": 0.018769,
+        "max": 0.090524
+      },
+      "cls_pred_agreement": 0.998626,
+      "tier": "Tier-1_negligible"
+    },
+    "mask_all": {
+      "metrics": {
+        "MAE": 0.630008,
+        "Corr": 0.626546,
+        "Acc3": 0.618132,
+        "F1_macro": 0.547406
+      },
+      "delta_MAE": 0.038749,
+      "delta_Corr": -0.025497,
+      "delta_Acc3": 0.005495,
+      "delta_F1_macro": -0.023111,
+      "abs_pred_delta": {
+        "median": 0.150855,
+        "p90": 0.409515,
+        "max": 1.42862
+      },
+      "cls_pred_agreement": 0.866758,
+      "tier": "Tier-3_material"
+    }
+  },
+  "base_metrics": {
+    "MAE": 0.5912595120729408,
+    "Corr": 0.6520424522112933,
+    "Acc3": 0.6126373626373627,
+    "F1_macro": 0.5705169918603487
+  },
+  "verdict": {
+    "primary_axes": [
+      "pad_zero",
+      "pad_mean"
+    ],
+    "primary_tiers": [
+      "Tier-3_material",
+      "Tier-3_material"
+    ],
+    "decision": "影响实质（A1/A2 达 Tier-3）→ 建议启动 E_textmask 独立重训（只用 valid 决定）",
+    "diagnostic_axes": {
+      "masked_pool": "Tier-1_negligible",
+      "mask_all": "Tier-3_material"
+    },
+    "note": "A3/A4 为冻结权重下的诊断上界（等价『旧权重 + text mask』），**不得**当作 E0 的修正性能，也不得据此改写 E0 的任何已报告指标"
+  }
+}
