@@ -2,8 +2,8 @@
 
 用法（在 ``problem2/`` 下、conda ``multimodal`` 环境；两种调用方式均可）::
 
-    python -m src.train --config configs/default.yaml --run-name f0          # 正式 F0
-    python -m src.train --config configs/default.yaml --run-name f0 --epochs 2   # 2 epoch 冒烟
+    python -m src.train --config configs/default.yaml --run-name f0_repeat
+    python -m src.train --config configs/default.yaml --run-name f0_repeat --epochs 2
 
 产物目录 ``outputs/<run_name>[_ovr]/``：
 
@@ -16,8 +16,8 @@
 ====================  ============================================================
 
 覆盖参数（``--epochs`` / ``--batch-size`` / ``--lr`` / ``--use-fusion-query`` / ``--no-cross`` /
-``--lambda-con`` / ``--lambda-pc`` / ``--seed``）会给输出目录加 ``_ovr`` 后缀，**绝不覆盖正式目录**
-（目标目录已存在时停止，请指定新的 ``--run-name``）。
+``--lambda-con`` / ``--lambda-pc`` / ``--seed``）会给输出目录加 ``_ovr`` 后缀。
+同名目录已存在时，请用 ``--run-name`` 指定新目录。
 
 冻结口径（方案设计.md §5）：
 - AdamW（lr 1e-4、wd 1e-4）、batch 32、grad clip 5.0、seed 42、bf16 AMP、max epochs 50；

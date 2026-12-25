@@ -1,4 +1,4 @@
-"""问题二、三共享的产物隔离工具。训练目录只创建一次，评测只读已有权重。"""
+"""管理训练目录、评测记录和权重配置。"""
 import csv
 import hashlib
 import json
@@ -13,7 +13,7 @@ def _check_name(name: str) -> None:
 
 
 def training_dir(outputs: Path, name: str) -> Path:
-    """先独占目录，再创建日志或写入权重。并行启动也不能共享同一目标。"""
+    """通过 mkdir 原子创建训练目录，防止并发任务写入同一路径。"""
     _check_name(name)
     path = outputs / name
     try:
@@ -24,7 +24,7 @@ def training_dir(outputs: Path, name: str) -> Path:
 
 
 def new_run(outputs: Path, name: str, task: str, checkpoint: Path, cfg) -> Path:
-    """独占输出目录。记录实际权重文件内容标识，区分同名、同 epoch 的不同模型。"""
+    """创建评测目录，记录权重文件的 SHA-256 和运行配置。"""
     _check_name(name)
     _check_name(task)
     digest = hashlib.sha256()
@@ -43,7 +43,7 @@ def new_run(outputs: Path, name: str, task: str, checkpoint: Path, cfg) -> Path:
 
 
 def write_leaderboard(run_dir: Path, rows: list[dict]) -> None:
-    """每次评测独立记录。原始 results/leaderboard.csv 永远只读。"""
+    """将本次评测结果写入运行目录。"""
     with (run_dir / "leaderboard.csv").open("x", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=["run_id", *rows[0]])
         writer.writeheader()
@@ -52,7 +52,7 @@ def write_leaderboard(run_dir: Path, rows: list[dict]) -> None:
 
 
 def check_model_config(checkpoint: dict, model_cfg) -> None:
-    """问题三旧权重只有 config_path，继续允许读取。新权重校验无形状变化的开关。"""
+    """检查模型配置。旧权重缺少配置快照时跳过检查。"""
     saved = checkpoint.get("config_snapshot", {}).get("model")
     if saved is None:
         return

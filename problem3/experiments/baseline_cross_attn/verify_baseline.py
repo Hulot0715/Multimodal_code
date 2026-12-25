@@ -6,8 +6,7 @@
 2. 将 727 条样本的 id / pred / cls_logits / cls_pred 冻结为只读 npz
    （float32 原精度），作为后续 Phase A 等一切「声明不改变模型」改动的
    逐样本回归比较基准（np.array_equal / allclose(atol=1e-7)）；
-3. 全部产物只写入 outputs/runs/ 下的新目录，绝不写入 outputs/default/
-   与 results/leaderboard.csv。
+3. 验证结果写入 outputs/runs/ 下的新目录。
 
 用法（problem3/ 目录下，multimodal 环境）：
     python experiments/baseline_cross_attn/verify_baseline.py \

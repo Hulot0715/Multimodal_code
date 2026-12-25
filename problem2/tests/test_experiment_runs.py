@@ -1,4 +1,4 @@
-"""From problem2: python -m unittest discover -s tests -p test_phase1_runs.py"""
+"""检查 F2 的融合方式、验证掩码和实验输出目录。"""
 import csv
 import json
 import logging

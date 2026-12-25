@@ -30,14 +30,14 @@ class NormalizeConfig:
 
 @dataclass
 class ModelConfig:
-    """MR-Net 结构消融开关（F2；**默认值 = F0v2 现有行为**，即全部 True）。
+    """MR-Net 结构开关。F0v2 默认启用全部四项。
 
     四项同时置 ``False`` 得到 F2「随机置零增强 + 普通动态门控」：
     ``missing_aware_embed=False`` 编码器不带 ``e_valid``/``e_missing``/``e_pad``；
     ``mask_key_padding=False`` self-attn/cross-attn 不屏蔽缺失位置；
     ``gate_use_availability=False`` 门控输入只有 ``[z_t;z_a;z_v]``；
     ``hard_mask=False`` 门控不做 ``-inf`` 硬屏蔽。
-    F2 保留可学习门控、掩码池化、重建分支及 all-missing 数值兜底。
+    F2 保留可学习门控、掩码池化、重建分支和全缺失时的先验预测。
     详见 ``models/model.py::MRNetConfig``。
     """
     missing_aware_embed: bool = True

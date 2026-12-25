@@ -1,4 +1,4 @@
-"""CPU regression checks. Run from problem3 with python -m unittest tests.test_phase1."""
+"""检查文本掩码在评测、解释和归因中的一致性。"""
 import logging
 import pickle
 import tempfile

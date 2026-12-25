@@ -1,18 +1,10 @@
-# 问题二 · F2：随机连续置零增强 + 普通动态门控（保留掩码池化和重建）。
-# 相对 F0v2，仅将下列四个结构开关设为 false，保留按样本计算的 MLP + softmax。
-# F1 用完整 MR-Net 结构且 mask_prob=0，重建没有监督位置。
-# F1 与 F2 同时改变结构与训练条件，不能从二者的差异单独推断增强收益。
-# 归档文件中“无动态门控”是历史误称；此处只修正说明，未改动训练值。
-#
-# 四项开关的语义：
-#   missing_aware_embed=false   编码器 h = W·x + pos，不加 e_valid/e_missing/e_pad
-#                               （即"直接把标准化后的 x 送 encoder"）
-#   mask_key_padding=false      encoder self-attn / 主路径 cross-attn / 重建分支 cross-attn
-#                               都不传 key_padding_mask（缺失位置不再被屏蔽）
-#   gate_use_availability=false 门控输入只用 [z_t;z_a;z_v]，不含 u_m / r_L
-#   hard_mask=false             门控不做 -inf 硬屏蔽，退化为普通 softmax
-# **不受这四项影响的数值兜底（必须保留）**：逐模态 all-missing 仍跳过 attention 并取 e_null；
-# 三模态全缺失仍跳过融合、输出全局先验 —— 它们防 NaN，不是"机制增益"。
+# F2 使用连续置零增强，保留掩码池化、重建和逐样本动态门控。
+# 与 F0v2 相比，以下四个选项设为 false。
+#   missing_aware_embed    编码器只接收特征投影和位置编码
+#   mask_key_padding       自注意力和交叉注意力均不传 key_padding_mask
+#   gate_use_availability  门控输入仅含三个模态的表示
+#   hard_mask              门控直接使用 softmax
+# 单一模态全缺失时使用 e_null，三模态全缺失时使用全局先验。
 #
 # 用法（problem2/ 下，conda multimodal）：
 #   python -m src.train --config configs/f2_mask_only.yaml --run-name f2_repeat

@@ -1,8 +1,8 @@
 """Phase C1 归因编排 CLI：Mean-Replacement Modality Perturbation + 诊断性一致性统计。
 
 执行顺序（2026-09-25 修订 9）：先 valid 验证 C1 → 代码/参数冻结 → test → 最后 attach4。
-本阶段只读 checkpoint，默认取 outputs/default/。每次写入独立的 outputs/runs/ 子目录。
---postprocess 时 --output-name 为相对于 outputs/ 的历史目录名，旧 CSV 和汇总只读。
+默认从 outputs/default/ 加载权重，结果写入 outputs/runs/ 下的新目录。
+使用 --postprocess 时，--output-name 指定输入 CSV 所在目录，相对于 outputs/。
 
 用法（problem3/ 目录下，multimodal 环境）：
     python experiments/baseline_cross_attn/run_attribution.py \
@@ -376,7 +376,6 @@ def _run_occlusion(model, cfg, split: str, out_dir: Path, device, text_ref,
     var_idx = {"sensitivity": 0, "supportive": 1}
     m_idx = {m: i for i, m in enumerate(MODALITIES)}
 
-    # 独立输出，旧 v1/v2 归档都不重命名、不改写。
     fh_path = out_dir / "faithfulness_summary.json"
     fh = {}
 

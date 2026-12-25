@@ -22,10 +22,8 @@
   默认 0（§3.8）；
 - ``L_con`` 用 clean–masked 表示一致性（stop-grad 在 clean 侧），需要额外一次 clean 前向，
   故仅在 ``λ_s > 0`` 时执行（§3.7 的成本声明）；
-- **F2 消融开关**（``MRNetConfig`` 的 ``missing_aware_embed`` / ``mask_key_padding`` /
-  ``gate_use_availability`` / ``hard_mask``，默认全 ``True`` = 上面的 F0v2 行为）只增不减地
-  关闭缺失嵌入、注意力屏蔽与门控的可用性输入和硬屏蔽；数值兜底（逐模态 all-missing 取 ``e_null``、三模态全缺失取
-  全局先验）在任何开关组合下都保留，见 ``encoders``/``fusion`` 模块 docstring。
+- F2 关闭缺失嵌入、注意力键屏蔽、门控的可用性输入和硬屏蔽。单个模态全缺失时使用
+  ``e_null``，三个模态均缺失时使用全局先验。
 """
 from __future__ import annotations
 
