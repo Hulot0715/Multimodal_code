@@ -63,6 +63,8 @@ class MultimodalEmotionNet(nn.Module):
         加 src_key_padding_mask，且对文本位置的池化改 masked mean。默认 False 时
         text_mask 被忽略 → E0 前向逐位不变。"""
         cfg = self.cfg
+        if cfg.use_text_mask and "text" in self.modalities and text_mask is None:
+            raise ValueError("use_text_mask=True 时必须传入 text_mask")
         feats = {"text": text, "audio": audio, "vision": vision}
         valid_masks = {"text": text_mask if cfg.use_text_mask else None,
                        "audio": audio_mask, "vision": vision_mask}
@@ -82,7 +84,7 @@ class MultimodalEmotionNet(nn.Module):
                 H_cross, attn = self.cross_fwd[m](H["text"], H[m], kpm[m])
                 explain[f"attn_{m[0]}2t"] = attn          # (B, heads, 50, 500)
                 if self.use_reverse:
-                    H_rev, attn_rev = self.cross_rev[m](H[m], H["text"])
+                    H_rev, attn_rev = self.cross_rev[m](H[m], H["text"], kpm["text"])
                     explain[f"attn_t2{m[0]}"] = attn_rev  # (B, heads, 500, 50)
                     z[m] = masked_mean(H_rev, valid_masks[m])
                 else:

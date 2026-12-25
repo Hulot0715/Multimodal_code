@@ -16,8 +16,8 @@
 ====================  ============================================================
 
 覆盖参数（``--epochs`` / ``--batch-size`` / ``--lr`` / ``--use-fusion-query`` / ``--no-cross`` /
-``--lambda-con`` / ``--lambda-pc``）会给输出目录加 ``_ovr`` 后缀，**绝不覆盖正式目录**
-（冒烟测试不会写坏 F0 的 ``best.pt``）。
+``--lambda-con`` / ``--lambda-pc`` / ``--seed``）会给输出目录加 ``_ovr`` 后缀，**绝不覆盖正式目录**
+（目标目录已存在时停止，请指定新的 ``--run-name``）。
 
 冻结口径（方案设计.md §5）：
 - AdamW（lr 1e-4、wd 1e-4）、batch 32、grad clip 5.0、seed 42、bf16 AMP、max epochs 50；
@@ -67,6 +67,7 @@ import torch.nn as nn  # noqa: E402
 from torch.utils.data import DataLoader  # noqa: E402
 from tqdm import tqdm  # noqa: E402
 
+from problem3.src.runs import training_dir
 from problem3.src.metrics import compute_all  # noqa: E402
 from problem3.src.utils import count_params, get_logger, set_seed  # noqa: E402
 
@@ -94,9 +95,8 @@ def joint_score(metrics: dict) -> tuple[float, bool]:
     return float(s), bool(corr_nan)
 
 
-def resolve_run_dir(base_name: str, overridden: bool) -> Path:
-    """``outputs/<base>[_ovr]``（覆盖参数时加 ``_ovr``，隔离冒烟与正式产物）。"""
-    return ROOT / "outputs" / (base_name + ("_ovr" if overridden else ""))
+def reserve_run_dir(base_name: str, overridden: bool) -> Path:
+    return training_dir(ROOT / "outputs", base_name + ("_ovr" if overridden else ""))
 
 
 def batch_to_tensors(batch: dict, device) -> dict:
@@ -227,7 +227,7 @@ def main(argv=None) -> int:
     cfg = load_config(cfg_path)
     if args.seed is not None:
         cfg.seed = int(args.seed)
-    overridden = False
+    overridden = args.seed is not None
     for key, val in (("epochs", args.epochs), ("batch_size", args.batch_size), ("lr", args.lr),
                      ("lambda_con", args.lambda_con), ("lambda_pc", args.lambda_pc)):
         if val is not None:
@@ -237,7 +237,7 @@ def main(argv=None) -> int:
         overridden = True
 
     run_name = args.run_name or cfg_path.stem
-    run_dir = resolve_run_dir(run_name, overridden)
+    run_dir = reserve_run_dir(run_name, overridden)
     for sub in ("checkpoints", "logs"):
         (run_dir / sub).mkdir(parents=True, exist_ok=True)
     logger = get_logger("train", str(run_dir / "logs" / "train.log"))
@@ -272,6 +272,7 @@ def main(argv=None) -> int:
                 stats["audio"]["n_frames"], stats["vision"]["n_frames"])
     ds_kw = dict(seed=cfg.seed, standardize_text=cfg.normalize.standardize_text)
     train_ds = MissingDataset(cfg.data.pkl_path, "train", stats, cfg=cfg.mask, **ds_kw)
+    ds_kw["seed"] = cfg.eval_mask_seed
     valid_masked_ds = MissingDataset(cfg.data.pkl_path, "valid", stats, cfg=cfg.mask,
                                      mask_prob=1.0, **ds_kw)
     valid_clean_ds = MissingDataset(cfg.data.pkl_path, "valid", stats, cfg=cfg.mask,

@@ -1,14 +1,12 @@
-"""评测入口：test split 指标计算 + 附件4无标签推理 + leaderboard 追加。
+"""评测入口：test split 指标计算 + 附件4无标签推理 + 独立 leaderboard。
 
 用法（在 problem3/ 目录下，multimodal 环境）：
     python experiments/baseline_cross_attn/evaluate.py \
         --config experiments/baseline_cross_attn/configs/default.yaml \
         [--checkpoint experiments/baseline_cross_attn/outputs/default/checkpoints/best.pt]
 
-产物：
-    outputs/<配置名>/test_metrics.json    test split 全量指标
-    outputs/<配置名>/predictions.csv      附件4（无标签测试集）逐样本预测
-    ../../../results/leaderboard.csv      追加（同 exp_name+seed 则覆盖）一行
+产物：每次新建 outputs/runs/<运行标识>/，含 run.json、test_metrics.json、
+predictions.csv 和 leaderboard.csv。使用 --checkpoint 评测自定义训练目录下的权重。
 """
 import argparse
 import csv
@@ -26,8 +24,9 @@ from tqdm import tqdm
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from src.config import load_config
-from src.dataset import MOSEIDataset, load_unlabeled_sample
+from src.dataset import MOSEIDataset, load_unlabeled_sample, model_inputs
 from src.metrics import compute_all
+from src.runs import check_model_config, new_run, write_leaderboard
 from src.utils import get_logger, set_seed
 
 from experiments.baseline_cross_attn.models.model import MultimodalEmotionNet
@@ -50,10 +49,7 @@ def predict_split(model, loader, device):
     model.eval()
     preds, labels, cls_logits, cls_labels = [], [], [], []
     for batch in tqdm(loader, desc="test", leave=False):
-        pred, logits, _ = model(
-            batch["text"].to(device), batch["audio"].to(device), batch["vision"].to(device),
-            batch["audio_mask"].to(device), batch["vision_mask"].to(device),
-            text_mask=batch["text_mask"].to(device))
+        pred, logits, _ = model(**model_inputs(batch, device))
         preds.append(pred.float().cpu())
         labels.append(batch["label"])
         cls_logits.append(logits.float().cpu())
@@ -70,45 +66,13 @@ def predict_unlabeled(model, cfg, device):
     rows = []
     files = sorted(glob.glob(str(Path(cfg.data.test_dir) / "*.pkl")))
     for f in tqdm(files, desc="infer", leave=False):
-        s = load_unlabeled_sample(f, stats_path)
-        pred, logits, _ = model(
-            s["text"].unsqueeze(0).to(device), s["audio"].unsqueeze(0).to(device),
-            s["vision"].unsqueeze(0).to(device), s["audio_mask"].unsqueeze(0).to(device),
-            s["vision_mask"].unsqueeze(0).to(device),
-            text_mask=s["text_mask"].unsqueeze(0).to(device))
+        s = load_unlabeled_sample(f, stats_path, require_text_mask=cfg.model.use_text_mask)
+        pred, logits, _ = model(**model_inputs(s, device, single=True))
         pred = float(pred[0])
         cls_idx = int(logits.argmax(dim=1)[0])
         rows.append({"id": s["id"], "pred": round(pred, 4),
                      "cls_pred_idx": cls_idx, "cls_pred": CLS_NAMES[cls_idx]})
     return rows
-
-
-def upsert_leaderboard(lb_path: Path, row: dict, logger) -> None:
-    """追加结果行；同 exp_name+seed 已存在则原位覆盖（重跑不膨胀）。
-
-    列序：前 4 列为主口径之外的元信息，随后为赛题四项主指标，最后为附注指标。
-    """
-    fieldnames = ["exp_name", "config", "seed", "epoch",
-                  # 赛题主指标：回归 MAE/Corr，分类 Accuracy/F1
-                  "MAE", "Corr", "Acc3", "F1_macro",
-                  # 附注指标（非赛题要求）
-                  "MSE", "F1_weighted", "Acc2", "F1_2"]
-    rows = []
-    if lb_path.exists():
-        with open(lb_path, newline="", encoding="utf-8") as f:
-            # 旧行按当前列结构裁剪/补空，兼容口径变更前的历史文件；
-            # seed 须按字符串比较（CSV 读出为 str，内存中为 int）
-            for r in csv.DictReader(f):
-                if r.get("exp_name") == row["exp_name"] and str(r.get("seed")) == str(row["seed"]):
-                    continue
-                rows.append({k: r.get(k, "") for k in fieldnames})
-    rows.append(row)
-    lb_path.parent.mkdir(parents=True, exist_ok=True)
-    with open(lb_path, "w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=fieldnames)
-        w.writeheader()
-        w.writerows(rows)
-    logger.info("leaderboard 已更新: %s（%d 行）", lb_path, len(rows))
 
 
 def main() -> None:
@@ -122,24 +86,22 @@ def main() -> None:
     set_seed(cfg.seed)
 
     exp_dir = Path(__file__).resolve().parent
-    run_dir = exp_dir / "outputs" / Path(args.config).stem
-    ckpt_path = Path(args.checkpoint) if args.checkpoint \
-        else run_dir / "checkpoints" / "best.pt"
+    name = Path(args.config).stem
+    ckpt_path = (Path(args.checkpoint) if args.checkpoint else
+                 exp_dir / "outputs" / name / "checkpoints" / "best.pt")
+    run_dir = new_run(exp_dir / "outputs", name, "evaluate", ckpt_path, cfg)
     logger = get_logger("evaluate", str(run_dir / "logs" / "evaluate.log"))
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
     ckpt = torch.load(ckpt_path, map_location=device, weights_only=False)
+    check_model_config(ckpt, cfg.model)
     model = MultimodalEmotionNet(cfg.model).to(device)
     model.load_state_dict(ckpt["model_state"])
     logger.info("checkpoint=%s (epoch %s, valid MAE %.4f)", ckpt_path, ckpt["epoch"],
                 ckpt["valid_metrics"]["MAE"])
 
     # 1) test split（727 条，有标签）：全部指标，必须调用 src.metrics
-    test_ds = MOSEIDataset(cfg.data.cache_dir, "test")
-    if cfg.model.use_text_mask and test_ds.text_masks is None:
-        raise FileNotFoundError(
-            "cfg.model.use_text_mask=True 但 data/cache/test/text_mask.npy 不存在；"
-            "请先运行 experiments/baseline_cross_attn/make_text_mask.py")
+    test_ds = MOSEIDataset(cfg.data.cache_dir, "test", require_text_mask=cfg.model.use_text_mask)
     test_ld = DataLoader(test_ds, batch_size=cfg.train.batch_size, shuffle=False,
                          num_workers=cfg.train.num_workers)
     pred, label, cls_logits, cls_label = predict_split(model, test_ld, device)
@@ -162,15 +124,13 @@ def main() -> None:
     lo, hi = min(r["pred"] for r in rows), max(r["pred"] for r in rows)
     logger.info("predictions.csv %d 行, pred 范围 [%.4f, %.4f]", len(rows), lo, hi)
 
-    # 3) leaderboard（problem3/results/）
-    lb_path = Path(__file__).resolve().parents[2] / "results" / "leaderboard.csv"
-    upsert_leaderboard(lb_path, {
+    write_leaderboard(run_dir, [{
         "exp_name": Path(args.config).stem, "config": summarize_config(cfg),
-        "seed": cfg.seed, "epoch": ckpt["epoch"],
+        "seed": ckpt.get("config_snapshot", {}).get("seed", cfg.seed), "epoch": ckpt["epoch"],
         **{k: round(metrics[k], 4)
            for k in ("MAE", "Corr", "Acc3", "F1_macro",
                      "MSE", "F1_weighted", "Acc2", "F1_2")},
-    }, logger)
+    }])
     logger.info("评测完成")
 
 

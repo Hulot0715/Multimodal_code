@@ -8,14 +8,8 @@
 ``text_bert`` 用**阶段 0 已验证配方**重算为 ``data/cache_attachment3/text.npy``
 （``(30,50,768) float32``）。本脚本**不 import transformers**（multimodal 环境未安装）。
 
-产物：
-
-=========================================  ==========================================
-``results/problem2_attachment3_predictions.csv``  提交 CSV：id / classification_prediction
-                                           / regression_prediction（强度 clip 到 [-3,3]）
-``outputs/<run>/attachment3_predictions_detailed.csv``  附路由权重 w 与 raw 强度的明细
-``outputs/<run>/attachment3_stats.json``   all-missing 计数、类别/强度分布
-=========================================  ==========================================
+产物：每次在 outputs/runs/ 下独立写入 problem2_attachment3_predictions.csv、
+attachment3_predictions_detailed.csv 和 attachment3_stats.json。显式 --out-csv 不覆盖已有文件。
 
 口径（方案设计.md §4.5）：
 - 附件 3 **不得**再施加任何脚本掩码：缺失只由 ``Attachment3Dataset`` 的零游程推断给出
@@ -60,6 +54,7 @@ for _p in (str(PROJECT_ROOT), str(ROOT)):
 
 import torch  # noqa: E402
 
+from problem3.src.runs import new_run
 from problem3.src.utils import get_logger, set_seed  # noqa: E402
 
 MODALITIES = ("text", "audio", "vision")
@@ -116,7 +111,7 @@ def parse_args(argv=None):
     p.add_argument("--checkpoint", default=None,
                    help="默认 outputs/<run_name>/checkpoints/best.pt")
     p.add_argument("--cache-dir", default=str(DEFAULT_CACHE))
-    p.add_argument("--out-csv", default=str(ROOT / "results" / "problem2_attachment3_predictions.csv"))
+    p.add_argument("--out-csv", help="可选提交 CSV 路径，必须是新文件")
     p.add_argument("--device", default=None)
     return p.parse_args(argv)
 
@@ -129,10 +124,9 @@ def main(argv=None) -> int:
     os.chdir(ROOT)
     cfg = load_config(cfg_path.resolve())
     set_seed(cfg.seed)
-    run_dir = ROOT / "outputs" / args.run_name
-    ckpt_path = Path(args.checkpoint) if args.checkpoint else \
-        run_dir / "checkpoints" / "best.pt"
-    (run_dir / "logs").mkdir(parents=True, exist_ok=True)
+    source_dir = ROOT / "outputs" / args.run_name
+    ckpt_path = Path(args.checkpoint) if args.checkpoint else source_dir / "checkpoints" / "best.pt"
+    run_dir = new_run(ROOT / "outputs", args.run_name, "attachment3", ckpt_path, cfg)
     logger = get_logger("predict_attachment3", str(run_dir / "logs" / "predict_attachment3.log"))
     device = torch.device(args.device) if args.device else \
         torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -185,9 +179,9 @@ def main(argv=None) -> int:
                     "_l_vision": int(items[j]["lengths"]["vision"]),
                 })
 
-    out_csv = Path(args.out_csv)
+    out_csv = Path(args.out_csv) if args.out_csv else run_dir / "problem2_attachment3_predictions.csv"
     out_csv.parent.mkdir(parents=True, exist_ok=True)
-    with open(out_csv, "w", newline="", encoding="utf-8") as fh:
+    with open(out_csv, "x", newline="", encoding="utf-8") as fh:
         wtr = csv.DictWriter(fh, fieldnames=["id", "classification_prediction",
                                             "regression_prediction"])
         wtr.writeheader()

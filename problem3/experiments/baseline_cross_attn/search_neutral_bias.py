@@ -26,7 +26,7 @@ Step 0（运行前 abort 自检，任一不符即 ABORT，不进入搜索）：
   3. 分类头类别顺序断言 == {0: Negative, 1: Neutral, 2: Positive}（与 evaluate.py 交叉核对），
      确保 bias 加在正确的 logit 上。
 
-产物（outputs/neutral_bias/）：
+产物（outputs/runs/ 下的新目录）：
   neutral_bias_curve.csv          201 行搜索曲线（b, F1_macro, Acc3, F1_neg/neu/pos）
   neutral_bias_valid_changes.csv  逐样本 b=0 → b* 的改判明细
   neutral_bias_decision.json      b*、门槛判定、迁移矩阵、tie-break 与自检记录
@@ -47,6 +47,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from sklearn.metrics import confusion_matrix, f1_score
 
 from src.config import load_config
+from src.runs import check_model_config, new_run
 from src.dataset import MOSEIDataset
 from src.metrics import classification_metrics
 from src.utils import get_logger
@@ -55,7 +56,6 @@ from experiments.baseline_cross_attn.evaluate import CLS_NAMES as EVAL_CLS_NAMES
 from experiments.baseline_cross_attn.models.model import MultimodalEmotionNet
 
 EXP = Path(__file__).parent
-OUT = EXP / "outputs" / "neutral_bias"
 
 # ── 冻结接口 ────────────────────────────────────────────────────────────────
 B_MIN, B_MAX, B_STEP = -2.0, 2.0, 0.02
@@ -140,20 +140,20 @@ def main() -> None:
     ap.add_argument("--stage", default="fa", choices=("fa",),
                     help="仅 F-A（valid-only）。F-B 需审阅通过后另行开启。")
     args = ap.parse_args()
-    OUT.mkdir(parents=True, exist_ok=True)
-    log = get_logger("PhaseF-A", str(OUT / "neutral_bias.log"))
     cfg = load_config(args.config)
+    ckpt_path = EXP / "outputs" / "default" / "checkpoints" / "best.pt"
+    out_dir = new_run(EXP / "outputs", "neutral_bias", args.stage, ckpt_path, cfg)
+    log = get_logger("PhaseF-A", str(out_dir / "neutral_bias.log"))
     device = "cuda" if torch.cuda.is_available() else "cpu"
-
-    ckpt = torch.load(EXP / "outputs" / "default" / "checkpoints" / "best.pt",
-                      map_location=device, weights_only=False)
+    ckpt = torch.load(ckpt_path, map_location=device, weights_only=False)
+    check_model_config(ckpt, cfg.model)
     model = MultimodalEmotionNet(cfg.model).to(device).eval()
     model.load_state_dict(ckpt["model_state"])
     for p in model.parameters():
         p.requires_grad_(False)
     log.info("E0 冻结只读（epoch=%s）；stage=%s；只在 valid 上搜索，不读 test", ckpt.get("epoch"), args.stage)
 
-    ds = MOSEIDataset(cfg.data.cache_dir, "valid")
+    ds = MOSEIDataset(cfg.data.cache_dir, "valid", require_text_mask=cfg.model.use_text_mask)
     ids, logits_all = list(ds.ids), []
     with torch.no_grad():
         for a in range(0, len(ds), BATCH):
@@ -214,7 +214,7 @@ def main() -> None:
              decision, r0["F1_macro"], r0["Acc3"], b_star, rstar["F1_macro"], rstar["Acc3"])
 
     # ── 产物 ───────────────────────────────────────────────────────────────
-    with open(OUT / "neutral_bias_curve.csv", "w", newline="", encoding="utf-8-sig") as f:
+    with open(out_dir / "neutral_bias_curve.csv", "w", newline="", encoding="utf-8-sig") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
         w.writeheader(); w.writerows(rows)
 
@@ -231,7 +231,7 @@ def main() -> None:
             "margin_neu_before": round(float(logits[i, 1] - max(logits[i, 0], logits[i, 2])), 6),
             "margin_neu_after": round(float(logits[i, 1] + b_star - max(logits[i, 0], logits[i, 2])), 6),
         })
-    with open(OUT / "neutral_bias_valid_changes.csv", "w", newline="", encoding="utf-8-sig") as f:
+    with open(out_dir / "neutral_bias_valid_changes.csv", "w", newline="", encoding="utf-8-sig") as f:
         w = csv.DictWriter(f, fieldnames=list(changes[0].keys()))
         w.writeheader(); w.writerows(changes)
 
@@ -263,7 +263,7 @@ def main() -> None:
         "confusion_at_bstar": cm_star.tolist(),
         "note": "F-A 仅用 valid；未读取 test / 附件 4。是否进入 F-B 由本判定与人工审阅共同决定。",
     }
-    (OUT / "neutral_bias_decision.json").write_text(json.dumps(report, ensure_ascii=False, indent=2),
+    (out_dir / "neutral_bias_decision.json").write_text(json.dumps(report, ensure_ascii=False, indent=2),
                                                     encoding="utf-8")
 
     import matplotlib
@@ -286,9 +286,9 @@ def main() -> None:
             bbox=dict(boxstyle="round", fc="white", ec="#CCCCCC", alpha=0.92))
     ax.legend(fontsize=8, loc="best")
     fig.tight_layout()
-    fig.savefig(OUT / "neutral_bias_curve.png", dpi=150)
+    fig.savefig(out_dir / "neutral_bias_curve.png", dpi=150)
     plt.close(fig)
-    log.info("产物已写入 %s；改判样本 %d 条", OUT, int((pred0 != preds).sum()))
+    log.info("产物已写入 %s；改判样本 %d 条", out_dir, int((pred0 != preds).sum()))
 
 
 if __name__ == "__main__":

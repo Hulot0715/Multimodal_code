@@ -5,15 +5,8 @@
     python -m src.evaluate --config configs/default.yaml --run-name f0                      # 默认 static
     python -m src.evaluate --config configs/default.yaml --run-name f0 --mask-source online
 
-产物：
-
-============================  =====================================================
-``outputs/<run>/valid_metrics.json``  valid 两组（clean / masked）全量指标
-``outputs/<run>/test_metrics.json``   test 两组（clean / masked）全量指标
-``outputs/<run>/predictions.csv``     四组逐样本预测（raw / clip / 类别 / 标签）
-``outputs/<run>/logs/evaluate.log``   评测日志
-``results/leaderboard.csv``           追加（同 ``exp_name+split+view`` 则原位覆盖）
-============================  =====================================================
+产物：每次在 outputs/runs/ 下独立写入 run.json、各 split 的指标 JSON、逐样本
+predictions.csv、logs/evaluate.log 和 leaderboard.csv。--run-name 只选择权重来源。
 
 口径（方案设计.md §5.3）：
 - 回归指标用 **evaluation-clipped** 预测（clip 到 [-3,3]），分类指标用分类头 argmax；
@@ -73,31 +66,8 @@ for _p in (str(PROJECT_ROOT), str(ROOT)):
 import torch  # noqa: E402
 from torch.utils.data import DataLoader  # noqa: E402
 
+from problem3.src.runs import new_run, write_leaderboard  # noqa: E402
 from problem3.src.utils import get_logger, set_seed  # noqa: E402
-
-LEADERBOARD_FIELDS = ["exp_name", "split", "view", "n", "epoch", "seed",
-                      "MAE", "Corr", "Acc3", "F1_macro",
-                      "MSE", "F1_weighted", "Acc2", "F1_2",
-                      "Agreement", "S_val", "corr_nan", "raw_absmax"]
-
-
-def upsert_leaderboard(lb_path: Path, rows: list[dict], logger) -> None:
-    """按 ``(exp_name, split, view)`` 原位覆盖写入 leaderboard（重跑不膨胀）。"""
-    keys = {(r["exp_name"], r["split"], r["view"]) for r in rows}
-    old: list[dict] = []
-    if lb_path.exists():
-        with open(lb_path, newline="", encoding="utf-8") as fh:
-            for r in csv.DictReader(fh):
-                if (r.get("exp_name"), r.get("split"), r.get("view")) in keys:
-                    continue
-                old.append({k: r.get(k, "") for k in LEADERBOARD_FIELDS})
-    lb_path.parent.mkdir(parents=True, exist_ok=True)
-    with open(lb_path, "w", newline="", encoding="utf-8") as fh:
-        w = csv.DictWriter(fh, fieldnames=LEADERBOARD_FIELDS)
-        w.writeheader()
-        w.writerows(old + rows)
-    logger.info("leaderboard 已更新: %s（%d 行，其中本次 %d 行）",
-                lb_path, len(old) + len(rows), len(rows))
 
 
 def build_eval_dataset(cfg, split: str, view: str, stats: dict, mask_source: str):
@@ -112,13 +82,13 @@ def build_eval_dataset(cfg, split: str, view: str, stats: dict, mask_source: str
       ``mask.p_lomo`` 控制，主协议为 0）。
     """
     if view == "clean":
-        return MissingDataset(cfg.data.pkl_path, split, stats, cfg=cfg.mask, seed=cfg.seed,
+        return MissingDataset(cfg.data.pkl_path, split, stats, cfg=cfg.mask, seed=cfg.eval_mask_seed,
                               mask_prob=0.0, standardize_text=cfg.normalize.standardize_text)
     if mask_source == "static":
         return StaticBenchmarkDatasetWithClean(
             cfg.data.static_mask_pkl, cfg.data.pkl_path, cfg.data.static_mask_csv, split, stats,
             cfg=cfg.mask, standardize_text=cfg.normalize.standardize_text, verify=True)
-    ds = MissingDataset(cfg.data.pkl_path, split, stats, cfg=cfg.mask, seed=cfg.seed,
+    ds = MissingDataset(cfg.data.pkl_path, split, stats, cfg=cfg.mask, seed=cfg.eval_mask_seed,
                         mask_prob=1.0, standardize_text=cfg.normalize.standardize_text)
     ds.set_epoch(EVAL_MASK_EPOCH)
     return ds
@@ -140,7 +110,7 @@ def mask_fingerprint(ds, t_len: int) -> dict:
 def parse_args(argv=None):
     p = argparse.ArgumentParser(description="Problem 2 Stage 2: evaluate MR-Net")
     p.add_argument("--config", default=str(ROOT / "configs" / "default.yaml"))
-    p.add_argument("--run-name", default="f0", help="产物目录名（outputs/<run_name>/）")
+    p.add_argument("--run-name", default="f0", help="权重来源目录（outputs/<run_name>/）")
     p.add_argument("--checkpoint", default=None, help="默认 outputs/<run_name>/checkpoints/best.pt")
     p.add_argument("--exp-name", default=None, help="leaderboard 中的实验名（默认等于 run-name）")
     p.add_argument("--splits", default="valid,test", help="逗号分隔，可选 valid/test")
@@ -163,10 +133,13 @@ def main(argv=None) -> int:
     os.chdir(ROOT)
     cfg = load_config(cfg_path.resolve())
     set_seed(cfg.seed)
-    run_dir = ROOT / "outputs" / args.run_name
-    ckpt_path = Path(args.checkpoint) if args.checkpoint \
-        else run_dir / "checkpoints" / "best.pt"
-    (run_dir / "logs").mkdir(parents=True, exist_ok=True)
+    source_dir = ROOT / "outputs" / args.run_name
+    ckpt_path = Path(args.checkpoint) if args.checkpoint else source_dir / "checkpoints" / "best.pt"
+    splits = [s.strip() for s in args.splits.split(",") if s.strip()]
+    if not splits or len(set(splits)) != len(splits) or not set(splits) <= {"valid", "test"}:
+        raise ValueError("--splits 仅支持不重复的 valid、test")
+    mask_source = args.mask_source
+    run_dir = new_run(ROOT / "outputs", args.run_name, f"evaluate_{mask_source}", ckpt_path, cfg)
     logger = get_logger("evaluate", str(run_dir / "logs" / "evaluate.log"))
     device = torch.device(args.device) if args.device else \
         torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -189,8 +162,7 @@ def main(argv=None) -> int:
     loader_kw = dict(batch_size=int(cfg.train.batch_size), num_workers=int(cfg.train.num_workers),
                      pin_memory=True, collate_fn=collate_missing)
     exp_name = args.exp_name or args.run_name
-    splits = [s.strip() for s in args.splits.split(",") if s.strip()]
-    mask_source = str(args.mask_source)
+    train_seed = ckpt.get("config_snapshot", {}).get("seed", cfg.seed)
     logger.info("masked 视图掩码来源 mask_source=%s（%s）", mask_source,
                 "冻结 benchmark 的 records.csv 真值 q，默认口径" if mask_source == "static"
                 else "固定在线增广 mask_prob=1.0 + EVAL_MASK_EPOCH（对照口径，"
@@ -250,7 +222,8 @@ def main(argv=None) -> int:
                         metrics["n_all_missing_text"] + metrics["n_all_missing_audio"]
                         + metrics["n_all_missing_vision"])
             rec = {"n": int(len(arrays["label"])), "epoch": int(ckpt["epoch"]),
-                   "mask_source": view_source,
+                   "mask_source": view_source, "eval_mask_seed": cfg.eval_mask_seed,
+                   "seed": train_seed,
                    "q_md5": view_qmd5,
                    "q_pos": fp.get("q_pos", [0, 0, 0]) if view == "masked" else [0, 0, 0],
                    "pred_md5": pred_md5,
@@ -283,20 +256,21 @@ def main(argv=None) -> int:
                 })
             lb_rows.append({
                 "exp_name": exp_name, "split": split, "view": view, "n": rec["n"],
-                "epoch": rec["epoch"], "seed": cfg.seed,
+                "epoch": rec["epoch"], "seed": train_seed,
+                "mask_source": view_source, "q_md5": view_qmd5, "eval_mask_seed": cfg.eval_mask_seed,
                 **{k: rec[k] for k in METRIC_KEYS},
                 "Agreement": rec["Agreement"], "S_val": rec["S_val"],
                 "corr_nan": rec["corr_nan"], "raw_absmax": rec["raw_absmax"],
             })
-            with open(run_dir / f"{split}_metrics.json", "w", encoding="utf-8") as fh:
-                json.dump(out, fh, ensure_ascii=False, indent=2)
+        with open(run_dir / f"{split}_metrics.json", "x", encoding="utf-8") as fh:
+            json.dump(out, fh, ensure_ascii=False, indent=2)
 
     with open(run_dir / "predictions.csv", "w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=list(pred_rows[0].keys()))
         w.writeheader()
         w.writerows(pred_rows)
     logger.info("predictions.csv 写出 %d 行（%s）", len(pred_rows), run_dir / "predictions.csv")
-    upsert_leaderboard(ROOT / "results" / "leaderboard.csv", lb_rows, logger)
+    write_leaderboard(run_dir, lb_rows)
     logger.info("评测完成")
     print(json.dumps(out, ensure_ascii=False, indent=2))
     return 0

@@ -1,13 +1,8 @@
-# 问题二 · 消融 F2：仅随机连续缺失、无缺失感知/无动态门控的普通模型
-# 由 configs/default.yaml 拷贝，改动仅两处：
-#   (1) mask.mask_prob 保持 0.5（在线随机连续缺失增强与 F0v2 **完全一致**）；
-#   (2) 新增 model 节：四项结构开关全部置 false（默认值均为 true = F0v2 行为，见
-#       src/models/model.py::MRNetConfig 与 src/config.py::ModelConfig 的 docstring）。
-# p_lomo=0（主协议）、seed 42、早停准则 S_val^masked、全部超参（含 λ_r=0.2）与 F0v2 相同，
-# 因此 F1 → F2 → F0v2 是"同一训练数据协议下逐层加回机制"的三级对比：
-#   F1  = 普通结构 + 无缺失增强（mask_prob=0）
-#   F2  = 无缺失感知结构 + 随机连续置零增强（本文件）
-#   F0v2= 完整 MR-Net（缺失感知编码器 + mask-aware cross-attn + 可用性门控 + 重建）+ 同样的增强
+# 问题二 · F2：随机连续置零增强 + 普通动态门控（保留掩码池化和重建）。
+# 相对 F0v2，仅将下列四个结构开关设为 false，保留按样本计算的 MLP + softmax。
+# F1 用完整 MR-Net 结构且 mask_prob=0，重建没有监督位置。
+# F1 与 F2 同时改变结构与训练条件，不能从二者的差异单独推断增强收益。
+# 归档文件中“无动态门控”是历史误称；此处只修正说明，未改动训练值。
 #
 # 四项开关的语义：
 #   missing_aware_embed=false   编码器 h = W·x + pos，不加 e_valid/e_missing/e_pad
@@ -20,8 +15,8 @@
 # 三模态全缺失仍跳过融合、输出全局先验 —— 它们防 NaN，不是"机制增益"。
 #
 # 用法（problem2/ 下，conda multimodal）：
-#   python -m src.train --config configs/f2_mask_only.yaml --run-name f2
-#   python -m src.evaluate --config configs/f2_mask_only.yaml --run-name f2   # 默认 static
+#   python -m src.train --config configs/f2_mask_only.yaml --run-name f2_repeat
+#   python -m src.evaluate --config configs/f2_mask_only.yaml --run-name f2_repeat   # 默认 static
 
 seed: 42                      # 全局随机种子（在线掩码 = (seed, epoch, index) 派生）
 

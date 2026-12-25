@@ -52,7 +52,7 @@
 ``Δ_pred = |ŷ_masked − ŷ_clean|`` 的分位数与 ``frac(Δ_pred < 1e-3)`` / ``frac(Δ_pred < 0.01)``、
 分类 logits 最大绝对变化 ``Δlogit`` 的中位数、路由权重 ``w`` 在各 ``r`` 下的均值。
 
-产物：``outputs/f0/mask_sweep.csv``、``outputs/f0/mask_sweep.json``，并在终端打印 Markdown 表。
+产物：独立目录下的 ``mask_sweep.csv``、``mask_sweep.json``，并在终端打印 Markdown 表。
 
 "缺失规律"模式（``--regularity-dir``，可选，默认关闭 = 上面全部行为不变）
 ------------------------------------------------------------------------
@@ -108,6 +108,7 @@ for _p in (str(PROJECT_ROOT), str(ROOT)):
 
 import torch  # noqa: E402
 
+from problem3.src.runs import new_run
 from problem3.src.metrics import compute_all  # noqa: E402
 from problem3.src.utils import set_seed  # noqa: E402
 
@@ -756,7 +757,7 @@ def parse_args(argv=None):
     p.add_argument("--rs", default=",".join(str(x) for x in RS_DEFAULT))
     p.add_argument("--positions", default=",".join(POSITIONS_DEFAULT),
                    help="逗号分隔；第一个位置为主结果")
-    p.add_argument("--out-dir", default=None, help="默认 outputs/f0（相对 problem2/）")
+    p.add_argument("--out-dir", default=None, help="新目录，默认在 outputs/runs/ 下独立生成")
     p.add_argument("--modalities", default="all", choices=("all",) + tuple(MODALITIES),
                    help="区间内被置零的模态：all（默认，三模态全遮 = 原有行为）或单个模态名")
     p.add_argument("--regularity-dir", default=None,
@@ -780,19 +781,20 @@ def main(argv=None) -> int:
     if not ckpt_path.is_absolute():
         ckpt_path = (Path.cwd() / ckpt_path) if ckpt_path.exists() else (ROOT / ckpt_path)
     ckpt_path = ckpt_path.resolve()
-    out_dir = Path(args.out_dir) if args.out_dir else (ROOT / "outputs" / "f0")
-    if not out_dir.is_absolute():
-        out_dir = ROOT / out_dir
-    out_dir.mkdir(parents=True, exist_ok=True)
+    source_dir = ckpt_path.parent.parent
 
     rs = [float(x) for x in str(args.rs).split(",") if str(x).strip()]
     positions = [x.strip() for x in str(args.positions).split(",") if x.strip()]
     if 0.0 not in rs and not args.regularity_dir:
         raise ValueError("rs 必须包含 0.0（clean 参考点，Δ_pred 的基线）")
     q_modalities = MODALITIES if str(args.modalities) == "all" else (str(args.modalities),)
-    reg_dir = (Path(args.regularity_dir) if args.regularity_dir else None)
-    if reg_dir is not None and not reg_dir.is_absolute():
-        reg_dir = ROOT / reg_dir
+    target = args.regularity_dir or args.out_dir
+    if target:
+        out_dir = ROOT / target
+        out_dir.mkdir(parents=True, exist_ok=False)
+    else:
+        out_dir = new_run(ROOT / "outputs", source_dir.name, f"sweep_{args.split}", ckpt_path, cfg)
+    reg_dir = out_dir if args.regularity_dir else None
 
     set_seed(cfg.seed)
     device = torch.device(args.device) if args.device else \
@@ -910,7 +912,7 @@ def main(argv=None) -> int:
     identity_ok = all(
         results[k]["n_changed_vs_dataset_clean_view"]
         == results[k]["n_changed_frames"] + support_gate_offset for k in results)
-    baseline_path = out_dir / f"{args.split}_metrics.json"
+    baseline_path = source_dir / f"{args.split}_metrics.json"
     baseline_ref = None
     if baseline_path.exists():
         with open(baseline_path, encoding="utf-8") as fh:

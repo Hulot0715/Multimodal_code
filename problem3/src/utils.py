@@ -21,7 +21,7 @@ def set_seed(seed: int = 42) -> None:
 
 def get_logger(name: str, log_file: str | None = None) -> logging.Logger:
     """控制台（+可选文件）日志，utf-8 输出避免 Windows GBK 乱码。"""
-    logger = logging.getLogger(name)
+    logger = logging.getLogger(f"{name}:{os.path.abspath(log_file)}" if log_file else name)
     if logger.handlers:
         return logger
     logger.setLevel(logging.INFO)

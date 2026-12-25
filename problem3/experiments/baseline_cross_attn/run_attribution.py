@@ -1,15 +1,15 @@
 """Phase C1 归因编排 CLI：Mean-Replacement Modality Perturbation + 诊断性一致性统计。
 
 执行顺序（2026-09-25 修订 9）：先 valid 验证 C1 → 代码/参数冻结 → test → 最后 attach4。
-本阶段不改模型 / 不重训练；checkpoint 只读自 outputs/default/；全部产物写
-outputs/<output-name>/（默认 attribution_v1），绝不触碰 outputs/default/ 与 leaderboard。
+本阶段只读 checkpoint，默认取 outputs/default/。每次写入独立的 outputs/runs/ 子目录。
+--postprocess 时 --output-name 为相对于 outputs/ 的历史目录名，旧 CSV 和汇总只读。
 
 用法（problem3/ 目录下，multimodal 环境）：
     python experiments/baseline_cross_attn/run_attribution.py \
         --config experiments/baseline_cross_attn/configs/attribution_v1.yaml \
         --split valid          # 先跑 valid；冻结后依次 test、attach4
 
-产物（outputs/attribution_v1/）：
+产物（outputs/runs/<运行标识>/）：
     text_train_mean.npy                     text reference（修订 1，train per-position mean）
     modality_contribution_{split}.csv       逐样本 routing/delta/contrib/main/一致性列
     gate_vs_attribution_{split}.csv         诊断性一致性明细（§8）
@@ -34,7 +34,8 @@ from tqdm import tqdm
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from src.config import load_config
-from src.dataset import MOSEIDataset, load_unlabeled_sample
+from src.dataset import MOSEIDataset, load_unlabeled_sample, model_inputs
+from src.runs import check_model_config, new_run
 from src.utils import get_logger, set_seed
 
 from experiments.baseline_cross_attn.attribution import (
@@ -218,15 +219,13 @@ def _sample_iter(cfg, split: str, device):
         stats_path = Path(cfg.data.cache_dir) / "stats.npz"
         files = sorted(glob.glob(str(Path(cfg.data.test_dir) / "*.pkl")))
         for f in files:
-            s = load_unlabeled_sample(f, stats_path)
-            yield s["id"], {k: s[k].unsqueeze(0).to(device) for k in
-                            ("text", "audio", "vision", "audio_mask", "vision_mask")}
+            s = load_unlabeled_sample(f, stats_path, require_text_mask=cfg.model.use_text_mask)
+            yield s["id"], model_inputs(s, device, single=True)
     else:
-        ds = MOSEIDataset(cfg.data.cache_dir, split)
+        ds = MOSEIDataset(cfg.data.cache_dir, split, require_text_mask=cfg.model.use_text_mask)
         for i in range(len(ds)):
             item = ds[i]
-            yield item["id"], {k: item[k].unsqueeze(0).to(device) for k in
-                               ("text", "audio", "vision", "audio_mask", "vision_mask")}
+            yield item["id"], model_inputs(item, device, single=True)
 
 
 def _run_ig(model, cfg, split: str, out_dir: Path, device, text_ref,
@@ -243,8 +242,7 @@ def _run_ig(model, cfg, split: str, out_dir: Path, device, text_ref,
     rows = []
     for sid, t in tqdm(_sample_iter(cfg, split, device), desc=f"ig-{split}", leave=False):
         with torch.no_grad():
-            _, logits0, _ = model(t["text"], t["audio"], t["vision"],
-                                  t["audio_mask"], t["vision_mask"])
+            _, logits0, _ = model(**t)
         c_star = logits0.float().argmax(dim=1)
         for m in ig_modalities:
             valid_len = int(t[f"{m}_mask"].sum())
@@ -378,28 +376,15 @@ def _run_occlusion(model, cfg, split: str, out_dir: Path, device, text_ref,
     var_idx = {"sensitivity": 0, "supportive": 1}
     m_idx = {m: i for i, m in enumerate(MODALITIES)}
 
-    # ---- 旧 v1 产物保留并标注（幂等：invalid 已存在则视为 v1 已归档） ---- #
-    old_csv = out_dir / f"faithfulness_test_{split}.csv"
-    invalid_csv = out_dir / f"faithfulness_test_{split}_padded_length_invalid.csv"
-    if old_csv.exists() and not invalid_csv.exists():
-        old_csv.rename(invalid_csv)
-        logger.warning("v1 产物已重命名：faithfulness_test_%s_padded_length_invalid.csv"
-                       "（padded 长度窗口，不得作为最终结论）", split)
+    # 独立输出，旧 v1/v2 归档都不重命名、不改写。
     fh_path = out_dir / "faithfulness_summary.json"
-    fh = json.loads(fh_path.read_text(encoding="utf-8")) if fh_path.exists() else {}
-    if split in fh:
-        fh[f"{split}_padded_length_invalid"] = fh.pop(split)
-        fh[f"{split}_padded_length_invalid"]["deprecated"] = True
-        fh[f"{split}_padded_length_invalid"]["deprecated_reason"] = (
-            "v1 窗口基于 padded 长度 500：单窗实占有效序列 18.5%~30.1%，Top 两窗删除"
-            "有效帧 37%~60%，且 Random 可抽到 padding 窗口；协议严重偏离，仅留档")
+    fh = {}
 
     rows = []
     for i, (sid, t) in enumerate(tqdm(_sample_iter(cfg, split, device),
                                       desc=f"occl-{split}", leave=False)):
         with torch.no_grad():
-            _, logits0, _ = model(t["text"], t["audio"], t["vision"],
-                                  t["audio_mask"], t["vision_mask"])
+            _, logits0, _ = model(**t)
         c_star = logits0.float().argmax(dim=1)
         for m in ig_modalities:
             valid_len = int(t[f"{m}_mask"].sum())
@@ -515,7 +500,7 @@ def main() -> None:
     parser.add_argument("--output-name", default="attribution_v1")
     parser.add_argument("--postprocess", action="store_true",
                         help="不加载模型/不推理：从现有 modality_contribution_{split}.csv "
-                             "重算 summary（A₀/κ/边际/均值/方向统计）并写回")
+                             "重算 summary 并写入新目录")
     parser.add_argument("--ig", action="store_true",
                         help="Phase C2：Integrated Gradients + completeness 硬验收"
                              "（逐样本 B=1，audio/vision × {regression, cls}），"
@@ -534,21 +519,30 @@ def main() -> None:
     assert_same_as_default(cfg, default_yaml)          # 修订 2 的一致性闸门
     set_seed(cfg.seed)
 
-    out_dir = exp_dir / "outputs" / args.output_name
-    out_dir.mkdir(parents=True, exist_ok=True)
+    outputs = exp_dir / "outputs"
+    source = outputs / args.output_name
+    if args.postprocess:
+        import tempfile
+        (outputs / "runs").mkdir(parents=True, exist_ok=True)
+        out_dir = Path(tempfile.mkdtemp(prefix="postprocess_", dir=outputs / "runs"))
+        print(f"本次产物目录 {out_dir}")
+    else:
+        ckpt_path = (Path(args.checkpoint) if args.checkpoint else
+                     outputs / "default" / "checkpoints" / "best.pt")
+        out_dir = new_run(outputs, args.output_name, f"attribution_{args.split}", ckpt_path, cfg)
     logger = get_logger("run_attribution", str(out_dir / f"run_attribution_{args.split}.log"))
     eps = float(cfg.attribution.eps)
 
     summary_path = out_dir / "gate_vs_attribution_summary.json"
     if args.postprocess:
         # ---- 审阅后处理（2026-09-25）：纯 CSV 统计，不重跑模型 ---- #
-        csv_path = out_dir / f"modality_contribution_{args.split}.csv"
+        csv_path = source / f"modality_contribution_{args.split}.csv"
         if not csv_path.exists():
             logger.error("缺少 %s，无法 postprocess", csv_path)
             sys.exit(2)
         rows = rows_from_csv(csv_path)
-        summary = json.loads(summary_path.read_text(encoding="utf-8")) \
-            if summary_path.exists() else {}
+        old_summary = source / summary_path.name
+        summary = json.loads(old_summary.read_text(encoding="utf-8")) if old_summary.exists() else {}
         summary[args.split] = summarize(rows)
         summary_path.write_text(json.dumps(summary, ensure_ascii=False, indent=2),
                                 encoding="utf-8")
@@ -560,9 +554,8 @@ def main() -> None:
                 args.split, eps, out_dir)
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
-    ckpt_path = Path(args.checkpoint) if args.checkpoint \
-        else exp_dir / "outputs" / "default" / "checkpoints" / "best.pt"
     ckpt = torch.load(ckpt_path, map_location=device, weights_only=False)
+    check_model_config(ckpt, cfg.model)
     model = MultimodalEmotionNet(cfg.model).to(device)
     model.load_state_dict(ckpt["model_state"])
     model.eval()
@@ -610,7 +603,7 @@ def main() -> None:
 
     # ---- 构造 batch 流 ---- #
     if args.split in ("valid", "test"):
-        ds = MOSEIDataset(cfg.data.cache_dir, args.split)
+        ds = MOSEIDataset(cfg.data.cache_dir, args.split, require_text_mask=cfg.model.use_text_mask)
         expect = {"valid": 728, "test": 727}[args.split]
         if len(ds) != expect:
             logger.error("数据完整性失败：%s n=%d（应为 %d），STOP", args.split, len(ds), expect)
@@ -623,12 +616,14 @@ def main() -> None:
         files = sorted(glob.glob(str(Path(cfg.data.test_dir) / "*.pkl")))
         if not files:
             raise FileNotFoundError(f"未找到附件 4 样本：{cfg.data.test_dir}/*.pkl")
-        samples = [load_unlabeled_sample(f, stats_path) for f in files]
+        samples = [load_unlabeled_sample(f, stats_path, require_text_mask=cfg.model.use_text_mask)
+                   for f in files]
         batches = [{
             "id": [s["id"] for s in samples],
             "text": torch.stack([s["text"] for s in samples]),
             "audio": torch.stack([s["audio"] for s in samples]),
             "vision": torch.stack([s["vision"] for s in samples]),
+            "text_mask": torch.stack([s["text_mask"] for s in samples]),
             "audio_mask": torch.stack([s["audio_mask"] for s in samples]),
             "vision_mask": torch.stack([s["vision_mask"] for s in samples]),
         }]

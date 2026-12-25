@@ -45,6 +45,7 @@ from sklearn.metrics import confusion_matrix, precision_recall_fscore_support
 from scipy.stats import spearmanr
 
 from src.config import load_config
+from src.runs import check_model_config, new_run
 from src.dataset import MOSEIDataset
 from src.metrics import compute_all
 from src.utils import get_logger, set_seed
@@ -156,12 +157,12 @@ def main() -> None:
     default_dir = exp_dir / "outputs" / "default"
     ckpt_path = Path(args.checkpoint) if args.checkpoint \
         else default_dir / "checkpoints" / "best.pt"
-    out_dir = exp_dir / "outputs" / "valid_analysis"
-    out_dir.mkdir(parents=True, exist_ok=True)
+    out_dir = new_run(exp_dir / "outputs", "valid", "analysis", ckpt_path, cfg)
     logger = get_logger("analyze_valid", str(out_dir / "analyze_valid.log"))
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
     ckpt = torch.load(ckpt_path, map_location=device, weights_only=False)
+    check_model_config(ckpt, cfg.model)
     model = MultimodalEmotionNet(cfg.model).to(device)
     model.load_state_dict(ckpt["model_state"])
     model.eval()
@@ -169,7 +170,7 @@ def main() -> None:
                 ckpt_path, ckpt["epoch"], out_dir)
 
     # ---------- 推理：valid split（728 条），与 evaluate.py 同一 fp32 路径 ---------- #
-    ds = MOSEIDataset(cfg.data.cache_dir, "valid")
+    ds = MOSEIDataset(cfg.data.cache_dir, "valid", require_text_mask=cfg.model.use_text_mask)
     if len(ds) != 728:
         logger.error("数据完整性失败：valid n=%d（应为 728），STOP", len(ds))
         sys.exit(2)

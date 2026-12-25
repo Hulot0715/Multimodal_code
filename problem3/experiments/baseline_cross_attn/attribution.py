@@ -144,9 +144,11 @@ def attribution_forward(model, batch: dict, device, text_ref: np.ndarray | None,
     model.eval()
     t = {k: batch[k].to(device) for k in
          ("text", "audio", "vision", "audio_mask", "vision_mask")}
+    if "text_mask" in batch:
+        t["text_mask"] = batch["text_mask"].to(device)
     with torch.no_grad():
         pred0, logits0, ex = model(t["text"], t["audio"], t["vision"],
-                                   t["audio_mask"], t["vision_mask"])
+                                   t["audio_mask"], t["vision_mask"], text_mask=t.get("text_mask"))
         c_star = logits0.float().argmax(dim=1)
         g0 = classification_target(logits0, c_star)
         names = list(ex["modality_names"])
@@ -235,7 +237,7 @@ def _perturbed_forward(model, t: dict, modality: str, text_ref):
         x = dict(t)
         x[modality] = make_modality_reference(t[modality], modality, text_ref)
         pred, logits, _ = model(x["text"], x["audio"], x["vision"],
-                                x["audio_mask"], x["vision_mask"])
+                                x["audio_mask"], x["vision_mask"], text_mask=x.get("text_mask"))
     return pred, logits
 
 
@@ -271,7 +273,7 @@ def integrated_gradients(model, t: dict, modality: str, text_ref,
         inputs = dict(t)
         inputs[modality] = xm
         pred, logits, _ = model(inputs["text"], inputs["audio"], inputs["vision"],
-                                inputs["audio_mask"], inputs["vision_mask"])
+                                inputs["audio_mask"], inputs["vision_mask"], text_mask=inputs.get("text_mask"))
         if target == "regression":
             return pred[0]
         if c_star is None:
@@ -340,7 +342,7 @@ def _target_eval(model, t: dict, modality: str, xm, target: str, c_star):
     d = dict(t)
     d[modality] = xm
     pred, logits, _ = model(d["text"], d["audio"], d["vision"],
-                            d["audio_mask"], d["vision_mask"])
+                            d["audio_mask"], d["vision_mask"], text_mask=d.get("text_mask"))
     if target == "regression":
         return float(pred[0].item())
     return float(classification_target(logits, c_star)[0].item())

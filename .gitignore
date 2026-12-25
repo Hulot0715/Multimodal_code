@@ -220,6 +220,10 @@ problem2/data/train/
 problem2/data/test/
 problem3/data/
 
+# 新评测与推理产物（已归档的结果保持原样）
+problem2/outputs/runs/
+problem3/experiments/*/outputs/runs/
+
 # 实验运行产物
 # problem3/experiments/*/outputs/
 

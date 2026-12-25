@@ -24,7 +24,7 @@
   故仅在 ``λ_s > 0`` 时执行（§3.7 的成本声明）；
 - **F2 消融开关**（``MRNetConfig`` 的 ``missing_aware_embed`` / ``mask_key_padding`` /
   ``gate_use_availability`` / ``hard_mask``，默认全 ``True`` = 上面的 F0v2 行为）只增不减地
-  关闭"缺失感知/动态门控"机制；数值兜底（逐模态 all-missing 取 ``e_null``、三模态全缺失取
+  关闭缺失嵌入、注意力屏蔽与门控的可用性输入和硬屏蔽；数值兜底（逐模态 all-missing 取 ``e_null``、三模态全缺失取
   全局先验）在任何开关组合下都保留，见 ``encoders``/``fusion`` 模块 docstring。
 """
 from __future__ import annotations
@@ -53,7 +53,7 @@ class MRNetConfig:
 
     **F2 消融开关（默认值 = F0v2 现有行为，即全部 ``True``）**：
     ``missing_aware_embed`` / ``mask_key_padding`` / ``gate_use_availability`` / ``hard_mask``。
-    四项全置 ``False`` 即"只做随机连续置零、无缺失感知/无动态门控"的普通模型（F2）：
+    四项全置 ``False`` 为 F2，保留掩码池化、普通动态门控和重建分支：
     编码器不加 ``e_valid``/``e_missing``/``e_pad`` 且不屏蔽缺失帧、cross-attn 不传
     ``key_padding_mask``、门控输入只有 ``[z_t;z_a;z_v]`` 且用普通 softmax。**与这些开关无关、
     必须保留**的是数值兜底：逐模态 all-missing 仍走可学习 ``e_null`` 并跳过 attention，

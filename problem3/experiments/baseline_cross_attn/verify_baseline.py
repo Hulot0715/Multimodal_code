@@ -6,7 +6,7 @@
 2. 将 727 条样本的 id / pred / cls_logits / cls_pred 冻结为只读 npz
    （float32 原精度），作为后续 Phase A 等一切「声明不改变模型」改动的
    逐样本回归比较基准（np.array_equal / allclose(atol=1e-7)）；
-3. 全部产物只写入 outputs/baseline_verify/，绝不写入 outputs/default/
+3. 全部产物只写入 outputs/runs/ 下的新目录，绝不写入 outputs/default/
    与 results/leaderboard.csv。
 
 用法（problem3/ 目录下，multimodal 环境）：
@@ -33,6 +33,7 @@ from tqdm import tqdm
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from src.config import load_config
+from src.runs import check_model_config, new_run
 from src.dataset import MOSEIDataset
 from src.metrics import compute_all
 from src.utils import get_logger, set_seed
@@ -72,7 +73,10 @@ def main() -> None:
                         help="Phase A 等阶段验收：与阶段1冻结基准逐样本比较 "
                              "pred/cls_logits/cls_pred（np.array_equal 优先，allclose(1e-7) 兜底），"
                              "结果写 phase_a_regression.json，不重写只读冻结 npz")
+    parser.add_argument("--reference", type=Path, help="--compare-frozen 时指定只读参考 npz")
     args = parser.parse_args()
+    if args.reference and not args.compare_frozen:
+        parser.error("--reference 与 --compare-frozen 一起使用")
 
     cfg = load_config(args.config)
     set_seed(cfg.seed)
@@ -81,20 +85,19 @@ def main() -> None:
     default_dir = exp_dir / "outputs" / "default"
     ckpt_path = Path(args.checkpoint) if args.checkpoint \
         else default_dir / "checkpoints" / "best.pt"
-    # 固定写入独立目录，防止误写 outputs/default/
-    out_dir = exp_dir / "outputs" / "baseline_verify"
-    out_dir.mkdir(parents=True, exist_ok=True)
+    out_dir = new_run(exp_dir / "outputs", "baseline", "verify", ckpt_path, cfg)
     logger = get_logger("verify_baseline", str(out_dir / "verify_baseline.log"))
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
     ckpt = torch.load(ckpt_path, map_location=device, weights_only=False)
+    check_model_config(ckpt, cfg.model)
     model = MultimodalEmotionNet(cfg.model).to(device)
     model.load_state_dict(ckpt["model_state"])
     logger.info("checkpoint=%s (epoch %s, valid MAE %.4f) [只读]",
                 ckpt_path, ckpt["epoch"], ckpt["valid_metrics"]["MAE"])
 
     # 1) test split 复跑推理（与 evaluate.py 完全同路径：fp32 / shuffle=False / seed）
-    test_ds = MOSEIDataset(cfg.data.cache_dir, "test")
+    test_ds = MOSEIDataset(cfg.data.cache_dir, "test", require_text_mask=cfg.model.use_text_mask)
     if len(test_ds) != 727:
         logger.error("数据完整性失败：test n=%d（应为 727），STOP", len(test_ds))
         sys.exit(2)
@@ -109,7 +112,8 @@ def main() -> None:
 
     # 2) 冻结逐样本基准（float32 原精度，npz 为主、CSV 供人工核对）。
     #    --compare-frozen 模式下不重写只读冻结 npz，只做逐样本比较。
-    npz_path = out_dir / "frozen_test_reference.npz"
+    reference = args.reference or exp_dir / "outputs" / "baseline_verify" / "frozen_test_reference.npz"
+    npz_path = reference if args.compare_frozen else out_dir / "frozen_test_reference.npz"
     if not args.compare_frozen:
         np.savez(npz_path,
                  ids=np.asarray(test_ds.ids),

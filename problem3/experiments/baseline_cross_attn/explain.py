@@ -5,7 +5,7 @@
         --config experiments/baseline_cross_attn/configs/default.yaml
     # 可选：--checkpoint 指定权重，--split 指定有标签 split（默认 test）
 
-产物（outputs/<配置名>/）：
+产物（每次新建 outputs/runs/<运行标识>/）：
     explanations/modality_contribution.csv    <split> 逐样本模态贡献（默认 727 行）
     predictions_with_explanation.csv          附件4「预测与解释结果 CSV」（20 行，赛题四(二)2）
     figures/modality_contribution.png         全局 + 按情感类别分组的模态贡献图
@@ -61,7 +61,8 @@ from tqdm import tqdm
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from src.config import load_config
-from src.dataset import MOSEIDataset, load_unlabeled_sample
+from src.dataset import MOSEIDataset, load_unlabeled_sample, model_inputs
+from src.runs import check_model_config, new_run
 from src.utils import get_logger, set_seed
 
 from experiments.baseline_cross_attn.models.model import MultimodalEmotionNet
@@ -121,14 +122,12 @@ def frame_saliency(model, sample, device):
     说明：预测头与主干均为分段线性/平滑激活，ŷ 对输入的局部敏感度是标准的显著度口径；
     已知局限为梯度饱和，故 6 节保留 LOMO / 遮挡作为交叉验证待办。
     """
-    text = sample["text"].unsqueeze(0).to(device)
-    am = sample["audio_mask"].unsqueeze(0).to(device)
-    vm = sample["vision_mask"].unsqueeze(0).to(device)
-    audio = sample["audio"].unsqueeze(0).to(device).requires_grad_(True)
-    vision = sample["vision"].unsqueeze(0).to(device).requires_grad_(True)
+    inputs = model_inputs(sample, device, single=True)
+    audio = inputs["audio"].requires_grad_(True)
+    vision = inputs["vision"].requires_grad_(True)
 
     model.eval()                                   # 关闭 dropout，保证可复现
-    pred, _, _ = model(text, audio, vision, am, vm)
+    pred, _, _ = model(**inputs)
     ga, gv = torch.autograd.grad(pred.sum(), [audio, vision])
     sal_a = (ga * audio).detach().abs().sum(-1)[0].cpu().numpy()
     sal_v = (gv * vision).detach().abs().sum(-1)[0].cpu().numpy()
@@ -146,6 +145,16 @@ def to_dist(sal: np.ndarray, valid_len: int):
     x[valid_len:] = 0.0
     tot = float(x.sum())
     return (x / tot if tot > 0 else x), tot
+
+
+def valid_attention(model, ex, text_mask, index=0):
+    """仅汇总有效文本 query。保留原始 token 下标供诊断，E0 仍使用所有行。"""
+    a, v = (ex[k][index].float().cpu() for k in ("attn_a2t", "attn_v2t"))
+    positions = np.arange(a.shape[1])
+    if model.cfg.use_text_mask:
+        keep = text_mask.cpu().bool()
+        return a[:, keep], v[:, keep], positions[keep.numpy()]
+    return a, v, positions
 
 
 def attention_stats(attn: torch.Tensor, valid_mask: torch.Tensor):
@@ -267,15 +276,14 @@ def collect_labeled(model, loader, device, logger):
     rows, conc_all, top5_all = [], [], []
     worst_row_sum, worst_masked = 0.0, 0.0
     for batch in tqdm(loader, desc="collect", leave=False):
-        pred, logits, ex = model(
-            batch["text"].to(device), batch["audio"].to(device), batch["vision"].to(device),
-            batch["audio_mask"].to(device), batch["vision_mask"].to(device))
+        pred, logits, ex = model(**model_inputs(batch, device))
         names = ex["modality_names"]
         w = ex["modality_weight"].float().cpu().numpy()
         cls_pred = logits.float().argmax(1).cpu().numpy()
         for i in range(len(pred)):
-            stats = [attention_stats(ex["attn_a2t"][i], batch["audio_mask"][i]),
-                     attention_stats(ex["attn_v2t"][i], batch["vision_mask"][i])]
+            a, v, _ = valid_attention(model, ex, batch["text_mask"][i], i)
+            stats = [attention_stats(a, batch["audio_mask"][i]),
+                     attention_stats(v, batch["vision_mask"][i])]
             worst_row_sum = max(worst_row_sum, *(s["row_dev"] for s in stats))
             worst_masked = max(worst_masked, *(s["masked_max"] for s in stats))
             conc_all.extend(s["conc"] for s in stats)
@@ -312,16 +320,11 @@ def collect_labeled(model, loader, device, logger):
 def explain_one(model, sample, device, duration_sec, saliency_eps):
     """单样本（附件4）推理 + 解释。返回 (row_dict, maps)。"""
     with torch.no_grad():
-        pred, logits, ex = model(
-            sample["text"].unsqueeze(0).to(device), sample["audio"].unsqueeze(0).to(device),
-            sample["vision"].unsqueeze(0).to(device),
-            sample["audio_mask"].unsqueeze(0).to(device),
-            sample["vision_mask"].unsqueeze(0).to(device))
+        pred, logits, ex = model(**model_inputs(sample, device, single=True))
         names = ex["modality_names"]
         w = norm_w(ex["modality_weight"][0].float().cpu().numpy())
         m_star = names[int(np.argmax(w))]
-        a2t = ex["attn_a2t"][0].float().cpu()          # (heads, 50, Lkv)
-        v2t = ex["attn_v2t"][0].float().cpu()
+        a2t, v2t, positions = valid_attention(model, ex, sample["text_mask"])
         pred_v = float(pred[0])
         cls_idx = int(logits.argmax(1)[0])
 
@@ -344,7 +347,7 @@ def explain_one(model, sample, device, duration_sec, saliency_eps):
         hot_v[np.argsort(-d_v)[:TOP_R]] = 1.0
     tok = (a2t.mean(0).numpy() @ hot_a / max(hot_a.sum(), 1)
            + v2t.mean(0).numpy() @ hot_v / max(hot_v.sum(), 1))
-    top_tok = "|".join(str(int(j)) for j in np.argsort(-tok)[:3])
+    top_tok = "|".join(str(int(positions[j])) for j in np.argsort(-tok)[:3])
 
     segs = maps["segs"]
     ok = maps["ev_status"] == "ok"
@@ -503,10 +506,9 @@ def main() -> None:
     parser.add_argument("--config", required=True)
     parser.add_argument("--checkpoint", default=None,
                         help="默认 outputs/<配置名>/checkpoints/best.pt（只读）")
-    parser.add_argument("--split", default="test", help="有标签 split（test/valid/train）")
+    parser.add_argument("--split", default="test", choices=("train", "valid", "test"), help="有标签 split（test/valid/train）")
     parser.add_argument("--output-name", default=None,
-                        help="独立产物目录名（默认=配置名）。Phase A 用 explain_fix_v1，"
-                             "确保不覆盖 outputs/default/（执行方案 §1.2）")
+                        help="本次独立输出目录的名称前缀，默认取配置名")
     args = parser.parse_args()
 
     cfg = load_config(args.config)
@@ -514,8 +516,9 @@ def main() -> None:
 
     exp_dir = Path(__file__).resolve().parent
     cfg_dir = exp_dir / "outputs" / Path(args.config).stem          # checkpoint 来源目录
-    run_dir = exp_dir / "outputs" / (args.output_name or Path(args.config).stem)
     ckpt_path = Path(args.checkpoint) if args.checkpoint else cfg_dir / "checkpoints" / "best.pt"
+    run_dir = new_run(exp_dir / "outputs", args.output_name or Path(args.config).stem,
+                      f"explain_{args.split}", ckpt_path, cfg)
     logger = get_logger("explain", str(run_dir / "logs" / "explain.log"))
     saliency_eps = float(cfg.explain.saliency_eps)
     logger.info("Phase A 修复版 explain | 输出目录=%s（checkpoint 只读自 %s）| saliency_eps=%.1e",
@@ -523,13 +526,14 @@ def main() -> None:
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
     ckpt = torch.load(ckpt_path, map_location=device, weights_only=False)
+    check_model_config(ckpt, cfg.model)
     model = MultimodalEmotionNet(cfg.model).to(device)
     model.load_state_dict(ckpt["model_state"])
     model.eval()   # 解释权重必须在 eval 模式导出（train 模式下 attn dropout 会破坏行和=1）
     logger.info("checkpoint=%s (epoch %s) | device=%s", ckpt_path, ckpt["epoch"], device)
 
     # ---------- 1) 有标签 split：模态贡献 CSV + 全局/分组图 ---------- #
-    ds = MOSEIDataset(cfg.data.cache_dir, args.split)
+    ds = MOSEIDataset(cfg.data.cache_dir, args.split, require_text_mask=cfg.model.use_text_mask)
     ld = DataLoader(ds, batch_size=cfg.train.batch_size, shuffle=False,
                     num_workers=cfg.train.num_workers)
     rows = collect_labeled(model, ld, device, logger)
@@ -552,7 +556,7 @@ def main() -> None:
         raise FileNotFoundError(f"未找到附件 4 样本：{test_dir}/*.pkl")
     attach_rows, attach_maps = [], []
     for f in tqdm(files, desc="attach4", leave=False):
-        s = load_unlabeled_sample(f, stats_path)
+        s = load_unlabeled_sample(f, stats_path, require_text_mask=cfg.model.use_text_mask)
         mp4 = test_dir / "videos" / f"{Path(f).stem}.mp4"
         T = probe_duration_sec(mp4) if mp4.exists() else None
         if T is None:
@@ -596,19 +600,14 @@ def main() -> None:
 
     def maps_for(sample_id):
         """对有标签 split 的单个样本重跑前向，得到与附件4 同构的解释结果。"""
-        sample = {k: ds[idx_of[sample_id]][k] for k in
-                  ("text", "audio", "vision", "audio_mask", "vision_mask")}
+        sample = ds[idx_of[sample_id]]
         with torch.no_grad():
-            pred, logits, ex = model(sample["text"].unsqueeze(0).to(device),
-                                     sample["audio"].unsqueeze(0).to(device),
-                                     sample["vision"].unsqueeze(0).to(device),
-                                     sample["audio_mask"].unsqueeze(0).to(device),
-                                     sample["vision_mask"].unsqueeze(0).to(device))
+            pred, logits, ex = model(**model_inputs(sample, device, single=True))
             w = norm_w(ex["modality_weight"][0].float().cpu().numpy())
             m_star = ex["modality_names"][int(np.argmax(w))]
             cls_name = CLS_NAMES[int(logits.argmax(1)[0])]
             pred_v = float(pred[0])
-            a2t, v2t = ex["attn_a2t"][0].float().cpu(), ex["attn_v2t"][0].float().cpu()
+            a2t, v2t, _ = valid_attention(model, ex, sample["text_mask"])
         sal_a, sal_v = frame_saliency(model, sample, device)
         return build_maps(a2t, v2t, sal_a, sal_v, int(sample["audio_mask"].sum()),
                           int(sample["vision_mask"].sum()), None, pred_v, cls_name,

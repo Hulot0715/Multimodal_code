@@ -4,13 +4,14 @@
     python experiments/baseline_cross_attn/train.py \
         --config experiments/baseline_cross_attn/configs/default.yaml
 
-产物目录为 outputs/<配置名>/（消融实验用不同 yaml 即自动隔离）：
+产物目录为 outputs/<run-name 或配置名>/（已存在则拒绝覆盖）：
     checkpoints/best.pt   最优模型（含 config 快照、epoch、valid 指标）
     logs/train.log        训练日志
     logs/history.csv      每 epoch 的 train/valid 指标
     figures/loss_curve.png 训练曲线
 """
 import argparse
+from dataclasses import asdict
 import csv
 import sys
 import time
@@ -25,8 +26,9 @@ from tqdm import tqdm
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from src.config import load_config
-from src.dataset import MOSEIDataset
+from src.dataset import MOSEIDataset, model_inputs
 from src.metrics import compute_all
+from src.runs import training_dir
 from src.utils import count_params, get_logger, set_seed
 
 from experiments.baseline_cross_attn.models.model import MultimodalEmotionNet
@@ -44,12 +46,7 @@ def run_epoch(model, loader, optimizer, cfg, device, train: bool):
     ctx = torch.enable_grad() if train else torch.no_grad()
     with ctx:
         for batch in tqdm(loader, desc="train" if train else "valid", leave=False):
-            text = batch["text"].to(device)
-            audio = batch["audio"].to(device)
-            vision = batch["vision"].to(device)
-            am = batch["audio_mask"].to(device)
-            vm = batch["vision_mask"].to(device)
-            tm = batch["text_mask"].to(device)  # E_textmask 用；E0 下被 model 忽略
+            inputs = model_inputs(batch, device)
             y = batch["label"].to(device).float()
             y_cls = batch["cls_label"].to(device)
 
@@ -57,7 +54,7 @@ def run_epoch(model, loader, optimizer, cfg, device, train: bool):
             # evaluate.py 的评测口径一致（bf16 下指标会有 1e-4~1e-3 偏差）
             with torch.autocast("cuda", dtype=torch.bfloat16,
                                 enabled=(train and cfg.train.amp and device == "cuda")):
-                pred, logits, _ = model(text, audio, vision, am, vm, text_mask=tm)
+                pred, logits, _ = model(**inputs)
                 loss = mse(pred.float(), y)
                 if cfg.train.lambda_cls > 0:
                     loss = loss + cfg.train.lambda_cls * ce(logits.float(), y_cls)
@@ -85,6 +82,7 @@ def run_epoch(model, loader, optimizer, cfg, device, train: bool):
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", required=True)
+    parser.add_argument("--run-name", help="新训练目录名，已存在时拒绝覆盖")
     # L2：常用超参的命令行覆盖（冒烟测试/消融微调用，无需复制 yaml）
     parser.add_argument("--epochs", type=int, default=None, help="覆盖 train.epochs")
     parser.add_argument("--batch-size", type=int, default=None, help="覆盖 train.batch_size")
@@ -101,9 +99,9 @@ def main() -> None:
 
     exp_dir = Path(__file__).resolve().parent
     # 有命令行覆盖时产物目录加 _ovr 后缀，避免冒烟跑覆盖正式训练的 best.pt
-    run_name = Path(args.config).stem + (
+    run_name = (args.run_name or Path(args.config).stem) + (
         "_ovr" if any(v is not None for v in (args.epochs, args.batch_size, args.lr)) else "")
-    run_dir = exp_dir / "outputs" / run_name
+    run_dir = training_dir(exp_dir / "outputs", run_name)
     (run_dir / "checkpoints").mkdir(parents=True, exist_ok=True)
     (run_dir / "logs").mkdir(parents=True, exist_ok=True)
     (run_dir / "figures").mkdir(parents=True, exist_ok=True)
@@ -112,13 +110,8 @@ def main() -> None:
     device = "cuda" if torch.cuda.is_available() else "cpu"
     logger.info("device=%s, config=%s, run_dir=%s", device, args.config, run_dir)
 
-    train_ds = MOSEIDataset(cfg.data.cache_dir, "train")
-    valid_ds = MOSEIDataset(cfg.data.cache_dir, "valid")
-    # E_textmask 前置：开了 text mask 就必须真的拿到 mask，否则会静默退化成无 mask 训练
-    if cfg.model.use_text_mask and train_ds.text_masks is None:
-        raise FileNotFoundError(
-            "cfg.model.use_text_mask=True 但 data/cache/{split}/text_mask.npy 不存在；"
-            "请先运行 experiments/baseline_cross_attn/make_text_mask.py")
+    train_ds = MOSEIDataset(cfg.data.cache_dir, "train", require_text_mask=cfg.model.use_text_mask)
+    valid_ds = MOSEIDataset(cfg.data.cache_dir, "valid", require_text_mask=cfg.model.use_text_mask)
     train_ld = DataLoader(train_ds, batch_size=cfg.train.batch_size, shuffle=True,
                           num_workers=cfg.train.num_workers, pin_memory=True)
     valid_ld = DataLoader(valid_ds, batch_size=cfg.train.batch_size, shuffle=False,
@@ -148,6 +141,7 @@ def main() -> None:
             best_mae, bad_epochs = va["MAE"], 0
             torch.save({"model_state": model.state_dict(),
                         "config_path": args.config,
+                        "config_snapshot": asdict(cfg),
                         "epoch": epoch,
                         "valid_metrics": va},
                        run_dir / "checkpoints" / "best.pt")

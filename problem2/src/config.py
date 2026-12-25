@@ -32,12 +32,12 @@ class NormalizeConfig:
 class ModelConfig:
     """MR-Net 结构消融开关（F2；**默认值 = F0v2 现有行为**，即全部 True）。
 
-    四项同时置 ``False`` 得到 F2「只做随机连续置零的普通模型」：
+    四项同时置 ``False`` 得到 F2「随机置零增强 + 普通动态门控」：
     ``missing_aware_embed=False`` 编码器不带 ``e_valid``/``e_missing``/``e_pad``；
     ``mask_key_padding=False`` self-attn/cross-attn 不屏蔽缺失位置；
     ``gate_use_availability=False`` 门控输入只有 ``[z_t;z_a;z_v]``；
     ``hard_mask=False`` 门控不做 ``-inf`` 硬屏蔽。
-    这些开关只影响"缺失感知/动态门控"机制；all-missing 的数值兜底分支不受影响。
+    F2 保留可学习门控、掩码池化、重建分支及 all-missing 数值兜底。
     详见 ``models/model.py::MRNetConfig``。
     """
     missing_aware_embed: bool = True
@@ -66,6 +66,7 @@ class TrainConfig:
 @dataclass
 class Config:
     seed: int = 42
+    eval_mask_seed: int = 42  # 固定在线验证/评测视图，独立于训练 seed
     data: DataConfig = field(default_factory=DataConfig)
     normalize: NormalizeConfig = field(default_factory=NormalizeConfig)
     mask: MaskConfig = field(default_factory=MaskConfig)
@@ -86,8 +87,8 @@ def load_config(path: str | Path) -> Config:
         "train": cfg.train,
     }
     for key, value in raw.items():
-        if key == "seed":
-            cfg.seed = int(value)
+        if key in ("seed", "eval_mask_seed"):
+            setattr(cfg, key, int(value))
             continue
         if key not in section_map:
             raise KeyError(f"未知配置节: {key}")
